@@ -97,10 +97,9 @@ function invHeads(i){ const used = new Set(i.blocks.flatMap(b => b.lines.map(l =
 const invCell = (b, hd) => r2(sum(b.lines.filter(l => l.head === hd.id), l => l.unit ?? l.amount / (b.qty || 1)));
 function invNotes(i){
   const o = ord(i.orderId), gs = i.garmentIds.map(gar).filter(Boolean);
-  const dd = [...new Set(gs.map(g => g.deliveryDate).filter(Boolean))].sort(), tr = gs.flatMap(g => (g.trials || []).map(t => t.date)).filter(Boolean).sort();
-  const nextTrial = tr.length ? tr[tr.length - 1] : gs.map(g => liveSteps(g).some(s => kindOf(s) === 'trial') ? groupTarget(g, 'trial') : '').filter(Boolean).sort()[0];
-  const instr = [o.instructions, ...gs.map(g => g.instructions ? `${g.no}: ${g.instructions}` : '')].filter(Boolean);
-  return [['Delivery date', dd.map(fmtD).join(', ')], ['Trial date', nextTrial ? fmtD(nextTrial) : ''], ['Special instructions', instr.join(' · ')], ['Note', ST().invoiceNote || '']].filter(x => x[1]);
+  const dd = [...new Set(gs.map(g => g.deliveryDate).filter(Boolean))].sort(), tr = gs.flatMap(g => (g.trials || []).filter(t => t.status === 'scheduled').map(t => t.date)).filter(Boolean).sort();
+  // customer-facing only: internal job instructions never go on the bill
+  return [['Delivery date', dd.map(fmtD).join(', ') + (o.deliveryTime ? ' · ' + o.deliveryTime : '')], ['Trial date', tr.length ? fmtD(tr[0]) : ''], ['Instructions', o.billNote || ''], ['Note', ST().invoiceNote || '']].filter(x => x[1]);
 }
 const payLabel = p => p.type === 'advance' ? 'Advance paid' : p.type === 'final' ? 'Final payment' : 'Part payment';
 

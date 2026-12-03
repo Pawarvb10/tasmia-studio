@@ -419,6 +419,8 @@ tr.dim td{opacity:.55}
 .dtile .d{white-space:normal}
 .agi .chip{flex:none}
 .pcard:has(.pchk){padding-right:28px}
+.linkbtn{all:unset;cursor:pointer;color:var(--accent);font-size:11.5px;text-decoration:underline;display:block;margin-top:2px}
+.chg{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
 
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;const t=c.closest('table');const hr=t&&t.tHead&&t.tHead.rows[0];c.dataset.l=hr&&hr.cells[i]?hr.cells[i].textContent:''}}).observe(document,{childList:true,subtree:true})</script>
@@ -1672,10 +1674,9 @@ function invHeads(i){ const used = new Set(i.blocks.flatMap(b => b.lines.map(l =
 const invCell = (b, hd) => r2(sum(b.lines.filter(l => l.head === hd.id), l => l.unit ?? l.amount / (b.qty || 1)));
 function invNotes(i){
   const o = ord(i.orderId), gs = i.garmentIds.map(gar).filter(Boolean);
-  const dd = [...new Set(gs.map(g => g.deliveryDate).filter(Boolean))].sort(), tr = gs.flatMap(g => (g.trials || []).map(t => t.date)).filter(Boolean).sort();
-  const nextTrial = tr.length ? tr[tr.length - 1] : gs.map(g => liveSteps(g).some(s => kindOf(s) === 'trial') ? groupTarget(g, 'trial') : '').filter(Boolean).sort()[0];
-  const instr = [o.instructions, ...gs.map(g => g.instructions ? `${g.no}: ${g.instructions}` : '')].filter(Boolean);
-  return [['Delivery date', dd.map(fmtD).join(', ')], ['Trial date', nextTrial ? fmtD(nextTrial) : ''], ['Special instructions', instr.join(' · ')], ['Note', ST().invoiceNote || '']].filter(x => x[1]);
+  const dd = [...new Set(gs.map(g => g.deliveryDate).filter(Boolean))].sort(), tr = gs.flatMap(g => (g.trials || []).filter(t => t.status === 'scheduled').map(t => t.date)).filter(Boolean).sort();
+  // customer-facing only: internal job instructions never go on the bill
+  return [['Delivery date', dd.map(fmtD).join(', ') + (o.deliveryTime ? ' · ' + o.deliveryTime : '')], ['Trial date', tr.length ? fmtD(tr[0]) : ''], ['Instructions', o.billNote || ''], ['Note', ST().invoiceNote || '']].filter(x => x[1]);
 }
 const payLabel = p => p.type === 'advance' ? 'Advance paid' : p.type === 'final' ? 'Final payment' : 'Part payment';
 
@@ -1996,16 +1997,26 @@ function defaultRates(){
   add('t_lehenga', 'cut', 900, 400); add('t_lehenga', 'stitch', 6500, 2200); add('t_lehenga', 'hand', 0, 0);
   add('t_kurta_m', 'cut', 250, 100); add('t_kurta_m', 'stitch', 1100, 400); add('t_trouser', 'cut', 150, 60); add('t_trouser', 'stitch', 700, 250);
   add('t_suit_m', 'cut', 900, 400); add('t_suit_m', 'stitch', 5500, 1900);
-  add('*', 'press', 100, 20); add('*', 'dye', 180, 0, 'metre'); add('*', 'hem', 150, 60); add('*', 'drywash', 250, 0); add('*', 'alter', 200, 80); add('*', 'tassel', 300, 0); add('*', 'emb', 0, 0); add('*', 'hand', 0, 0);
+  add('*', 'press', 100, 20); add('*', 'dye', 180, 0, 'metre'); add('*', 'hem', 150, 60); add('*', 'drywash', 250, 0); add('*', 'alter', 200, 80); add('*', 'tassel', 300, 0); add('*', 'emb', 1500, 400); add('*', 'hand', 1200, 300); add('*', 'finish', 0, 60); add('*', 'cut', 0, 100); add('*', 'stitch', 0, 350);
   return R;
 }
 const RATES = () => ST().rates || (ST().rates = defaultRates());
 function rateFor(tplId, work){ const R = RATES(); return R.find(r => r.tplId === tplId && r.work === work) || R.find(r => r.tplId === '*' && r.work === work) || null; }
 const workOfStage = s => s.stageId === 'trial' || s.stageId === 'qc' ? '' : s.stageId;
 
-function presetCharges(tplId, qty){
-  return RATES().filter(r => r.tplId === tplId && num(r.charge) > 0).map(r => { const w = WORKS.find(x => x[0] === r.work) || []; return {id: uid('ch'), work: r.work, head: w[2] || 'other', desc: w[1] || r.work, qty: r.unit === 'metre' ? 0 : (num(qty) || 1), rate: num(r.charge)}; });
+function presetCharges(tplId, qty, d){
+  const q = num(qty) || 1, works = d ? [...new Set((d.steps || []).filter(x => x.status !== 'skipped').map(workOfStage).filter(Boolean))] : null;
+  const R = RATES(), L = [];
+  const rows = R.filter(r => r.tplId === tplId && num(r.charge) > 0);
+  if(works) works.forEach(w => { if(!rows.some(r => r.work === w)){ const g = R.find(r => r.tplId === '*' && r.work === w && num(r.charge) > 0); if(g) rows.push(g); } });
+  rows.forEach(r => { const w = WORKS.find(x => x[0] === r.work) || []; L.push({id: uid('ch'), work: r.work, head: w[2] || 'other', desc: w[1] || r.work, qty: r.unit === 'metre' ? 0 : q, rate: num(r.charge)}); });
+  // materials the studio supplies (lining, cups, hooks, latkans…) at cost + the usual markup, as one editable line
+  if(d && d.components){ const m = sum(d.components.filter(c => c.source !== 'customer'), c => num(c.qty) * num(c.rate)); if(m > 0) L.push({id: uid('ch'), work: 'mat', head: 'other', desc: 'Materials supplied by studio', qty: q, rate: Math.round(m * (1 + num(ST().markupPct ?? 40) / 100) / 10) * 10}); }
+  return L;
 }
+/* labour cost of a step = the Rate master wage when one is set, so costing, margin and payroll all agree */
+const _stepAmountV3 = stepAmount;
+stepAmount = function(s, g){ if(s.status === 'skipped' || isOut(s)) return _stepAmountV3(s, g); const r = rateFor(g.tplId, workOfStage(s)); return r && num(r.wage) > 0 ? num(r.wage) * gq(g) : _stepAmountV3(s, g); };
 /* ---------------- dates ---------------- */
 const allocLead = () => num(ST().allocLead ?? 6);
 function allocDefault(g){ let d = dateAdd(g.deliveryDate, -allocLead()); let k = 0; while(d && shopOff(parseD(d)) && k++ < 7) d = dateAdd(d, -1); return d; }
@@ -2091,7 +2102,10 @@ function dayCash(dateISO){
   const inC = rows.filter(r => r.dir === 'in' && isCash(r) && r.kind !== 'deposit' && r.kind !== 'withdraw');
   const outC = rows.filter(r => r.dir === 'out' && isCash(r) && r.kind !== 'deposit');
   const dep = rows.filter(r => r.kind === 'deposit'), wd = rows.filter(r => r.kind === 'withdraw');
-  const opening = prev ? num(prev.counted ?? prev.expected) : num(ST().openingCash || 0);
+  let opening = prev ? num(prev.counted ?? prev.expected) : num(ST().openingCash || 0);
+  const gap = moneyRows(prev ? dateAdd(prev.date, 1) : (ST().openingDate || '0000-01-01'), dateAdd(dateISO, -1));   // days in between that were never closed
+  gap.forEach(r => { if(r.kind === 'deposit') opening -= num(r.amount); else if(r.kind === 'withdraw') opening += num(r.amount); else if(isCash(r)) opening += r.dir === 'in' ? num(r.amount) : -num(r.amount); });
+  opening = r2(opening);
   const expected = r2(opening + sum(inC, r => r.amount) + sum(wd, r => r.amount) - sum(outC, r => r.amount) - sum(dep, r => r.amount));
   return {rows, inC, outC, dep, wd, opening, prevDate: prev?.date || '', expected, nonCashIn: rows.filter(r => r.dir === 'in' && !isCash(r)), nonCashOut: rows.filter(r => r.dir === 'out' && !isCash(r) && r.kind !== 'deposit'), closing: coll('closings').find(c => c.date === dateISO)};
 }
@@ -2126,7 +2140,7 @@ function v4Masters(s){
   s.expenseCats = s.expenseCats || ['Tea & sundries', 'Porter / transport', 'Electricity', 'Rent', 'Repairs', 'Stationery & packing', 'Owner drawings', 'Other'];
   s.liningTypes = s.liningTypes || [{id: 'lt_a', name: 'Cotton lining (Type A)', rate: 80}, {id: 'lt_b', name: 'Satin lining (Type B)', rate: 120}, {id: 'lt_c', name: 'Crepe lining (Type C)', rate: 150}];
   s.invTerms = s.invTerms || s.terms;
-  s.openingCash = s.openingCash ?? 4200;
+  s.openingCash = s.openingCash ?? 4200; s.openingDate = s.openingDate || dateAdd(todayISO(), -3);
   LOCS();
 }
 /* one-time conversion of any earlier data into the v4 shapes (safe to run every start) */
@@ -2138,7 +2152,7 @@ function v4Convert(){
   coll('orders').forEach(o => { if(!o.book) o.book = bookOf(o); if(!o.kind) o.kind = 'order'; });
   coll('garments').forEach(g => {
     if(!g.promised) g.promised = g.deliveryDate;
-    if(!Array.isArray(g.charges)){ const b = garmentBill(g, ord(g.orderId)), q = gq(g); g.charges = b.lines.map(l => ({id: uid('ch'), head: l.head, desc: l.name, qty: q, rate: r2(l.price / q)})); }
+    if(!Array.isArray(g.charges)){ const sa = stepAmount; stepAmount = _stepAmountV3; let b; try{ b = garmentBill(g, ord(g.orderId)); } finally { stepAmount = sa; } const q = gq(g); g.charges = b.lines.map(l => ({id: uid('ch'), head: l.head, desc: l.name, qty: q, rate: r2(l.price / q)})); }
     if(!g.masterId){ const m = (g.steps.find(x => x.stageId === 'stitch') || {}).workerId; if(m) g.masterId = m; }
     if(!g.cutterId){ const c = (g.steps.find(x => x.stageId === 'cut') || {}).workerId; if(c) g.cutterId = c; }
     if(!Array.isArray(g.mats)){ g.mats = matsFromComponents(g); const started = g.steps.some(x => ['cut', 'stitch'].includes(x.stageId) && x.status !== 'pending'); g.mats.forEach(m => { if(started || g.components.some(c => c.name === m.name && num(c.issued))) m.status = 'bundled'; }); }
@@ -2150,6 +2164,8 @@ function v4Convert(){
     g.submissions = g.submissions || []; g.rework = g.rework || [];
   });
   coll('customers').forEach(c => { c.credits = c.credits || []; c.whatsapp = c.whatsapp ?? c.phone; c.comms = c.comms || []; });
+  // demo data only: no bill shows more paid than billed once charges are frozen
+  if(ST().demoFix === 1){ coll('orders').forEach(o => { const t = orderTotals(o); if(t.bal < -0.5 && o.payments.length){ const p = o.payments[o.payments.length - 1]; p.amount = Math.max(0, r2(num(p.amount) + t.bal)); } }); ST().demoFix = 2; }
   syncWorkLog();
 }
 
@@ -2164,6 +2180,7 @@ function seedV4(d){
   const ren = (list, book, last) => list.forEach((o, i) => { const old = o.no; o.book = book; o.kind = 'order'; o.no = book + '-' + (last - list.length + 1 + i); d.garments.filter(g => g.orderId === o.id).forEach(g => g.no = o.no + '/' + g.idx); d.invoices.filter(x => x.orderId === o.id).forEach(x => x.blocks.forEach(b => b.no = b.no.replace(old, o.no))); d.msgLog.forEach(m => { m.text = m.text.replace(old, o.no); }); });
   ren(bl, 'BL', 2025); ren(st, 'ST', 1200);
   d.counters.BL = 2026; d.counters.ST = 1201;
+  d.settings.demoFix = 1;
   // payroll people: masters & karigars weekly on work done; office staff monthly
   const K = {w_ramesh: 'cutting', w_suresh: 'stitching', w_anita: 'stitching', w_farid: 'karigar', w_salma: 'karigar', w_meena: 'finishing'};
   d.workers.forEach(w => { w.kind = K[w.id] || 'stitching'; w.payCycle = 'weekly'; w.payBasis = 'work'; });
@@ -2203,7 +2220,7 @@ function seedV4(d){
     d.orders.push(o); qo.push(o);
     items.forEach(([tplId, qty, title], i) => {
       const t = tpl(tplId), g = {id: uid('g'), orderId: o.id, customerId: c.id, idx: i + 1, no: o.no + '/' + (i + 1), tplId, title: (t.name.split(' (')[0]) + (qty > 1 ? ' × ' + qty : ''), qty, profileId: '', memberId: c.members[0].id, unit: 'in', meas: {}, specs: {}, style: title, fit: '', urgent: false, instructions: '', fabricSource: 'customer', deliveryDate: del, promised: del, targets: {}, components: (t.components || []).map(x => ({...x, id: uid('c')})), steps: t.workflow.map(x => ({...clone(x), id: uid('s'), status: 'pending', workerId: '', vendorId: '', round: 1, target: '', startedAt: null, doneAt: null})), design: {versions: [], approvedV: 0}, trials: [], qc: [], history: [], created: o.created, status: 'active'};
-      g.charges = presetCharges(tplId, qty); if(!g.charges.length) g.charges = [{id: uid('ch'), head: 'saree_fall', desc: 'Saree fall & picco', qty, rate: 150, work: 'hem'}];
+      g.charges = presetCharges(tplId, qty, g); if(!g.charges.length) g.charges = [{id: uid('ch'), head: 'saree_fall', desc: 'Saree fall & picco', qty, rate: 150, work: 'hem'}];
       g.mats = matsFromComponents(g); g.submissions = []; g.rework = [];
       const stepsOf = id => g.steps.filter(s => s.stageId === id), doneS = s => { s.status = 'done'; s.startedAt = at(-3, 10); s.doneAt = at(-2, 16); };
       if(phase !== 'prep') g.mats.forEach(m => m.status = 'bundled'); else g.mats.forEach((m, j) => m.status = j % 2 ? 'swatch' : 'required');
@@ -2241,8 +2258,20 @@ function seedV4(d){
   d.cashbook.push(
     {id: uid('cb'), date: todayISO(), dir: 'out', kind: 'expense', cat: 'Tea & sundries', party: '', note: 'Tea & biscuits', amount: 150, mode: 'Cash', by: 'Pooja Kale'},
     {id: uid('cb'), date: todayISO(), dir: 'out', kind: 'expense', cat: 'Porter / transport', party: 'Porter', note: 'Home delivery', amount: 350, mode: 'UPI', txn: 'UPI 4417 2291', by: 'Pooja Kale'},
-    {id: uid('cb'), date: y, dir: 'out', kind: 'deposit', cat: 'Deposited to bank', bankId: 'b_hdfc_c', party: 'HDFC current a/c', note: 'Cash deposit', amount: 5000, mode: 'Cash', by: 'Reshma Shaikh'});
-  d.closings.push({id: uid('cl'), date: dateAdd(todayISO(), -2), opening: 4200, expected: 4200, counted: 4200, diff: 0, by: 'Reshma Shaikh', at: nowISO()});
+    {id: uid('cb'), date: y, dir: 'out', kind: 'deposit', cat: 'Deposited to bank', bankId: 'b_hdfc_c', party: 'HDFC current a/c', note: 'Cash deposit', amount: 3500, mode: 'Cash', by: 'Reshma Shaikh'});
+  // last week's wages: generated for everyone with work, paid in full except one part payment cleared yesterday
+  syncWorkLog();
+  const lw = weekStart(dateAdd(todayISO(), -7)), lwe = dateAdd(lw, 6);
+  let i = -1; d.workers.filter(w => (w.payCycle || 'weekly') === 'weekly' && w.active !== false).forEach(w => {
+    const W = d.work.filter(x => x.workerId === w.id && x.date >= lw && x.date <= lwe); if(!W.length) return; i++;
+    const earned = r2(sum(W, x => x.amount)), adv = Math.min(earned, sum(d.ledger.filter(l => l.party === 'worker' && l.partyId === w.id && l.type === 'advance'), l => num(l.amount)));
+    const net = r2(earned - adv), paid = i === 2 ? Math.round(net / 2 / 100) * 100 : net;
+    const pays = []; if(paid > 0) pays.push({id: uid('pp'), date: dateAdd(lwe, 1), amount: paid, mode: i % 2 ? 'UPI' : 'Cash', txn: i % 2 ? 'UPI ' + (551200 + i * 77) : '', by: 'Tasmia (Owner)'});
+    if(i === 2 && net - paid > 0) pays.push({id: uid('pp'), date: dateAdd(todayISO(), -1), amount: r2(net - paid), mode: 'Cash', txn: '', by: 'Tasmia (Owner)'});
+    d.payruns.push({id: uid('pr'), workerId: w.id, cycle: 'weekly', from: lw, to: lwe, earned, incentive: 0, deductions: 0, advAdjust: adv, net, payments: pays, note: '', by: 'Tasmia (Owner)', at: dateAdd(lwe, 1) + 'T12:00:00Z', workIds: W.map(x => x.id)});
+  });
+  // every earlier day closed with the counted cash equal to the book, so the demo carries a clean balance into today
+  [-3, -2, -1].forEach(dd => { const dt = dateAdd(todayISO(), dd), D = dayCash(dt); d.closings.push({id: uid('cl'), date: dt, opening: D.opening, expected: D.expected, counted: D.expected, diff: 0, by: 'Reshma Shaikh', at: dt + 'T13:30:00Z'}); });
   // lining book
   const lin = d.vendors.find(v => v.id === 'v_lining');
   [[-12, 'lt_a', 'Red', 2.5], [-11, 'lt_b', 'Green', 1.5], [-10, 'lt_c', 'Black', 2], [-4, 'lt_a', 'Peach', 1]].forEach(([dd, t, col, m]) => { const lt = d.settings.liningTypes.find(x => x.id === t); d.lining.push({id: uid('ln'), date: dateAdd(todayISO(), dd), vendorId: lin.id, typeId: t, colour: col, metres: m, rate: lt.rate, amount: r2(m * lt.rate), gid: '', status: 'received', swatchDate: dateAdd(todayISO(), dd - 1)}); });
@@ -2534,7 +2563,7 @@ function showDigest(){ openModal(`<div class="mbar"><b>Alert digest</b><span cla
    draft) | DB (masters & settings, saved instantly). data-r re-renders.  */
 document.addEventListener('input', e => bind(e, false));
 document.addEventListener('change', e => bind(e, true));
-function rootOf(name){ return name === 'DB' ? DB : name === 'GD' ? UI.gd : name === 'X' ? UI.x : EDIT; }
+function rootOf(name){ return name === 'DB' ? DB : name === 'GD' ? UI.gd : name === 'X' ? UI.x : name === 'CH' ? UI.ch : name === 'ST' ? ST() : EDIT; }
 function bind(e, isChange){
   const el = e.target, p = el.dataset && el.dataset.p; if(!p) return;
   const rn = el.dataset.root || 'EDIT', root = rootOf(rn); if(!root) return;
@@ -2546,10 +2575,12 @@ function bind(e, isChange){
   if(rn === 'EDIT' && /^garments\.\d+\.profileId$/.test(p)) draftProfileChanged(+p.split('.')[1], val);
   if(rn === 'EDIT' && /^garments\.\d+\.memberId$/.test(p)) draftMemberChanged(+p.split('.')[1], val);
   if(rn === 'EDIT' && p === 'customerId') draftCustomerChanged();
+  if(rn === 'EDIT' && /^garments\.\d+\.qty$/.test(p)){ const d = EDIT.garments[+p.split('.')[1]]; (d.charges || []).forEach(c => { const r = c.work && rateFor(d.tplId, c.work); if(!r || r.unit === 'piece') c.qty = num(val) || 1; }); if(isChange) softRender(); }
+  if(/\.charges\.\d+\.(qty|rate)$/.test(p)){ const cp = p.replace(/\.(qty|rate)$/, ''), c = getPath(root, cp), td = document.querySelector(`[data-camt="${cp}"]`); if(td) td.textContent = inr(num(c.qty) * num(c.rate)); const tot = document.querySelector(`[data-ctot="${cp.replace(/\.\d+$/, '')}"]`); if(tot) tot.textContent = inr(sum(getPath(root, cp.replace(/\.\d+$/, '')), x => num(x.qty) * num(x.rate))); }
   if(rn === 'EDIT' && p === 'deliveryDate') EDIT.garments.forEach(g => { if(!g._ownDate) g.deliveryDate = val; });
   if(rn === 'EDIT' && /^garments\.\d+\.deliveryDate$/.test(p)) EDIT.garments[+p.split('.')[1]]._ownDate = true;
   if(rn === 'EDIT' && /^garments\.\d+\.fabricSource$/.test(p)){ const d = EDIT.garments[+p.split('.')[1]]; d.components.forEach(c => { if(c.category === 'fabric'){ if(val === 'customer'){ if(c.source !== 'customer'){ c._rate = c.rate; c.rate = 0; c.source = 'customer'; } } else if(val === 'studio' && c.source === 'customer'){ c.source = 'studio'; c.rate = c._rate || c.rate; } } }); }
-  if(rn === 'DB') save();
+  if(rn === 'DB' || rn === 'ST') save();
   if(isChange && el.dataset.r !== undefined) softRender(); else if(rn === 'EDIT') refreshDraft();
 }
 function stepHooks(root, p, val){
@@ -2646,11 +2677,11 @@ VIEWS.orders = {perm: 'orders', title: 'Orders', fn: () => {
 }};
 
 /* ---------------- new order (and add garments to an order) ---------------- */
-function newOrder(cid, oid){ EDIT = draftOrder(cid || '', oid || ''); go('neworder' + (oid ? '-' + oid : '')); }
-function draftOrder(cid, oid){
+function newOrder(cid, oid, book, kind){ EDIT = draftOrder(cid || '', oid || '', book, kind); go('neworder' + (oid ? '-' + oid : '')); }
+function draftOrder(cid, oid, book, kind){
   const o = oid ? ord(oid) : null;
-  const E = {_oid: oid || '', customerId: o ? o.customerId : cid, _nc: {name: '', phone: '', email: '', address: '', fitPrefs: '', gender: '', dob: '', members: [{id: uid('m'), name: '', relation: 'Self', gender: '', dob: '', phone: '', notes: '', primary: true}]}, created: todayISO(), deliveryDate: o ? o.deliveryDate : iso(addDays(new Date(), 15)), urgent: o ? o.urgent : false, notes: '', instructions: '', discount: 0, referral: '', referredBy: '', markup: ST().markupPct, gstPct: ST().gstPct, advance: '', advanceMode: 'UPI', garments: []};
-  E.garments.push(draftGarment(coll('templates')[0]?.id, E));
+  const E = {_oid: oid || '', customerId: o ? o.customerId : cid, _nc: {name: '', phone: '', email: '', address: '', fitPrefs: '', gender: '', dob: '', members: [{id: uid('m'), name: '', relation: 'Self', gender: '', dob: '', phone: '', notes: '', primary: true}]}, created: todayISO(), deliveryDate: o ? o.deliveryDate : iso(addDays(new Date(), 15)), urgent: o ? o.urgent : false, notes: '', instructions: '', discount: 0, referral: '', referredBy: '', markup: ST().markupPct, gstPct: ST().gstPct, advance: '', advanceMode: 'UPI', advanceTxn: '', book: o ? bookOf(o) : (book || 'BL'), kind: o ? (o.kind || 'order') : (kind || 'order'), billNote: '', deliveryTime: '', garments: []};
+  E.garments.push(draftGarment(E.kind === 'service' ? 't_saree' : E.book === 'ST' ? (tpl('t_suit_w') ? 't_suit_w' : coll('templates')[0]?.id) : coll('templates')[0]?.id, E));
   return E;
 }
 function draftGarment(tplId, E){
@@ -2662,6 +2693,7 @@ function applyTplToDraft(d, E){
   d.title = d._auto = draftTitle(d, E); d.components = t.components.map(c => ({...clone(c), id: uid('c'), issued: 0}));
   d.steps = t.workflow.map(x => ({...clone(x), id: uid('s'), status: 'pending', workerId: '', vendorId: '', round: 1, target: '', startedAt: null, doneAt: null}));
   d.specs = {}; (t.specs || []).forEach(s => d.specs[s.k] = '');
+  d.charges = E && E.kind === 'alteration' ? [{id: uid('ch'), work: 'alter', head: 'alterations', desc: 'Alteration', qty: num(d.qty) || 1, rate: num((rateFor(d.tplId, 'alter') || {}).charge)}] : presetCharges(d.tplId, d.qty, d);
   d.designId = ''; pickProfileForDraft(d, E);
 }
 function pickProfileForDraft(d, E){
@@ -2687,12 +2719,12 @@ function draftMemberChanged(i, val){
 function setDraftUnit(i, u){ const d = EDIT.garments[i]; if(d.unit === u) return; d.meas = convertVals(d.meas, d.unit || 'in', u); d.unit = u; softRender(); toast(`Article ${i + 1}: converted to ${UNITS[u]}`, 'ok'); }
 function addArticle(){ const t = document.getElementById('addTpl').value, m = document.getElementById('addMem')?.value; const d = draftGarment(t, EDIT); if(m && m !== '__add'){ d.memberId = m; d.title = d._auto = draftTitle(d, EDIT); pickProfileForDraft(d, EDIT); } EDIT.garments.forEach(x => x._open = false); EDIT.garments.push(d); softRender(); setTimeout(() => document.querySelectorAll('.gblock')[EDIT.garments.length - 1]?.scrollIntoView({behavior: 'smooth', block: 'start'}), 60); }
 function draftCustomerChanged(){ EDIT.garments.forEach(d => { d.memberId = draftMembers(EDIT)[0]?.id || ''; if(d.title === d._auto) d.title = d._auto = draftTitle(d, EDIT); pickProfileForDraft(d, EDIT); }); softRender(); }
-function draftAsGarment(d, i){ return {id: 'draft' + i, orderId: '__draft', customerId: EDIT.customerId, qty: d.qty, steps: d.steps, components: d.components, extras: [], headPrice: {}, trials: [], qc: [], delivery: {}, deliveryDate: d.deliveryDate, urgent: d.urgent || EDIT.urgent, created: nowISO(), status: 'active', tplId: d.tplId, design: {versions: []}}; }
+function draftAsGarment(d, i){ return {id: 'draft' + i, orderId: '__draft', customerId: EDIT.customerId, qty: d.qty, charges: d.charges, steps: d.steps, components: d.components, extras: [], headPrice: {}, trials: [], qc: [], delivery: {}, deliveryDate: d.deliveryDate, urgent: d.urgent || EDIT.urgent, created: nowISO(), status: 'active', tplId: d.tplId, design: {versions: []}}; }
 
 VIEWS.neworder = {perm: 'orders.edit', title: 'New order', parent: 'orders', fn: (oid) => {
   if(!EDIT || (EDIT._oid || '') !== (oid || '')) EDIT = draftOrder('', oid || '');
   const E = EDIT, o = E._oid ? ord(E._oid) : null, c = cust(E.customerId);
-  return `<div class="row ac"><div><div class="muted"><a href="#${o ? 'order-' + o.id : 'orders'}">← ${o ? h(o.no) : 'Orders'}</a></div><h1>${o ? 'Add garments to ' + h(o.no) : 'New order'}</h1><div class="sub">Customer → add article → who it is for → quantity → measurements on the diagrams → next article. Delivery dates and cost update as you type.</div></div><span class="sp"></span><button onclick="EDIT=null;go('${o ? 'order-' + o.id : 'orders'}')">Cancel</button></div>
+  return `<div class="row ac"><div><div class="muted"><a href="#${o ? 'order-' + o.id : 'orders'}">← ${o ? h(o.no) : 'Orders'}</a></div><h1>${o ? 'Add garments to ' + h(o.no) : 'New ' + BOOKS[E.book].toLowerCase() + (E.kind !== 'order' ? ' · ' + ORDER_KINDS[E.kind].toLowerCase() : '')}</h1><div class="sub">Customer → add article → who it is for → quantity → measurements on the diagrams → next article. Delivery dates and cost update as you type.</div></div><span class="sp"></span><button onclick="EDIT=null;go('${o ? 'order-' + o.id : 'orders'}')">Cancel</button></div>
   ${o ? `<div class="note" style="margin-bottom:16px"><b>${h(c?.name)}</b> · ${h(c?.phone)} · order booked ${fmtD(o.created)}</div>` : `<div class="grid2">
     <div class="card"><h3>Customer</h3>
       <div class="row"><div class="f" style="flex:3"><label>Customer *</label><select data-p="customerId" data-r>${opt('', '— select customer —', E.customerId)}${coll('customers').slice().sort(by(x => x.name)).map(x => opt(x.id, `${x.name} · ${x.phone || ''}`, E.customerId)).join('')}${opt('__new', '+ New customer…', E.customerId)}</select></div></div>
@@ -2700,11 +2732,12 @@ VIEWS.neworder = {perm: 'orders.edit', title: 'New order', parent: 'orders', fn:
       <div class="msec-t">Family members</div><div>${E._nc.members.filter(m => !m.primary).map(m => `<span class="chip c-mut">${h(m.name)} · ${h(m.relation)}${ageOf(m.dob) !== '' ? ' · ' + ageOf(m.dob) + ' y' : ''}</span>`).join(' ') || '<span class="muted" style="font-size:12.5px">Only the customer so far.</span>'} <button class="sm" onclick="addMember('__new',()=>softRender())">+ Add family member</button></div>`
       : c ? `<div class="note" style="margin-top:8px"><b>${h(c.name)}</b> · ${h(c.phone)}<br><span class="muted">Fitting preferences:</span> ${h(c.fitPrefs || '—')}<br><span class="muted">Family:</span> ${members(c).map(m => `${h(memName(m, c))} (${h(m.relation)}${ageOf(m.dob) !== '' ? ', ' + ageOf(m.dob) : ''})`).join(' · ')} <button class="sm" onclick="addMember('${c.id}',()=>softRender())">+ Add member</button></div>` : ''}
     </div>
-    <div class="card"><h3>Order</h3>
-      <div class="fgrid"><div><label>Order date</label><input type="date" data-p="created" value="${v(E.created)}"></div><div><label>Delivery date *</label><input type="date" data-p="deliveryDate" value="${v(E.deliveryDate)}"></div>
+    <div class="card"><h3>Bill</h3>
+      <div class="fgrid"><div><label>Bill book</label><select data-p="book" data-r>${Object.entries(BOOKS).map(([k, l]) => opt(k, `${l} (${k}-${DB.counters[k] || ''}…)`, E.book)).join('')}</select></div><div><label>Type</label><select data-p="kind" data-r>${Object.entries(ORDER_KINDS).map(([k, l]) => opt(k, l, E.kind)).join('')}</select></div><div><label>Delivery time (optional)</label><input type="time" data-p="deliveryTime" value="${v(E.deliveryTime)}"></div>
+      <div><label>Bill date</label><input type="date" data-p="created" value="${v(E.created)}"></div><div><label>Delivery date *</label><input type="date" data-p="deliveryDate" value="${v(E.deliveryDate)}"></div>
       <div><label>&nbsp;</label><label class="inline"><input type="checkbox" data-p="urgent" ${E.urgent ? 'checked' : ''} data-r> <b class="danger">Urgent order</b></label></div>
-      ${can('prices') ? `<div><label>Markup %</label><input type="number" step="any" data-p="markup" value="${v(E.markup)}"></div><div><label>GST %</label><input type="number" step="any" data-p="gstPct" value="${v(E.gstPct)}"></div><div><label>Discount ₹</label><input type="number" step="any" data-p="discount" value="${v(E.discount)}"></div><div><label>Referral discount ₹</label><input type="number" step="any" data-p="referral" value="${v(E.referral)}"></div><div><label>Referred by</label><input data-p="referredBy" value="${v(E.referredBy)}" placeholder="Name of referring client"></div><div><label>Advance received ₹</label><input type="number" step="any" data-p="advance" value="${v(E.advance)}"></div><div><label>Advance mode</label><select data-p="advanceMode">${['UPI', 'Cash', 'Card', 'Bank transfer'].map(m => opt(m, m, E.advanceMode)).join('')}</select></div>` : ''}
-      <div class="full"><label>Special instructions (highlighted on every garment & job card)</label><textarea rows="2" data-p="instructions">${h(E.instructions)}</textarea></div><div class="full"><label>Order notes</label><input data-p="notes" value="${v(E.notes)}"></div></div>
+      ${can('prices') ? `<div><label>GST %</label><input type="number" step="any" data-p="gstPct" value="${v(E.gstPct)}"></div><div><label>Discount ₹</label><input type="number" step="any" data-p="discount" value="${v(E.discount)}"></div><div><label>Referral discount ₹</label><input type="number" step="any" data-p="referral" value="${v(E.referral)}"></div><div><label>Referred by</label><input data-p="referredBy" value="${v(E.referredBy)}" placeholder="Name of referring client"></div><div><label>Advance received ₹</label><input type="number" step="any" data-p="advance" value="${v(E.advance)}"></div><div><label>Advance mode</label><select data-p="advanceMode" data-r>${PAY_MODES.map(m => opt(m, m, E.advanceMode)).join('')}</select></div>${needsTxn(E.advanceMode) ? `<div><label>Transaction no.</label><input data-p="advanceTxn" value="${v(E.advanceTxn)}" placeholder="UPI / card / cheque ref."></div>` : ''}` : ''}
+      <div class="full"><label>Note printed on the customer's bill</label><input data-p="billNote" value="${v(E.billNote)}" placeholder="e.g. Bridal order · trial on 7th"></div><div class="full"><label>Internal instructions (job cards only, never on the bill)</label><textarea rows="2" data-p="instructions">${h(E.instructions)}</textarea></div><div class="full"><label>Order notes</label><input data-p="notes" value="${v(E.notes)}"></div></div>
     </div></div>`}
   ${E.garments.map((d, i) => draftBlock(d, i, c)).join('')}
   <div class="card addart"><h3>Add next article</h3><div class="row ac"><div class="f" style="flex:2"><label>Article</label><select id="addTpl">${articleOptions(EDIT.garments[EDIT.garments.length - 1]?.tplId)}</select></div><div class="f"><label>For</label><select id="addMem">${draftMembers(E).map(m => opt(m.id, `${draftMemName(E, m.id)} (${m.relation})`)).join('')}</select></div><button class="pri" style="align-self:flex-end" onclick="addArticle()">+ Add article</button></div><div class="hint">Add the same article again for a second type (e.g. two blouse designs), or articles for other family members — each keeps its own quantity and measurements.</div></div>
@@ -2743,6 +2776,7 @@ function draftBlock(d, i, c){
         <label class="inline" style="margin-top:8px"><input type="checkbox" data-p="${P}.designApproved" ${d.designApproved ? 'checked' : ''}> Customer has approved this design</label>
       </div>
     </div>
+    ${can('prices') ? chargesEditor(d.charges, P + '.charges', 'EDIT', d.tplId, i) : ''}
     <details style="margin-top:12px" ${d._open ? 'open' : ''} ontoggle="EDIT.garments[${i}]._open=this.open"><summary><b>Workflow & materials</b> <span class="muted" id="plansum-${i}"></span></summary>
       <h3 style="margin-top:10px">Production workflow — ${h(t.name)}</h3>${stepsTable(d.steps, P + '.steps', 'EDIT', {auto: `autoAssignDraft(${i})`})}
       <h3 style="margin-top:14px">Pieces & materials</h3>${compTable(d.components, P + '.components', 'EDIT')}
@@ -2806,12 +2840,14 @@ async function saveOrder(){
     let o = existing;
     if(!o){
       let cid = E.customerId;
-      if(cid === '__new'){ const c = {id: uid('c'), name: E._nc.name.trim(), phone: E._nc.phone.trim(), phone2: '', email: E._nc.email, address: E._nc.address, notes: '', fitPrefs: E._nc.fitPrefs, created: nowISO(), history: [{at: nowISO(), by: meName(), action: 'Customer created', changes: []}]};
+      if(cid === '__new'){ const dd = custDup({name: E._nc.name, phone: E._nc.phone, dob: E._nc.dob}); if(dd.block){ if(btn){ btn.disabled = false; btn.textContent = 'Save order'; } return toast(dupMsg(dd.block) + ' Pick them from the customer list.', 'bad'); }
+        const c = {id: uid('c'), name: E._nc.name.trim(), phone: E._nc.phone.trim(), phone2: '', email: E._nc.email, address: E._nc.address, notes: '', fitPrefs: E._nc.fitPrefs, created: nowISO(), history: [{at: nowISO(), by: meName(), action: 'Customer created', changes: []}]};
         c.members = clone(E._nc.members); const pm = c.members.find(m => m.primary); Object.assign(pm, {name: c.name, phone: c.phone, gender: E._nc.gender, dob: E._nc.dob}); coll('customers').push(c); cid = c.id; }
-      const n = await nextNo('order');
-      o = {id: uid('o'), no: ST().orderPrefix + n, customerId: cid, created: E.created, deliveryDate: E.deliveryDate, urgent: !!E.urgent, notes: E.notes, instructions: E.instructions, discount: num(E.discount), referral: num(E.referral), referredBy: E.referredBy || '', gstPct: num(E.gstPct), markup: num(E.markup), payments: [], status: 'open', history: [{at: nowISO(), by: meName(), action: 'Order booked', changes: []}], createdBy: meName()};
+      const no = await nextBillNo(E.book);
+      o = {id: uid('o'), no, book: E.book, kind: E.kind, billNote: E.billNote, deliveryTime: E.deliveryTime, customerId: cid, created: E.created, deliveryDate: E.deliveryDate, urgent: !!E.urgent, notes: E.notes, instructions: E.instructions, discount: num(E.discount), referral: num(E.referral), referredBy: E.referredBy || '', gstPct: num(E.gstPct), markup: num(E.markup), payments: [], status: 'open', history: [{at: nowISO(), by: meName(), action: 'Order booked', changes: []}], createdBy: meName()};
       coll('orders').push(o);
-      if(num(E.advance) > 0){ const rn = await nextNo('rcpt'); o.payments.push({id: uid('p'), date: E.created, amount: num(E.advance), mode: E.advanceMode, type: 'advance', note: 'Advance at booking', receiptNo: ST().rcptPrefix + String(rn).padStart(4, '0'), by: meName()}); }
+      if(num(E.advance) > 0){ const rn = await nextNo('rcpt'); if(needsTxn(E.advanceMode) && !String(E.advanceTxn || '').trim()) toast('Advance saved without a transaction number', 'info');
+        o.payments.push({id: uid('p'), date: E.created, amount: num(E.advance), mode: E.advanceMode, txn: E.advanceTxn || '', type: 'advance', note: 'Advance at booking', receiptNo: ST().rcptPrefix + String(rn).padStart(4, '0'), by: meName()}); }
     }
     const base = garmentsOf(o.id).length;
     E.garments.forEach((d, i) => {
@@ -2828,12 +2864,12 @@ async function saveOrder(){
       if(dz && !files.length) dzFiles(dz).forEach(f => files.push(f));
       const g = {id: uid('g'), orderId: o.id, customerId: o.customerId, idx, no: o.no + '/' + idx, tplId: d.tplId, title: d.title || t.name, qty: num(d.qty) || 1, profileId: p.id, memberId: d.memberId, unit: d.unit || 'in', meas: clone(d.meas), specs: clone(d.specs), style: d.style, fit: d.fit, urgent: !!d.urgent, instructions: d.instructions, fabricSource: d.fabricSource, deliveryDate: d.deliveryDate || o.deliveryDate, targets: {},
         components: d.components.map(c => ({...c, issued: 0})), steps: d.steps.map(s => ({...s})), design: {catalogId: d.designId, versions: (files.length || dz) ? [{v: 1, at: nowISO(), by: meName(), note: 'At booking', files, fields: {pattern: dz ? dz.name : '', placement: '', lining: '', trims: '', colours: '', notes: ''}, approved: !!d.designApproved, approvedAt: d.designApproved ? nowISO() : '', approvedBy: d.designApproved ? meName() : ''}] : [], approvedV: d.designApproved ? 1 : 0},
-        trials: [], qc: [], delivery: {}, extras: [], headPrice: {}, status: 'active', history: [{at: nowISO(), by: meName(), action: 'Garment file created', changes: []}], created: nowISO()};
-      coll('garments').push(g);
+        trials: [], qc: [], delivery: {}, extras: [], headPrice: {}, charges: clone(d.charges || []), promised: d.deliveryDate, mats: [], submissions: [], rework: [], fabrics: [{id: uid('fb'), part: t.name.split(' (')[0] + ' fabric', source: d.fabricSource === 'customer' ? 'customer' : 'studio', colour: '', qty: '', condition: ''}], location: 'Front desk', instr: Object.assign({}, d.instr || {}, d.instructions ? {stitching: d.instructions} : {}), status: 'active', history: [{at: nowISO(), by: meName(), action: 'Garment file created', changes: []}], created: nowISO()};
+      g.mats = matsFromComponents(g); coll('garments').push(g);
       if(d.fabricSource !== 'studio') coll('custMaterials').push({id: uid('cm'), customerId: o.customerId, orderId: o.id, garmentId: g.id, desc: d.components.filter(c => c.source === 'customer').map(c => c.name).join(', ') || 'Customer fabric for ' + g.title, qty: 1, unit: 'set', status: 'received', receivedAt: nowISO(), receivedBy: meName(), log: [{at: nowISO(), status: 'received', note: 'Received at booking', by: meName()}]});
       if(existing) o.history.push({at: nowISO(), by: meName(), action: `Garment ${g.no} added`, changes: []});
     });
-    EDIT = null; save(); toast(`Order ${o.no} saved`, 'ok'); go('order-' + o.id); checkNotify();
+    EDIT = null; actLog(existing ? 'Garments added to bill' : 'Bill created', o.no + ' · ' + (cust(o.customerId)?.name || '')); save(); toast(`${existing ? 'Bill' : BOOKS[bookOf(o)]} ${o.no} saved`, 'ok'); go('order-' + o.id);
     if(!existing) setTimeout(() => autoMsg(o.id, 'order_created'), 120);
   } catch(e){ console.error(e); toast('Could not save: ' + e.message, 'bad'); if(btn){ btn.disabled = false; btn.textContent = 'Save order'; } }
 }
@@ -2925,9 +2961,9 @@ async function doInvoice(oid){
 }
 const nf = x => num(x).toLocaleString('en-IN', {maximumFractionDigits: 2});
 function viewInvoice(iid){
-  const i = inv(iid), o = ord(i.orderId), c = cust(o.customerId) || {}, s = ST(), T = orderTotals(o), H = invHeads(i), legacy = i.disc1 === undefined;
+  const i = typeof iid === 'object' ? iid : inv(iid), o = ord(i.orderId), c = cust(o.customerId) || {}, s = ST(), T = orderTotals(o), H = invHeads(i), legacy = i.disc1 === undefined;
   const pays = (o.payments || []).slice().sort(by(p => p.date));
-  openModal(`<div class="mbar"><b>Invoice ${h(i.no)}</b><span class="sp"></span>${can('comms') ? `<button onclick="closeModal();openCompose('${o.id}','payment_reminder')">💬 Send</button>` : ''}<button onclick="regenInvoice('${i.id}')">↻ Regenerate</button><button class="pri" onclick="invoicePDF('${i.id}')">⬇ PDF</button><button onclick="closeModal()">Close</button></div>
+  openModal(`<div class="mbar"><b>${i._preview ? 'Bill preview — not issued yet' : h(BOOKS[bookOf(o)]) + ' ' + h(i.no)}${i.version > 1 ? ` <span class="chip c-warn">Revision ${i.version - 1}</span>` : ''}</b><span class="sp"></span>${i._preview ? `${can('billing') ? `<button class="pri" onclick="issueBill('${o.id}')">Issue bill</button>` : ''}<button onclick="invoicePDF(billSnapshot(ord('${o.id}')))">⬇ PDF</button>` : `<button onclick="invoicePDF('${i.id}')">⬇ PDF / print</button>${can('comms') ? `<button onclick="waBill('${i.id}')">💬 Send on WhatsApp</button>` : ''}`}<button onclick="closeModal()">Close</button></div>
   <div class="invdoc">
   <div class="row" style="justify-content:space-between;align-items:flex-start"><div class="row ac" style="flex-wrap:nowrap">${s.logo ? `<img data-media="${h(s.logo.startsWith('data:') ? '' : s.logo)}" src="${s.logo.startsWith('data:') ? s.logo : ''}" style="max-height:56px">` : ''}<div><div class="ishop">${h(s.shop)}</div><div class="itag">${h(s.tagline || '')}</div></div></div>
     <div class="right" style="font-size:12.5px">${s.address ? `<div>📍 ${h(s.address)}</div>` : ''}${s.phone ? `<div>📞 ${h(s.phone)}${s.landline ? ' / ' + h(s.landline) : ''}</div>` : ''}${s.email ? `<div>✉ ${h(s.email)}</div>` : ''}${s.website ? `<div>${h(s.website)}</div>` : ''}${s.gstin ? `<div>GSTIN ${h(s.gstin)}</div>` : ''}</div></div>
@@ -2944,6 +2980,7 @@ function viewInvoice(iid){
       <tr class="itot"><td>Total amount payable</td><td class="n">${inr2(i.total)}</td></tr></table><div class="hint">${h(amountWords(i.total))}</div></div>
     <div style="flex:1;min-width:300px"><h3>Payment details${T.total - i.total > 1 ? ` <span style="font-weight:normal">(whole order ${h(o.no)} · ${inr(T.total)})</span>` : ''}</h3><table class="ikv2"><tr class="ih"><td>Particulars</td><td class="n">Amount</td><td>Mode</td><td>Date</td></tr>${pays.map(p => `<tr><td>${payLabel(p)}</td><td class="n">${inr2(p.amount)}</td><td>${h(p.mode)}</td><td>${fmtD(p.date)}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">No payment received yet</td></tr>'}
       <tr class="itot"><td>Total paid</td><td class="n">${inr2(T.paid)}</td><td></td><td></td></tr><tr class="${T.bal > 0.5 ? 'idue' : ''}"><td><b>Balance due</b></td><td class="n"><b>${inr2(Math.max(0, T.bal))}</b></td><td></td><td></td></tr></table></div></div>
+  ${belOpenFor(o.id).length || BEL().some(b => b.orderId === o.id) ? `<h3 style="margin-top:14px">Customer belongings with us</h3><table class="ikv2"><tr class="ih"><td>Item</td><td class="n">Qty</td><td>Received</td><td>Returned</td></tr>${BEL().filter(b => b.orderId === o.id).map(b => `<tr><td>${h(b.item)}</td><td class="n">${b.qty}</td><td>${fmtD(b.received)}</td><td>${belReturned(b) ? belReturned(b) + ' of ' + b.qty : 'To return with order'}</td></tr>`).join('')}</table>` : ''}
   <h3 style="margin-top:14px">Notes</h3><ul class="inotes">${invNotes(i).map(([k, x]) => `<li><b>${h(k)}:</b> ${h(x)}</li>`).join('')}</ul>
   ${s.upiId || s.bank ? `<div class="hint">Pay by ${s.upiId ? 'UPI ' + h(s.upiId) : ''} ${h(s.bank || '')}</div>` : ''}
   <div class="ifoot"><div class="ithanks">${h(s.invoiceFooter || 'Thank you for choosing ' + s.shop + '!')} ♥</div><div class="muted" style="font-size:11.5px">${h(s.terms || '')}</div></div></div>`, true);
@@ -3356,6 +3393,7 @@ function deliveryStep(gid, k){
   const g = gar(gid), o = ord(g.orderId), before = clone(g); g.delivery = g.delivery || {};
   if(k === 'notified'){ g.delivery.notified = {at: nowISO(), by: meName()}; gLog(g, 'Customer notified that garment is ready', before); save(); render(); if(can('comms')) openCompose(g.orderId, 'ready', null, null, g.id); return; }
   if(k !== 'delivered'){ g.delivery[k] = {at: nowISO(), by: meName()}; gLog(g, k === 'pressed' ? 'Steam pressed' : 'Packed', before); save(); render(); return; }
+  if(!window._belOk && belOpenFor(g.orderId).length) return belongingsCheck(g.orderId, () => { window._belOk = 1; try{ deliveryStep(gid, k); } finally { window._belOk = 0; } });
   const T = orderTotals(o), c = cust(g.customerId);
   prompt2('Hand over · ' + g.no + ' ' + g.title, [{k: 'receivedBy', label: 'Received by', value: c?.name || '', required: true}, {k: 'relation', label: 'Relation', value: 'Self'}, {k: 'when', label: 'Date & time', type: 'datetime-local', value: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 16)}, ...(can('billing') ? [{k: 'collected', label: `Payment collected now ₹ (balance ${inr(T.bal)})`, type: 'number', value: ''}, {k: 'mode', label: 'Mode', type: 'select', options: ['UPI', 'Cash', 'Card', 'Bank transfer']}] : []), {k: 'notes', label: 'Handover notes', type: 'textarea', full: true}], async x => {
     g.delivery.delivered = {at: new Date(x.when).toISOString(), by: meName(), receivedBy: x.receivedBy, relation: x.relation, notes: x.notes, collected: num(x.collected)};
@@ -4389,7 +4427,7 @@ VIEWS.dashboard = {perm: 'dash', title: 'Dashboard', fn: () => {
   const greet = (hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening') + ', ' + ME.name.split(/[ (]/)[0];
   const ag = agenda4(), money = can('prices') && can('accounts'), tday = dayCash(todayISO()), pay = AREAS4.pay.rows();
   return `<div class="row ac"><div style="flex:1 1 240px"><div class="muted" style="font-size:13px">${h(d)}</div><h1 style="margin-top:2px">${h(greet)}</h1></div></div>
-  <div class="qa">${can('orders.edit') ? `<button class="pri" onclick="newOrder(null,'BL')">+ Blouse bill</button><button class="pri" onclick="newOrder(null,'ST')">+ Suit bill</button>` : ''}${can('billing') ? '<button onclick="go(\'custpay\')">Record payment</button>' : ''}${can('allocate') ? '<button onclick="go(\'planners\');UI.ptab=\'blouse\'">Allocate work</button>' : ''}${can('vendors') ? '<button onclick="go(\'outside\')">Outside work</button>' : ''}<button onclick="document.getElementById(\'gsearch\').focus()">Find customer</button></div>
+  <div class="qa">${can('orders.edit') ? `<button class="pri" onclick="newOrder(null,'','BL')">+ Blouse bill</button><button class="pri" onclick="newOrder(null,'','ST')">+ Suit bill</button>` : ''}${can('billing') ? '<button onclick="go(\'custpay\')">Record payment</button>' : ''}${can('allocate') ? '<button onclick="go(\'planners\');UI.ptab=\'blouse\'">Allocate work</button>' : ''}${can('vendors') ? '<button onclick="go(\'outside\')">Outside work</button>' : ''}<button onclick="document.getElementById(\'gsearch\').focus()">Find customer</button></div>
   <div class="dcols">
     <section class="card"><h3 style="margin:0">Today</h3><div class="hint" style="margin:2px 0 6px">${ag.length ? 'In time order · tap for details' : 'Nothing booked for today.'}</div>
       ${ag.map(a => `<button class="agi" onclick="${a[5].startsWith('@') ? `areaList('${a[5].slice(1)}')` : `go('${a[5]}')`}"><span class="t">${h(a[0] || '—')}</span><span style="flex:1;min-width:0"><b>${h(a[1])}</b><span>${h(a[2])}</span></span><span class="chip ${a[4]}">${h(a[3])}</span></button>`).join('')}</section>
@@ -4493,13 +4531,510 @@ async function plannerPDF(){
 }
 
 /* =====================================================================
+   ui_bill4.js : BL / ST bills — charge lines (rate-master presets + Other),
+                 bill page, revisions, cancel with reason, issue / preview /
+                 PDF / WhatsApp, and the Rate master
+   ===================================================================== */
+/* ---------------- charge lines editor (used in new bill and in revisions) ---------------- */
+function chargesEditor(L, path, root, tplId, i){
+  L = L || [];
+  const presets = RATES().filter(r => (r.tplId === tplId || r.tplId === '*') && num(r.charge) > 0 && !L.some(c => c.work === r.work));
+  return `<div class="chg"><div class="row ac"><h3 style="margin:0">Charges on the bill</h3><span class="muted" style="font-size:12.5px">Presets come from the Rate master — change any amount for this customer.</span><span class="sp"></span>
+    <select onchange="if(this.value){addCharge('${root}','${path}','${tplId}',this.value);this.value=''}" style="width:auto"><option value="">+ Add a preset charge…</option>${presets.map(r => opt(r.work, `${workName(r.work)} · ${inr(r.charge)}/${r.unit}`)).join('')}</select>
+    <button class="sm" onclick="addCharge('${root}','${path}','${tplId}','')">+ Other charge</button></div>
+  <table class="ed" style="margin-top:6px"><thead><tr><th>Description</th><th>Bill column</th><th class="n" style="width:80px">Qty</th><th class="n" style="width:110px">Rate ₹</th><th class="n" style="width:110px">Amount</th><th style="width:40px"></th></tr></thead><tbody>
+  ${L.map((c, k) => `<tr><td><input data-root="${root}" data-p="${path}.${k}.desc" value="${v(c.desc)}"></td><td><select data-root="${root}" data-p="${path}.${k}.head">${ST().heads.map(hd => opt(hd.id, hd.name, c.head)).join('')}</select></td>
+    <td><input type="number" step="any" data-root="${root}" data-p="${path}.${k}.qty" value="${v(c.qty)}" style="text-align:right"></td><td><input type="number" step="any" data-root="${root}" data-p="${path}.${k}.rate" value="${v(c.rate)}" style="text-align:right">${c.work && can('rates') && num(c.rate) !== num((rateFor(tplId, c.work) || {}).charge) ? `<button class="linkbtn" onclick="saveChargeRate('${root}','${path}.${k}','${tplId}')" title="Use this rate for every ${h(tpl(tplId)?.name || '')}">save as preset</button>` : ''}</td>
+    <td class="n" data-camt="${path}.${k}">${inr(num(c.qty) * num(c.rate))}</td><td><button class="sm ghost danger" onclick="rmCharge('${root}','${path}',${k})" aria-label="Remove charge">✕</button></td></tr>`).join('') || '<tr><td colspan="6" class="muted">No charges yet — add a preset or an Other charge.</td></tr>'}
+  <tr><td colspan="4" style="text-align:right"><b>Total for this article</b></td><td class="n"><b data-ctot="${path}">${inr(sum(L, c => num(c.qty) * num(c.rate)))}</b></td><td></td></tr></tbody></table>
+  ${L.some(c => !num(c.rate)) && !can('rates') ? '<div class="hint">A charge has no rate. Ask the owner to set it in the Rate master, or enter it here.</div>' : ''}</div>`;
+}
+function chargeRoot(root){ return rootOf(root); }
+function addCharge(root, path, tplId, work){
+  const RT = chargeRoot(root); if(!Array.isArray(getPath(RT, path))) setPath(RT, path, []);
+  const L = getPath(RT, path), r = work ? rateFor(tplId, work) : null, w = WORKS.find(x => x[0] === work);
+  const gq0 = num(getPath(chargeRoot(root), path.replace(/\.charges$/, '.qty'))) || 1;
+  L.push({id: uid('ch'), work: work || '', head: w ? w[2] : 'other', desc: w ? w[1] : '', qty: r && r.unit === 'metre' ? 0 : gq0, rate: r ? num(r.charge) : 0});
+  rerenderCharges(root);
+}
+function rmCharge(root, path, k){ getPath(chargeRoot(root), path).splice(k, 1); rerenderCharges(root); }
+function rerenderCharges(root){ if(root === 'EDIT') softRender(); else if(root === 'CH') openChargesModal(UI.ch._gid); else render(); }
+function saveChargeRate(root, cpath, tplId){
+  const c = getPath(chargeRoot(root), cpath), r = RATES().find(x => x.tplId === tplId && x.work === c.work);
+  if(r){ r.charge = num(c.rate); } else RATES().push({id: uid('rt'), tplId, work: c.work, unit: 'piece', charge: num(c.rate), wage: 0});
+  actLog('Rate master updated from bill', `${tpl(tplId)?.name || tplId} · ${workName(c.work)} = ${inr(c.rate)}`); save(); toast('Saved in the Rate master', 'ok'); rerenderCharges(root);
+}
+/* revise one garment's charges after booking */
+function openChargesModal(gid){
+  const g = gar(gid); if(!UI.ch || UI.ch._gid !== gid) UI.ch = {_gid: gid, charges: clone(g.charges || [])};
+  openModal(`<div class="mbar"><b>Charges · ${h(g.no)} ${h(g.title)}</b><span class="sp"></span><button onclick="UI.ch=null;closeModal()">Cancel</button><button class="pri" onclick="saveChargesModal()">Save changes</button></div>
+  ${chargesEditor(UI.ch.charges, 'charges', 'CH', g.tplId)}<label style="margin-top:10px">Reason for the change</label><input id="chWhy" placeholder="e.g. Customer added piping; rate agreed at trial">`, true);
+}
+function saveChargesModal(){
+  const g = gar(UI.ch._gid), why = document.getElementById('chWhy').value.trim(), o = ord(g.orderId), before = clone(g);
+  if(lastBill(o) && !why) return toast('This bill was already issued — give a reason for the change', 'bad');
+  g.charges = UI.ch.charges; UI.ch = null; gLog(g, 'Charges revised' + (why ? ': ' + why : ''), before); o.history.push({at: nowISO(), by: meName(), action: `Charges revised on ${g.no}${why ? ': ' + why : ''}`, changes: []});
+  actLog('Charges revised', `${g.no} · ${why}`); closeModal(); save(); render(); toast('Saved. Issue an updated bill to send the customer the new amounts.', 'ok');
+}
+function cancelItem(gid){
+  const g = gar(gid);
+  prompt2(`Cancel ${g.no} · ${g.title}?`, [{k: 'reason', label: 'Reason (kept on the bill history)', required: true, full: true}], x => {
+    if(!x.reason.trim()) return toast('Give a reason', 'bad');
+    const before = clone(g), o = ord(g.orderId); g.status = 'cancelled'; g.cancel = {at: nowISO(), by: meName(), reason: x.reason};
+    gLog(g, 'Item cancelled: ' + x.reason, before); o.history.push({at: nowISO(), by: meName(), action: `${g.no} cancelled: ${x.reason}`, changes: []}); actLog('Item cancelled', `${g.no} · ${x.reason}`);
+    save(); render(); toast('Item cancelled. The bill total no longer includes it.', 'ok');
+  }, 'Cancel item');
+}
+
+/* ---------------- bill versions ---------------- */
+const billVersions = o => coll('invoices').filter(i => i.orderId === o.id).sort(by(i => i.version || 1));
+const lastBill = o => billVersions(o).slice(-1)[0];
+function billSnapshot(o){
+  const ids = activeG(o).map(g => g.id), prevDB = DB.invoices;
+  const x = makeInvoice(o, ids, todayISO(), o.no, {id: '__preview', no: o.no, history: []});
+  DB.invoices = prevDB; x._preview = true; return x;
+}
+function billChanged(o){ const b = lastBill(o); if(!b) return true; const s = billSnapshot(o); return b.total !== s.total || b.blocks.length !== s.blocks.length || JSON.stringify(b.blocks.map(x => x.lines.map(l => l.amount))) !== JSON.stringify(s.blocks.map(x => x.lines.map(l => l.amount))); }
+async function issueBill(oid){
+  const o = ord(oid), V = billVersions(o), n = V.length + 1, ids = activeG(o).map(g => g.id);
+  if(!ids.length) return toast('No items on this bill', 'bad');
+  const i = makeInvoice(o, ids, todayISO(), o.no + (n > 1 ? '-R' + (n - 1) : '')); i.version = n; i.billNo = o.no;
+  ids.forEach(id => gar(id).invoiceId = i.id);
+  actLog(n > 1 ? 'Updated bill issued' : 'Bill issued', `${i.no} · ${inr(i.total)}`); save(); closeModal(); render(); viewInvoice(i.id);
+  toast(n > 1 ? `Updated bill ${i.no} issued — earlier version kept` : `Bill ${i.no} issued`, 'ok');
+}
+function previewBill(oid){ viewInvoice(billSnapshot(ord(oid))); }
+async function waBill(iid){
+  const i = inv(iid), o = ord(i.orderId), c = cust(o.customerId), T = orderTotals(o), s = ST();
+  const text = `Namaste ${c.name.split(' ')[0]}! ${i.version > 1 ? 'Your updated bill' : 'Your bill'} ${i.no} from ${s.shop}.\n${i.blocks.map(b => `• ${b.title} × ${b.qty} — ${inr(b.total)}`).join('\n')}\nTotal ${inr(i.total)} · Paid ${inr(T.paid)} · Balance ${inr(Math.max(0, T.bal))}\nDelivery: ${invNotes(i).find(n => n[0] === 'Delivery date')?.[1] || ''}\nThe PDF bill is attached. Thank you!`;
+  await invoicePDF(iid);
+  coll('msgLog').push({id: uid('ml'), at: nowISO(), orderId: o.id, customerId: c.id, to: c.whatsapp || c.phone, channel: 'WhatsApp', tplName: 'E-bill ' + i.no, text, by: meName()});
+  (i.sent = i.sent || []).push({at: nowISO(), by: meName(), to: c.whatsapp || c.phone}); actLog('Bill sent on WhatsApp', i.no); save();
+  const a = document.createElement('a'); a.href = waLink(c.whatsapp || c.phone, text); a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
+  toast('PDF downloaded — attach it in the WhatsApp chat that opened', 'info');
+}
+
+/* ---------------- bill page ---------------- */
+VIEWS.order = {perm: 'orders', title: 'Bill', parent: 'orders', fn: (id) => {
+  const o = ord(id); if(!o) return '<div class="card">Bill not found.</div>';
+  const c = cust(o.customerId) || {}, gs = garmentsOf(o.id), T = orderTotals(o), prices = can('prices'), V = billVersions(o), last = V.slice(-1)[0], changed = last && billChanged(o);
+  const [bs, bc] = billLive(o).length ? billState(o) : ['Delivered', 'c-mut'];
+  const bel = BEL().filter(b => b.orderId === o.id), edit = can('orders.edit') && o.status !== 'cancelled', rev = can('bill.revise') && o.status !== 'cancelled';
+  return `<div class="row ac"><div><div class="muted"><a href="#orders">← Bills & orders</a></div><h1>${h(o.no)} <span class="chip c-mut" style="font-size:12px;vertical-align:middle">${h(BOOKS[bookOf(o)])}${o.kind && o.kind !== 'order' ? ' · ' + h(ORDER_KINDS[o.kind]) : ''}</span> <span class="chip ${o.status === 'cancelled' ? 'c-bad' : bc}" style="vertical-align:middle">${o.status === 'cancelled' ? 'Cancelled' : bs}</span></h1>
+    <div class="sub"><a href="#customer-${c.id}">${h(c.name || '')}</a> · ${h(c.phone || '')} · booked ${fmtD(o.created)} · delivery ${fmtD(billDue(o))}${o.deliveryTime ? ' ' + h(o.deliveryTime) : ''}${o.urgent ? ' · <b class="danger">URGENT</b>' : ''}</div></div><span class="sp"></span>
+    <button onclick="previewBill('${o.id}')">👁 Preview bill</button>${can('billing') && o.status !== 'cancelled' ? `<button class="${!last || changed ? 'pri' : ''}" onclick="issueBill('${o.id}')">${last ? 'Issue updated bill' : 'Issue bill'}</button>` : ''}${prices && can('billing') ? `<button onclick="receivePayment('${c.id}','${o.id}')">₹ Record payment</button>` : ''}${edit ? `<button onclick="newOrder('','${o.id}')">+ Add garments</button>` : ''}</div>
+  ${changed ? `<div class="flag gold">The bill has changed since ${h(last.no)} was issued (${fmtD(last.date)}). Issue an updated bill to send the customer the new amounts — the earlier one stays on record.</div>` : ''}
+  ${prices ? `<div class="kpis">${kpi('Items', gs.filter(g => g.status !== 'cancelled').length + ' · ' + sum(activeG(o), gq) + ' pcs')}${kpi('Bill total', inr(T.total))}${kpi('Paid', inr(T.paid), 'ok')}${kpi('Balance', inr(Math.max(0, T.bal)), T.bal > 0.5 ? 'bad' : 'ok')}</div>` : ''}
+  <div class="card"><div class="row ac"><h3 style="margin:0">Items</h3><span class="sp"></span>${edit ? `<button class="sm" onclick="editOrderHeader('${o.id}')">✎ Bill details</button>` : ''}</div>
+    <table class="stack" style="margin-top:8px"><thead><tr><th>Item</th><th>For</th><th class="n">Qty</th><th>Delivery</th><th>Now</th>${prices ? '<th class="n">Amount</th>' : ''}<th></th></tr></thead><tbody>
+    ${gs.map(g => `<tr class="${g.status === 'cancelled' ? 'dim' : ''}"><td><a href="#garment-${g.id}"><b>${h(g.no)}</b> ${h(g.title)}</a>${g.cancel ? `<div class="danger" style="font-size:12px">Cancelled: ${h(g.cancel.reason)}</div>` : ''}</td><td>${h(memLabel(g.customerId, g.memberId, true) || '—')}</td><td class="n">${gq(g)}</td>
+      <td>${fmtDs(g.deliveryDate)}${promisedOf(g) !== g.deliveryDate ? `<div class="muted" style="font-size:11.5px">promised ${fmtDs(promisedOf(g))}</div>` : ''}</td><td>${g.status === 'cancelled' ? '<span class="chip c-mut">Cancelled</span>' : phaseChip(g)}<div class="muted" style="font-size:11.5px">${h(g.location || '')}</div></td>
+      ${prices ? `<td class="n">${g.status === 'cancelled' ? '—' : inr(garmentBill(g, o).total)}</td>` : ''}<td style="white-space:nowrap">${prices && rev && g.status !== 'cancelled' && gStatus(g) !== 'delivered' ? `<button class="sm" onclick="UI.ch=null;openChargesModal('${g.id}')">Charges</button>` : ''}${rev && g.status !== 'cancelled' && gStatus(g) !== 'delivered' ? `<button class="sm ghost danger" onclick="cancelItem('${g.id}')">Cancel item</button>` : ''}</td></tr>`).join('')}</tbody></table></div>
+  <div class="grid2">
+    <div class="card"><h3>Payments</h3>${(o.payments || []).length ? `<table class="stack"><thead><tr><th>Date</th><th>Type</th><th>Mode</th><th>Ref.</th><th class="n">Amount</th></tr></thead><tbody>${o.payments.slice().sort(by(p => p.date)).map(p => `<tr><td>${fmtD(p.date)}</td><td>${h(payLabel(p))}${p.groupNo ? `<div class="muted" style="font-size:11.5px">Part of ${h(p.groupNo)}</div>` : ''}</td><td>${h(p.mode || '')}</td><td>${h(p.txn || p.receiptNo || '')}</td><td class="n">${prices ? inr(p.amount) : '•••'}</td></tr>`).join('')}</tbody></table>` : '<div class="muted">No payment yet.</div>'}</div>
+    <div class="card"><h3>Bills issued</h3>${V.length ? `<table class="stack"><thead><tr><th>Bill</th><th>Date</th><th class="n">Total</th><th>Sent</th><th></th></tr></thead><tbody>${V.slice().reverse().map(i => `<tr><td><b>${h(i.no)}</b>${i === last ? ' <span class="chip c-ok">Latest</span>' : ' <span class="chip c-mut">Earlier</span>'}</td><td>${fmtD(i.date)}</td><td class="n">${prices ? inr(i.total) : '•••'}</td><td>${(i.sent || []).length ? 'WhatsApp ' + fmtDs(i.sent.slice(-1)[0].at) : '—'}</td><td><button class="sm" onclick="viewInvoice('${i.id}')">View</button></td></tr>`).join('')}</tbody></table>` : '<div class="muted">Not issued yet. Use Preview bill, then Issue bill.</div>'}</div></div>
+  <div class="card"><div class="row ac"><h3 style="margin:0">Customer belongings received with this bill</h3><span class="sp"></span>${can('belongings') ? `<button class="sm" onclick="addBelonging('${c.id}','${o.id}')">+ Add item</button>` : ''}</div>
+    ${bel.length ? belTable(bel) : '<div class="muted" style="margin-top:6px">None. Record any reference blouse, saree or sample the customer leaves with us — it prints on the bill and is checked at delivery.</div>'}</div>
+  <div class="grid2"><div class="card"><h3>Notes</h3><div><span class="muted">On the bill:</span> ${h(o.billNote || '—')}</div><div style="margin-top:6px"><span class="muted">Internal (job cards only):</span> ${h(o.instructions || '—')}</div></div>
+  <div class="card"><h3>Bill history</h3>${histHTML(o.history)}${edit ? `<div class="row" style="margin-top:10px"><span class="sp"></span><button class="sm ghost danger" onclick="cancelOrder('${o.id}')">Cancel bill</button></div>` : o.status === 'cancelled' && can('orders.edit') ? `<button class="sm" onclick="reopenOrder('${o.id}')">Reopen</button>` : ''}</div></div>`;
+}};
+
+/* ---------------- bills list (book filter, earliest delivery first) ---------------- */
+VIEWS.orders = {perm: 'orders', title: 'Bills & orders', fn: () => {
+  const f = UI.of || 'open', b = UI.ob || '', q = (UI.oq || '').toLowerCase();
+  const L = coll('orders').filter(o => (!b || bookOf(o) === b) && (f === 'all' || (f === 'open' ? o.status !== 'cancelled' && billLive(o).length : f === 'ready' ? billLive(o).length && billState(o)[2] === 'ready' : f === 'late' ? billLate(o) : f === 'due' ? orderTotals(o).bal > 0.5 && o.status !== 'cancelled' : f === 'cancelled' ? o.status === 'cancelled' : !billLive(o).length && o.status !== 'cancelled')) && (!q || `${o.no} ${cust(o.customerId)?.name} ${cust(o.customerId)?.phone}`.toLowerCase().includes(q))).sort(by(o => (billLive(o).length ? '0' : '1') + billDue(o)));
+  const tabs = [['open', 'Open'], ['ready', 'Ready'], ['late', 'Late'], ['due', 'Balance due'], ['done', 'Delivered'], ['cancelled', 'Cancelled'], ['all', 'All']];
+  return `<div class="row ac"><div><h1>Bills & orders</h1><div class="sub">Blouse bills (BL) and suit bills (ST), earliest committed delivery first.</div></div><span class="sp"></span>${can('orders.edit') ? `<button class="pri" onclick="newOrder('','','BL')">+ Blouse bill</button><button class="pri" onclick="newOrder('','','ST')">+ Suit bill</button><button onclick="newOrder('','','BL','alteration')">+ Alteration</button><button onclick="newOrder('','','BL','service')">+ Service</button>` : ''}</div>
+  <div class="card"><div class="row ac" style="gap:8px"><input placeholder="Bill no., name or mobile…" value="${v(UI.oq)}" oninput="UI.oq=this.value;clearTimeout(window._oqt);window._oqt=setTimeout(()=>{softRender();const i=document.querySelector('main input');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},250)" style="max-width:280px"><select style="width:auto" onchange="UI.ob=this.value;render()">${opt('', 'BL + ST', b)}${opt('BL', 'Blouse bills', b)}${opt('ST', 'Suit bills', b)}</select><span class="sp"></span><button class="sm" onclick="saveCSV('bills.csv',[['Bill','Book','Customer','Mobile','Job','Units','Delivery','Status','Total','Paid','Balance'],...coll('orders').map(o=>{const T=orderTotals(o);return [o.no,bookOf(o),cust(o.customerId)?.name,cust(o.customerId)?.phone,billJob(activeG(o)),sum(activeG(o),gq),billDue(o),billLive(o).length?billState(o)[0]:'Delivered',T.total,T.paid,T.bal]})])">⬇ CSV</button></div>
+  <div class="tabs" style="margin:10px 0">${tabs.map(([k, l]) => `<button class="${f === k ? 'on' : ''}" onclick="UI.of='${k}';render()">${l}</button>`).join('')}</div>
+  <table class="stack"><thead><tr><th>Bill</th><th>Customer</th><th>Job</th><th class="n">Units</th><th>Delivery</th><th>Status</th>${can('prices') ? '<th class="n">Balance</th>' : ''}</tr></thead><tbody>
+  ${L.map(o => { const [l, c] = o.status === 'cancelled' ? ['Cancelled', 'c-bad'] : billLive(o).length ? billState(o) : ['Delivered', 'c-mut'], T = orderTotals(o);
+    return `<tr class="click" onclick="go('order-${o.id}')"><td><b>${h(o.no)}</b>${o.kind && o.kind !== 'order' ? `<div class="muted" style="font-size:11.5px">${h(ORDER_KINDS[o.kind])}</div>` : ''}</td><td>${h(cust(o.customerId)?.name || '')}<div class="muted" style="font-size:12px">${h(cust(o.customerId)?.phone || '')}</div></td><td>${h(billJob(activeG(o)))}</td><td class="n">${sum(activeG(o), gq)}</td><td>${dateChip(billDue(o), !billLive(o).length)}</td><td><span class="chip ${c}">${h(l)}</span></td>${can('prices') ? `<td class="n">${T.bal > 0.5 ? inr(T.bal) : '—'}</td>` : ''}</tr>`; }).join('') || '<tr><td colspan="7" class="empty">No bills</td></tr>'}</tbody></table></div>`;
+}};
+
+/* ---------------- rate master ---------------- */
+VIEWS.rates = {perm: 'rates', title: 'Rate master', fn: () => {
+  syncWorkLog();
+  const fa = UI.ra ?? '', R = RATES().filter(r => !fa || r.tplId === fa).sort(by(r => (r.tplId === '*' ? 'zz' : tpl(r.tplId)?.name || '') + workName(r.work)));
+  const miss = coll('work').filter(w => w.missingRate);
+  return `<div class="row ac"><div><h1>Rate master</h1><div class="sub">For each article and work: the <b>customer charge</b> (preset on bills, editable per bill) and the <b>worker wage</b> (used for weekly wages when the work is marked done).</div></div><span class="sp"></span><button class="pri" onclick="addRate()">+ Add rate</button></div>
+  ${miss.length ? `<div class="flag gold"><b>${miss.length} completed job${miss.length > 1 ? 's have' : ' has'} no wage rate:</b> ${[...new Set(miss.map(w => `${tpl(w.tplId)?.name?.split(' (')[0] || w.tplId} · ${workName(w.work)}`))].join(', ')}. Set the wage below, then <button class="sm" onclick="applyRatesToWork()">apply to these jobs</button></div>` : ''}
+  <div class="card"><div class="row ac"><select style="width:auto" onchange="UI.ra=this.value;render()">${opt('', 'All articles', fa)}${opt('*', 'Any article (general services)', fa)}${coll('templates').map(t => opt(t.id, t.name, fa)).join('')}</select><span class="sp"></span><button class="sm" onclick="saveCSV('rate-master.csv',[['Article','Work','Unit','Customer charge','Worker wage'],...RATES().map(r=>[r.tplId==='*'?'Any':tpl(r.tplId)?.name,workName(r.work),r.unit,r.charge,r.wage])])">⬇ CSV</button></div>
+  <table class="ed stack" style="margin-top:8px"><thead><tr><th>Article</th><th>Work</th><th style="width:110px">Unit</th><th class="n" style="width:140px">Customer charge ₹</th><th class="n" style="width:140px">Worker wage ₹</th><th style="width:40px"></th></tr></thead><tbody>
+  ${R.map(r => { const k = RATES().indexOf(r); return `<tr><td>${r.tplId === '*' ? '<i>Any article</i>' : h(tpl(r.tplId)?.name || r.tplId)}</td><td>${h(workName(r.work))}</td>
+    <td><select data-root="ST" data-p="rates.${k}.unit">${opt('piece', 'per piece', r.unit)}${opt('metre', 'per metre', r.unit)}${opt('hour', 'per hour', r.unit)}</select></td>
+    <td><input type="number" step="any" data-root="ST" data-p="rates.${k}.charge" value="${v(r.charge)}" style="text-align:right"></td><td><input type="number" step="any" data-root="ST" data-p="rates.${k}.wage" value="${v(r.wage)}" style="text-align:right"></td>
+    <td><button class="sm ghost danger" onclick="ask('Remove this rate?',()=>{ST().rates.splice(${k},1);save();render()})" aria-label="Remove">✕</button></td></tr>`; }).join('') || '<tr><td colspan="6" class="empty">No rates</td></tr>'}</tbody></table>
+  <div class="hint">Changing a rate affects new bills and work done from now on. Bills already made and wages already worked out keep their old rates.</div></div>`;
+}};
+function addRate(){
+  prompt2('Add a rate', [{k: 'tplId', label: 'Article', type: 'select', options: [['*', 'Any article (general service)'], ...coll('templates').map(t => [t.id, t.name])], value: UI.ra || ''}, {k: 'work', label: 'Work', type: 'select', options: WORKS.map(w => [w[0], w[1]])}, {k: 'unit', label: 'Unit', type: 'select', options: [['piece', 'per piece'], ['metre', 'per metre'], ['hour', 'per hour']]}, {k: 'charge', label: 'Customer charge ₹', type: 'number'}, {k: 'wage', label: 'Worker wage ₹', type: 'number'}], x => {
+    if(RATES().some(r => r.tplId === x.tplId && r.work === x.work)) return toast('This article already has a rate for that work — change it in the table', 'bad');
+    RATES().push({id: uid('rt'), tplId: x.tplId, work: x.work, unit: x.unit, charge: num(x.charge), wage: num(x.wage)}); actLog('Rate added', `${x.tplId === '*' ? 'Any' : tpl(x.tplId)?.name} · ${workName(x.work)}`); save(); render();
+  }, 'Add');
+}
+function applyRatesToWork(){
+  let n = 0; coll('work').filter(w => w.missingRate).forEach(w => { const r = rateFor(w.tplId, w.work); if(r && num(r.wage)){ w.rate = num(r.wage); w.unit = r.unit; w.amount = r2(w.rate * num(w.qty)); w.missingRate = false; n++; } });
+  actLog('Wage rates applied to completed work', n + ' jobs'); save(); render(); toast(n ? `${n} job${n > 1 ? 's' : ''} updated` : 'Set a wage above zero first', n ? 'ok' : 'bad');
+}
+
+/* =====================================================================
+   ui_cust4.js : customer duplicate checks, one search for everything,
+                 customer belongings register
+   ===================================================================== */
+/* same name + same mobile is never allowed; same mobile under another name only warns (families share phones) */
+function custDup(x, exceptId){
+  const C = coll('customers').filter(c => c.id !== exceptId);
+  const block = C.find(c => sameNameMob({name: x.name, phone: x.phone}, c) || (x.dob && normName(x.name) === normName(c.name) && primaryMember(c)?.dob === x.dob));
+  const warn = C.filter(c => c !== block && normMob(x.phone) && [c.phone, c.phone2, c.whatsapp].some(p => normMob(p) === normMob(x.phone)));
+  return {block, warn};
+}
+const dupMsg = c => `${c.name} (${c.phone}) is already a customer — open that profile instead of creating a new one.`;
+function newCustomer(){
+  prompt2('New customer (primary member)', [{k: 'name', label: 'Name', required: true}, {k: 'phone', label: 'Mobile', required: true}, {k: 'whatsapp', label: 'WhatsApp number (if different)'}, {k: 'gender', label: 'Gender', type: 'select', options: [['', '—'], ...GENDERS]}, {k: 'dob', label: 'Date of birth', type: 'date'}, {k: 'phone2', label: 'Alternate phone'}, {k: 'email', label: 'Email'}, {k: 'address', label: 'Address', full: true}, {k: 'fitPrefs', label: 'Fitting preferences', type: 'textarea', full: true}], x => {
+    if(normMob(x.phone).length !== 10) return toast('Enter a 10-digit mobile number', 'bad');
+    const d = custDup(x); if(d.block){ toast(dupMsg(d.block), 'bad'); return go('customer-' + d.block.id); }
+    const {gender, dob, ...rest} = x;
+    const c = Object.assign({id: uid('c'), notes: '', created: nowISO(), credits: [], comms: [], history: [{at: nowISO(), by: meName(), action: 'Customer created', changes: []}]}, rest);
+    c.whatsapp = c.whatsapp || c.phone;
+    c.members = [{id: uid('m'), name: c.name, relation: 'Self', gender, dob, phone: c.phone, notes: '', primary: true}];
+    coll('customers').push(c); actLog('Customer created', c.name); save(); go('customer-' + c.id);
+    if(d.warn.length) toast(`Note: ${d.warn.map(w => w.name).join(', ')} also use${d.warn.length > 1 ? '' : 's'} this mobile number. Add family members to one profile where possible.`, 'info');
+  }, 'Create');
+}
+function editCustomer(cid){
+  const c = cust(cid);
+  prompt2('Edit customer', [{k: 'name', label: 'Name', value: c.name, required: true}, {k: 'phone', label: 'Mobile', value: c.phone, required: true}, {k: 'whatsapp', label: 'WhatsApp number', value: c.whatsapp || c.phone}, {k: 'phone2', label: 'Alternate phone', value: c.phone2}, {k: 'email', label: 'Email', value: c.email}, {k: 'address', label: 'Address', value: c.address, full: true}, {k: 'fitPrefs', label: 'Fitting preferences', type: 'textarea', value: c.fitPrefs, full: true}, {k: 'notes', label: 'Important notes (permanent)', type: 'textarea', value: c.notes, full: true}], x => {
+    if(normMob(x.phone).length !== 10) return toast('Enter a 10-digit mobile number', 'bad');
+    const d = custDup({name: x.name, phone: x.phone}, cid); if(d.block) return toast(dupMsg(d.block), 'bad');
+    const before = clone(c); if(normMob(x.phone) !== normMob(c.phone)) (c.phoneHistory = c.phoneHistory || []).push({phone: c.phone, until: todayISO()});
+    Object.assign(c, x); const pm = primaryMember(c); pm.name = c.name; pm.phone = c.phone; logChange(c, 'Customer details changed', before, clone(c)); actLog('Customer updated', c.name); save(); render();
+  });
+}
+
+/* ---------------- one search for everything ---------------- */
+function searchAll(q){
+  q = String(q || '').trim().toLowerCase(); if(q.length < 2) return [];
+  const dig = q.replace(/\D/g, ''), R = [], has = s => String(s || '').toLowerCase().includes(q), phoneHit = (...ps) => dig.length >= 4 && ps.some(p => String(p || '').replace(/\D/g, '').includes(dig));
+  coll('customers').forEach(c => { const mem = members(c).filter(m => !m.primary && has(m.name)); if(has(c.name) || phoneHit(c.phone, c.phone2, c.whatsapp, ...(c.phoneHistory || []).map(x => x.phone)) || mem.length) R.push({k: 'Customer', href: '#customer-' + c.id, t: c.name + ' · ' + c.phone, d: mem.length ? 'Family: ' + mem.map(m => m.name + ' (' + m.relation + ')').join(', ') : `${billsOf(c.id).length} bills`}); });
+  coll('orders').forEach(o => { const c = cust(o.customerId); if(has(o.no) || has(o.no.replace('-', ''))) R.push({k: 'Bill', href: '#order-' + o.id, t: `${o.no} · ${c?.name || ''}`, d: `${billJob(activeG(o))} · delivery ${fmtDs(billDue(o))}`}); });
+  coll('garments').forEach(g => { const c = cust(g.customerId), txt = [g.no, g.title, g.style, ...(g.fabrics || []).map(f => f.colour + ' ' + f.part), ...Object.values(g.specs || {})].join(' '); if(has(txt)) R.push({k: 'Garment', href: '#garment-' + g.id, t: `${g.no} · ${g.title}`, d: `${c?.name || ''} · ${PHASES[gPhase(g)]?.[0] || ''}`}); });
+  coll('workers').forEach(w => { if(has(w.name)){ const G = coll('garments').filter(g => isLive(g) && (masterOf(g) === w.id || g.steps.some(s => s.workerId === w.id && s.status !== 'done'))); R.push({k: wKind(w) === 'employee' ? 'Employee' : 'Master / karigar', href: '#worker-' + w.id, t: w.name, d: `${WKINDS[wKind(w)] || ''} · ${G.length} garments in hand`}); } });
+  coll('vendors').forEach(v => { if(has(v.name)) R.push({k: 'Artisan / vendor', href: '#vendor-' + v.id, t: v.name, d: `${outLines().filter(x => x.sl.vendorId === v.id && x.pending > 0).length} jobs pending`}); });
+  coll('orders').forEach(o => (o.payments || []).forEach(p => { if(has(p.txn) || has(p.receiptNo) || (dig && String(Math.round(num(p.amount))) === dig) || p.date === q) R.push({k: 'Payment', href: '#order-' + o.id, t: `${inr(p.amount)} · ${p.mode} · ${fmtD(p.date)}`, d: `${o.no} · ${cust(o.customerId)?.name || ''}${p.txn ? ' · ' + p.txn : ''}`}); }));
+  return R;
+}
+function gSearch(inp){
+  const box = document.getElementById('gres'), R = searchAll(inp.value);
+  if(inp.value.trim().length < 2){ box.hidden = true; return; }
+  box.innerHTML = R.slice(0, 12).map(r => `<a href="${r.href}" onclick="document.getElementById('gres').hidden=true;document.getElementById('gsearch').value=''"><span class="chip c-mut">${h(r.k)}</span> ${h(r.t)}</a>`).join('') + (R.length ? `<a href="#search-${encodeURIComponent(inp.value)}" onclick="document.getElementById('gres').hidden=true"><b>See all ${R.length} results →</b></a>` : '<div class="muted" style="padding:10px">No matches</div>');
+  box.hidden = false;
+}
+VIEWS.search = {perm: '', title: 'Search', fn: (id) => {
+  const q = decodeURIComponent(id || ''), R = searchAll(q).filter(r => (r.k !== 'Payment' || can('prices')) && (!['Master / karigar', 'Employee'].includes(r.k) || can('workers')) && (r.k !== 'Artisan / vendor' || can('vendors')));
+  const kinds = [...new Set(R.map(r => r.k))];
+  return `<h1>Search</h1><div class="card"><input id="sq" value="${v(q)}" placeholder="Name, mobile, family member, BL / ST no., garment, colour, master, artisan, payment ref…" onkeydown="if(event.key==='Enter')go('search-'+encodeURIComponent(this.value))" style="max-width:520px"><div class="hint">Searches current and old records — delivered bills, past measurements and payments stay findable.</div></div>
+  ${q.length < 2 ? '' : !R.length ? '<div class="card empty">Nothing found.</div>' : kinds.map(k => `<div class="card"><h3>${h(k)} <span class="muted" style="font-weight:normal">${R.filter(r => r.k === k).length}</span></h3>${R.filter(r => r.k === k).slice(0, 50).map(r => `<a class="sres" href="${r.href}"><b>${h(r.t)}</b><span>${h(r.d)}</span></a>`).join('')}</div>`).join('')}`;
+}};
+
+/* ---------------- belongings register ---------------- */
+function belTable(L){
+  return `<table class="stack" style="margin-top:8px"><thead><tr><th>Item</th><th class="n">Qty</th><th>Purpose</th><th>Condition</th><th>Received</th><th>Where now</th><th>Returned</th><th></th></tr></thead><tbody>
+  ${L.map(b => { const p = belPending(b); return `<tr><td>${b.photo ? `<span class="thumb sm" data-media="${h(b.photo)}"></span>` : ''}<b>${h(b.item)}</b>${b.orderId && ord(b.orderId) ? `<div class="muted" style="font-size:11.5px"><a href="#order-${b.orderId}">${h(ord(b.orderId).no)}</a> · ${h(cust(b.customerId)?.name || '')}</div>` : ''}</td><td class="n">${b.qty}</td><td>${h(b.purpose || '')}</td><td>${h(b.condition || '')}</td><td>${fmtD(b.received)}</td><td>${h(b.location || '')}${b.holder ? `<div class="muted" style="font-size:11.5px">with ${h(b.holder)}</div>` : ''}</td>
+    <td>${p <= 0 ? '<span class="chip c-ok">All returned</span>' : belReturned(b) ? `<span class="chip c-warn">${belReturned(b)} of ${b.qty}</span>` : '<span class="chip c-mut">Not yet</span>'}${(b.returns || []).map(r => `<div class="muted" style="font-size:11.5px">${r.qty} on ${fmtDs(r.date)} · ${h(r.by)}</div>`).join('')}</td>
+    <td style="white-space:nowrap">${can('belongings') && p > 0 ? `<button class="sm" onclick="returnBelonging('${b.id}')">Return</button><button class="sm ghost" onclick="moveBelonging('${b.id}')">Move</button>` : ''}</td></tr>`; }).join('')}</tbody></table>`;
+}
+VIEWS.belongings = {perm: 'belongings', title: 'Belongings register', fn: () => {
+  const f = UI.bf || 'open', L = BEL().filter(b => f === 'all' || (f === 'open' ? belPending(b) > 0 : belPending(b) <= 0)).sort(by(b => b.received, -1));
+  const due = BEL().filter(b => belPending(b) > 0 && ord(b.orderId) && !billLive(ord(b.orderId)).length);
+  return `<div class="row ac"><div><h1>Customer belongings</h1><div class="sub">Reference blouses, sarees, samples and other items customers leave with us — kept apart from chargeable garments, printed on the bill and checked at delivery.</div></div><span class="sp"></span><button class="pri" onclick="addBelonging()">+ Receive item</button></div>
+  ${due.length ? `<div class="flag bad"><b>${due.length} item${due.length > 1 ? 's' : ''} still with us although the bill is delivered.</b> Return them or call the customer.</div>` : ''}
+  <div class="card"><div class="tabs">${[['open', 'With us'], ['done', 'Returned'], ['all', 'All']].map(([k, l]) => `<button class="${f === k ? 'on' : ''}" onclick="UI.bf='${k}';render()">${l}</button>`).join('')}<span class="sp"></span><button class="sm" onclick="saveCSV('belongings.csv',[['Customer','Bill','Item','Qty','Purpose','Condition','Received','Location','With','Returned'],...BEL().map(b=>[cust(b.customerId)?.name,ord(b.orderId)?.no,b.item,b.qty,b.purpose,b.condition,b.received,b.location,b.holder,belReturned(b)])])">⬇ CSV</button></div>
+  ${L.length ? belTable(L) : '<div class="empty">Nothing here.</div>'}</div>`;
+}};
+function addBelonging(cid, oid){
+  const C = coll('customers').slice().sort(by(c => c.name));
+  prompt2('Receive a customer item', [
+    ...(cid ? [] : [{k: 'customerId', label: 'Customer', type: 'select', options: C.map(c => [c.id, c.name + ' · ' + c.phone])}]),
+    {k: 'orderId', label: 'Bill', type: 'select', options: [['', '— not linked to a bill —'], ...coll('orders').filter(o => !cid || o.customerId === cid).filter(o => o.status !== 'cancelled').map(o => [o.id, o.no + (cid ? '' : ' · ' + (cust(o.customerId)?.name || ''))])], value: oid || ''},
+    {k: 'item', label: 'Item', required: true, placeholder: 'e.g. Reference blouse, saree, sample suit'}, {k: 'qty', label: 'Quantity', type: 'number', value: 1}, {k: 'purpose', label: 'Purpose', type: 'select', options: ['Measurement reference', 'Design reference', 'Service (fall, picco…)', 'Fabric for order', 'Other']},
+    {k: 'condition', label: 'Condition / damage', placeholder: 'Good, small stain on pallu…'}, {k: 'location', label: 'Kept at', type: 'select', options: LOCS()}, {k: 'holder', label: 'Person holding it', value: meName()}], x => {
+    const cId = cid || x.customerId, o = ord(x.orderId);
+    if(o && o.customerId !== cId) return toast('That bill belongs to another customer', 'bad');
+    BEL().push({id: uid('bl'), customerId: cId, orderId: x.orderId, gid: '', item: x.item, qty: num(x.qty) || 1, purpose: x.purpose, condition: x.condition, received: todayISO(), location: x.location, holder: x.holder, returns: [], photo: '', by: meName()});
+    actLog('Belonging received', `${x.item} · ${cust(cId)?.name || ''}`); save(); render(); toast('Recorded — it will print on the bill and be checked at delivery', 'ok');
+  }, 'Save');
+}
+function returnBelonging(id){
+  const b = BEL().find(x => x.id === id), p = belPending(b);
+  prompt2(`Return ${b.item}`, [{k: 'qty', label: `Quantity returned (${p} with us)`, type: 'number', value: p}, {k: 'date', label: 'Date', type: 'date', value: todayISO()}, {k: 'note', label: 'Note'}], x => {
+    const q = num(x.qty); if(q <= 0 || q > p) return toast(`Enter 1 to ${p}`, 'bad');
+    (b.returns = b.returns || []).push({date: x.date, qty: q, by: meName(), note: x.note}); if(belPending(b) <= 0) b.location = 'Returned to customer';
+    actLog('Belonging returned', `${b.item} × ${q}`); save(); render(); toast(belPending(b) > 0 ? `${belPending(b)} still with us` : 'All returned', 'ok');
+  }, 'Save');
+}
+function moveBelonging(id){ const b = BEL().find(x => x.id === id); prompt2('Where is it now?', [{k: 'location', label: 'Location', type: 'select', options: LOCS(), value: b.location}, {k: 'holder', label: 'Person holding it', value: b.holder}], x => { Object.assign(b, x); save(); render(); }); }
+/* at hand-over: warn when items are still with us */
+function belongingsCheck(oid, proceed){
+  const L = belOpenFor(oid); if(!L.length) return proceed(); window._belProceed = proceed;
+  openModal(`<div class="mbar"><b>Customer items still with us</b><span class="sp"></span><button onclick="closeModal()">Back</button></div>
+  <p>Return these with the order. Tick what you are handing back now.</p>${L.map(b => `<label class="inline" style="display:flex;padding:6px 0"><input type="checkbox" class="belret" value="${b.id}" checked> ${h(b.item)} × ${belPending(b)} <span class="muted">· ${h(b.location || '')}</span></label>`).join('')}
+  <div class="row" style="margin-top:10px"><span class="sp"></span><button onclick="closeModal();_belProceed()">Deliver without returning</button><button class="pri" onclick="document.querySelectorAll('.belret:checked').forEach(c=>{const b=BEL().find(x=>x.id===c.value);(b.returns=b.returns||[]).push({date:todayISO(),qty:belPending(b),by:meName(),note:'Returned at delivery'});b.location='Returned to customer'});closeModal();_belProceed()">Return ticked & deliver</button></div>`);
+}
+
+/* =====================================================================
+   ui_money4.js : customer accounts (one instalment split across BL / ST
+                  bills, credits, refunds), salaries & wages (weekly on
+                  work done, monthly fixed), karigar weekly report,
+                  cashbook with bank deposits and daily closing
+   ===================================================================== */
+const payModeSel = (id, val) => `<select id="${id}" onchange="document.getElementById('${id}Txn').closest('div').style.display=this.value==='Cash'?'none':''">${PAY_MODES.map(m => opt(m, m, val || 'Cash')).join('')}</select>`;
+const txnBox = (id, val, show) => `<div ${show ? '' : 'style="display:none"'}><label>Transaction / UPI / cheque no. *</label><input id="${id}Txn" value="${v(val)}"></div>`;
+function readMode(id){ const mode = document.getElementById(id).value, txn = (document.getElementById(id + 'Txn') || {}).value || ''; if(needsTxn(mode) && !txn.trim()) { toast('Enter the transaction number for ' + mode + ' payments', 'bad'); return null; } return {mode, txn: mode === 'Cash' ? '' : txn.trim()}; }
+
+/* ---------------- receive a payment, split across bills ---------------- */
+function receivePayment(cid, oid){
+  if(!cid){ const C = coll('customers').filter(c => custAccount(c.id).due > 0.5).sort(by(c => c.name)); return prompt2('Record payment — choose customer', [{k: 'cid', label: 'Customer', type: 'select', options: C.map(c => [c.id, `${c.name} · ${c.phone} · due ${inr(custAccount(c.id).due)}`])}], x => receivePayment(x.cid), 'Next'); }
+  const c = cust(cid), A = custAccount(cid), open = A.bills.filter(x => x.t.bal > 0.5);
+  if(oid) open.sort((a, b) => (a.o.id === oid ? -1 : b.o.id === oid ? 1 : 0));
+  openModal(`<div class="mbar"><b>Record payment · ${h(c.name)}</b><span class="sp"></span><button onclick="closeModal()">Cancel</button><button class="pri" onclick="savePayment('${cid}')">Save payment</button></div>
+  <div class="fgrid"><div><label>Amount received ₹ *</label><input id="rpAmt" type="number" step="any" oninput="splitPayment()" value="${oid ? v(Math.max(0, orderTotals(ord(oid)).bal)) : ''}"></div><div><label>Date</label><input id="rpDate" type="date" value="${todayISO()}"></div><div><label>Mode</label>${payModeSel('rpMode')}</div>${txnBox('rpMode', '', false)}<div class="full"><label>Note</label><input id="rpNote" placeholder="e.g. 2nd instalment"></div></div>
+  <h3 style="margin-top:12px">Adjust against bills</h3><div class="hint" style="margin-top:0">Filled oldest bill first — change any amount. Anything left over is kept as customer credit.</div>
+  <table class="ed" style="margin-top:6px"><thead><tr><th>Bill</th><th>Date</th><th class="n">Bill total</th><th class="n">Balance</th><th class="n" style="width:140px">Apply ₹</th></tr></thead><tbody>
+  ${open.map(x => `<tr><td><b>${h(x.o.no)}</b><div class="muted" style="font-size:11.5px">${h(billJob(activeG(x.o)))}</div></td><td>${fmtDs(x.o.created)}</td><td class="n">${inr(x.t.total)}</td><td class="n">${inr(x.t.bal)}</td><td><input class="rpAlloc" data-o="${x.o.id}" data-max="${x.t.bal}" type="number" step="any" style="text-align:right" oninput="rpTotals()"></td></tr>`).join('') || '<tr><td colspan="5" class="muted">No bill has a balance — the payment will be kept as credit.</td></tr>'}
+  <tr><td colspan="4" style="text-align:right">Applied to bills</td><td class="n"><b id="rpApplied">₹0</b></td></tr><tr><td colspan="4" style="text-align:right">Kept as credit</td><td class="n"><b id="rpCredit">₹0</b></td></tr></tbody></table>
+  ${A.credit > 0 ? `<div class="flag info" style="margin-top:10px">${h(c.name)} has ${inr(A.credit)} credit. <button class="sm" onclick="useCredit('${cid}')">Use credit against bills</button></div>` : ''}`, true);
+  splitPayment();
+}
+function splitPayment(){ let left = num(document.getElementById('rpAmt')?.value); document.querySelectorAll('.rpAlloc').forEach(i => { const a = Math.min(left, num(i.dataset.max)); i.value = a > 0 ? r2(a) : ''; left -= Math.max(0, a); }); rpTotals(); }
+function rpTotals(){ const amt = num(document.getElementById('rpAmt').value), ap = sum([...document.querySelectorAll('.rpAlloc')], i => num(i.value)); document.getElementById('rpApplied').textContent = inr(ap); document.getElementById('rpCredit').textContent = inr(Math.max(0, amt - ap)); document.getElementById('rpCredit').style.color = amt - ap < -0.5 ? 'var(--bad)' : ''; }
+async function savePayment(cid){
+  const amt = num(document.getElementById('rpAmt').value), date = document.getElementById('rpDate').value, note = document.getElementById('rpNote').value, md = readMode('rpMode'); if(!md) return;
+  if(amt <= 0) return toast('Enter the amount received', 'bad');
+  if(!canTouchDate(date)) return toast('That day is already closed — ask the owner', 'bad');
+  const al = [...document.querySelectorAll('.rpAlloc')].map(i => ({o: ord(i.dataset.o), a: num(i.value), max: num(i.dataset.max)})).filter(x => x.a > 0);
+  if(al.some(x => x.a > x.max + 0.5)) return toast('An amount is more than that bill\'s balance', 'bad');
+  const ap = sum(al, x => x.a); if(ap > amt + 0.5) return toast('Applied amount is more than the payment', 'bad');
+  const n = await nextNo('rcpt'), rno = ST().rcptPrefix + String(n).padStart(4, '0'), c = cust(cid);
+  al.forEach(x => { x.o.payments = x.o.payments || []; x.o.payments.push({id: uid('p'), date, amount: r2(x.a), mode: md.mode, txn: md.txn, type: x.o.payments.length ? (x.a >= x.max - 0.5 && !billLive(x.o).length ? 'final' : 'instalment') : 'advance', note, receiptNo: rno, groupNo: al.length > 1 || amt - ap > 0.5 ? rno : '', groupTotal: amt, by: meName()}); x.o.history.push({at: nowISO(), by: meName(), action: `Payment ${inr(x.a)} (${md.mode}) — ${rno}`, changes: []}); });
+  if(amt - ap > 0.5) (c.credits = c.credits || []).push({id: uid('cr'), date, amount: r2(amt - ap), note: 'Extra from ' + rno, ref: rno, mode: md.mode, txn: md.txn, by: meName(), cash: true});
+  actLog('Payment received', `${c.name} · ${inr(amt)} · ${md.mode} · ${rno}`); closeModal(); save(); render();
+  toast(`${rno}: ${inr(amt)} recorded${al.length > 1 ? ' across ' + al.length + ' bills' : ''}${amt - ap > 0.5 ? ' · ' + inr(amt - ap) + ' kept as credit' : ''}`, 'ok');
+}
+function useCredit(cid){
+  closeModal(); const c = cust(cid), A = custAccount(cid), open = A.bills.filter(x => x.t.bal > 0.5);
+  if(!open.length) return toast('No bill has a balance', 'bad');
+  prompt2('Use customer credit', [{k: 'oid', label: 'Against bill', type: 'select', options: open.map(x => [x.o.id, `${x.o.no} · balance ${inr(x.t.bal)}`])}, {k: 'amount', label: `Amount (credit ${inr(A.credit)})`, type: 'number', value: Math.min(A.credit, open[0].t.bal)}], x => {
+    const o = ord(x.oid), a = Math.min(num(x.amount), A.credit, orderTotals(o).bal); if(a <= 0) return toast('Enter an amount', 'bad');
+    o.payments.push({id: uid('p'), date: todayISO(), amount: r2(a), mode: 'Credit', txn: '', type: 'instalment', note: 'Adjusted from customer credit', by: meName()});
+    c.credits.push({id: uid('cr'), date: todayISO(), amount: -r2(a), note: 'Used against ' + o.no, ref: o.no, mode: 'Credit', by: meName()});
+    actLog('Credit adjusted', `${c.name} · ${inr(a)} → ${o.no}`); save(); render(); toast('Credit adjusted', 'ok');
+  }, 'Adjust');
+}
+function refundCustomer(cid){
+  const c = cust(cid), A = custAccount(cid);
+  openModal(`<div class="mbar"><b>Refund · ${h(c.name)}</b><span class="sp"></span><button onclick="closeModal()">Cancel</button><button class="pri" onclick="saveRefund('${cid}')">Save refund</button></div>
+  <div class="fgrid"><div><label>From</label><select id="rfFrom">${A.credit > 0 ? opt('credit', `Customer credit (${inr(A.credit)})`) : ''}${A.bills.filter(x => x.t.paid > 0).map(x => opt(x.o.id, `${x.o.no} · paid ${inr(x.t.paid)}`)).join('')}</select></div><div><label>Amount ₹</label><input id="rfAmt" type="number" step="any"></div><div><label>Date</label><input id="rfDate" type="date" value="${todayISO()}"></div><div><label>Mode</label>${payModeSel('rfMode')}</div>${txnBox('rfMode', '', false)}<div class="full"><label>Reason *</label><input id="rfWhy"></div></div>`);
+}
+function saveRefund(cid){
+  const c = cust(cid), from = document.getElementById('rfFrom').value, amt = num(document.getElementById('rfAmt').value), date = document.getElementById('rfDate').value, why = document.getElementById('rfWhy').value.trim(), md = readMode('rfMode'); if(!md) return;
+  if(amt <= 0 || !why) return toast('Enter the amount and the reason', 'bad');
+  if(from === 'credit'){ if(amt > custAccount(cid).credit + 0.5) return toast('More than the credit available', 'bad'); c.credits.push({id: uid('cr'), date, amount: -amt, note: 'Refunded: ' + why, mode: md.mode, txn: md.txn, by: meName(), refund: true}); coll('cashbook').push({id: uid('cb'), date, dir: 'out', kind: 'refund', cat: 'Refund to customer', party: c.name, note: why, amount: amt, mode: md.mode, txn: md.txn, by: meName()}); }
+  else { const o = ord(from); if(amt > orderTotals(o).paid + 0.5) return toast('More than paid on that bill', 'bad'); o.payments.push({id: uid('p'), date, amount: -amt, mode: md.mode, txn: md.txn, type: 'refund', note: why, by: meName()}); o.history.push({at: nowISO(), by: meName(), action: `Refund ${inr(amt)}: ${why}`, changes: []}); }
+  actLog('Refund', `${c.name} · ${inr(amt)} · ${why}`); closeModal(); save(); render(); toast('Refund recorded', 'ok');
+}
+function custStatement(cid){
+  const A = custAccount(cid), rows = [];
+  A.bills.forEach(({o, t}) => rows.push({date: o.created, bill: o.no, part: 'Bill' + (o.kind && o.kind !== 'order' ? ' · ' + ORDER_KINDS[o.kind] : ''), billAmt: t.total, paid: 0, adj: ''}));
+  const groups = new Map();
+  A.bills.forEach(({o}) => (o.payments || []).forEach(p => { const k = p.groupNo || p.receiptNo || p.id; if(!groups.has(k)) groups.set(k, {date: p.date, mode: p.mode, txn: p.txn, amt: 0, adj: [], refund: num(p.amount) < 0, credit: p.mode === 'Credit', total: p.groupTotal}); const g = groups.get(k); g.amt += num(p.amount); g.adj.push(`${o.no} – ${inr(Math.abs(p.amount))}`); }));
+  [...groups.entries()].forEach(([k, g]) => rows.push({date: g.date, bill: '', part: g.refund ? 'Refund' : g.credit ? 'Credit adjusted' : `${payLabel({type: 'instalment'}).replace('Part payment', 'Payment')} – ${g.mode}${g.txn ? ' (' + g.txn + ')' : ''}`, billAmt: 0, paid: g.credit ? 0 : r2(g.total && g.total > g.amt ? g.total : g.amt), adj: g.adj.join('; ') + (g.total && g.total > g.amt + 0.5 ? `; credit – ${inr(g.total - g.amt)}` : ''), ref: k}));
+  (cust(cid).credits || []).filter(c => c.refund).forEach(c => rows.push({date: c.date, bill: '', part: 'Refund of credit – ' + c.mode, billAmt: 0, paid: c.amount, adj: c.note}));
+  return rows.sort(by(r => r.date + (r.bill ? '0' : '1')));
+}
+VIEWS.custpay = {perm: 'billing', title: 'Customer accounts', fn: (cid) => {
+  if(cid){
+    const c = cust(cid), A = custAccount(cid), S = custStatement(cid);
+    return `<div class="row ac"><div><div class="muted"><a href="#custpay">← Customer accounts</a></div><h1>${h(c.name)}</h1><div class="sub">${h(c.phone)} · ${A.bills.length} bills (${A.bills.filter(x => bookOf(x.o) === 'BL').length} BL, ${A.bills.filter(x => bookOf(x.o) === 'ST').length} ST)</div></div><span class="sp"></span><button class="pri" onclick="receivePayment('${cid}')">₹ Record payment</button>${A.credit > 0 ? `<button onclick="useCredit('${cid}')">Use credit</button>` : ''}<button onclick="refundCustomer('${cid}')">Refund</button><button onclick="statementPDF('${cid}')">⬇ Statement PDF</button></div>
+    <div class="kpis">${kpi('Total billing', inr(A.billed))}${kpi('Payments received', inr(A.paid), 'ok')}${kpi('Outstanding', inr(A.due), A.due > 0.5 ? 'bad' : 'ok')}${kpi('Credit', inr(A.credit))}</div>
+    <div class="card"><h3>Account statement</h3><div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Bill no.</th><th>Particulars</th><th class="n">Bill amount</th><th class="n">Payment received</th><th>Adjusted against</th></tr></thead><tbody>
+    ${S.map(r => `<tr><td>${fmtD(r.date)}</td><td>${r.bill ? `<a href="#order-${coll('orders').find(o => o.no === r.bill)?.id}">${h(r.bill)}</a>` : '—'}</td><td>${h(r.part)}</td><td class="n">${r.billAmt ? inr(r.billAmt) : '—'}</td><td class="n">${r.paid ? inr(r.paid) : '—'}</td><td style="font-size:12.5px">${h(r.adj || '')}</td></tr>`).join('')}
+    <tr style="font-weight:700"><td colspan="3">Total</td><td class="n">${inr(A.billed)}</td><td class="n">${inr(A.paid + Math.max(0, A.credit))}</td><td>Outstanding ${inr(A.due)}${A.due > 0.5 ? ': ' + A.bills.filter(x => x.t.bal > 0.5).map(x => `${x.o.no} – ${inr(x.t.bal)}`).join('; ') : ''}</td></tr></tbody></table></div></div>`;
+  }
+  const q = (UI.cpq || '').toLowerCase(), L = coll('customers').map(c => ({c, A: custAccount(c.id)})).filter(x => x.A.bills.length && (!q || `${x.c.name} ${x.c.phone}`.toLowerCase().includes(q)) && (UI.cpall || x.A.due > 0.5 || x.A.credit > 0.5)).sort(by(x => -x.A.due));
+  return `<div class="row ac"><div><h1>Customer accounts</h1><div class="sub">One account per customer across all blouse and suit bills. A payment can be split across several bills.</div></div><span class="sp"></span><button class="pri" onclick="receivePayment()">₹ Record payment</button></div>
+  <div class="kpis">${kpi('Customers with balance', coll('customers').filter(c => custAccount(c.id).due > 0.5).length)}${kpi('Total outstanding', inr(sum(coll('customers'), c => custAccount(c.id).due)), 'bad')}${kpi('Customer credit', inr(sum(coll('customers'), c => Math.max(0, custAccount(c.id).credit))))}</div>
+  <div class="card"><div class="row ac"><input placeholder="Name or mobile…" value="${v(UI.cpq)}" oninput="UI.cpq=this.value;clearTimeout(window._cpt);window._cpt=setTimeout(()=>{softRender();const i=document.querySelector('main input');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},250)" style="max-width:280px"><label class="inline"><input type="checkbox" ${UI.cpall ? 'checked' : ''} onchange="UI.cpall=this.checked;render()"> Show settled accounts</label></div>
+  <table class="stack" style="margin-top:8px"><thead><tr><th>Customer</th><th class="n">Bills</th><th class="n">Billed</th><th class="n">Received</th><th class="n">Outstanding</th><th class="n">Credit</th><th></th></tr></thead><tbody>
+  ${L.map(({c, A}) => `<tr class="click" onclick="go('custpay-${c.id}')"><td><b>${h(c.name)}</b><div class="muted" style="font-size:12px">${h(c.phone)}</div></td><td class="n">${A.bills.length}</td><td class="n">${inr(A.billed)}</td><td class="n">${inr(A.paid)}</td><td class="n" style="color:${A.due > 0.5 ? 'var(--bad)' : ''}"><b>${inr(A.due)}</b></td><td class="n">${A.credit > 0.5 ? inr(A.credit) : '—'}</td><td><button class="sm" onclick="event.stopPropagation();receivePayment('${c.id}')">₹ Payment</button></td></tr>`).join('') || '<tr><td colspan="7" class="empty">No balances.</td></tr>'}</tbody></table></div>`;
+}};
+async function statementPDF(cid){
+  const c = cust(cid), A = custAccount(cid), S = custStatement(cid), doc = new PDFDoc({landscape: true});
+  await pdfHeader(doc, 'CUSTOMER ACCOUNT STATEMENT', [c.name, c.phone, `As on ${fmtD(todayISO())}`]);
+  doc.table([{t: 'Date', w: 0.9}, {t: 'Bill no.', w: 0.9}, {t: 'Particulars', w: 2}, {t: 'Bill amount', w: 1, align: 'right'}, {t: 'Payment received', w: 1.1, align: 'right'}, {t: 'Adjusted against', w: 2.8}], [...S.map(r => [fmtD(r.date), r.bill || '-', r.part, r.billAmt ? inr2(r.billAmt) : '-', r.paid ? inr2(r.paid) : '-', r.adj || '']), Object.assign(['', '', 'Total', inr2(A.billed), inr2(A.paid), 'Outstanding ' + inr2(A.due)], {_bold: true})], {size: 9});
+  await openPDF(doc, `statement-${slug(c.name)}.pdf`);
+}
+
+/* ---------------- salaries & wages ---------------- */
+const payPeople = cyc => coll('workers').filter(w => w.active !== false && (w.payCycle || 'weekly') === cyc);
+const monthStart = d => (d || todayISO()).slice(0, 8) + '01';
+const monthEnd = d => iso(addDays(parseD(dateAdd(monthStart(d), 32).slice(0, 8) + '01'), -1));
+const runFor = (wid, from) => coll('payruns').find(r => r.workerId === wid && r.from === from);
+VIEWS.payroll = {perm: 'payroll', title: 'Salaries & wages', fn: () => {
+  syncWorkLog();
+  const tab = UI.prt || 'weekly', ws = UI.prw || weekStart(dateAdd(todayISO(), -7)), we = dateAdd(ws, 6), ms = UI.prm || monthStart(dateAdd(todayISO(), -15)), me = monthEnd(ms);
+  const head = `<div class="row ac"><div><h1>Salaries & wages</h1><div class="sub">Masters and karigars are paid weekly for work completed × the Rate master wage. Manager and studio staff get a fixed monthly salary.</div></div><span class="sp"></span><button onclick="giveAdvance()">+ Salary advance</button><button onclick="editPayPerson()">+ Add person</button></div>
+  <div class="tabs" style="margin-bottom:10px">${[['weekly', 'Weekly wages'], ['monthly', 'Monthly salaries'], ['people', 'Salary master'], ['advances', 'Advances']].map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" onclick="UI.prt='${k}';render()">${l}</button>`).join('')}</div>`;
+  if(tab === 'people'){ const W = coll('workers').filter(w => w.active !== false);
+    return head + `<div class="card"><table class="stack"><thead><tr><th>Name</th><th>Type</th><th>Pay cycle</th><th>Basis</th><th class="n">Fixed salary</th><th class="n">Advance due</th><th></th></tr></thead><tbody>${W.map(w => `<tr><td><b>${h(w.name)}</b>${w.designation ? `<div class="muted" style="font-size:12px">${h(w.designation)}</div>` : ''}</td><td>${h(WKINDS[wKind(w)] || '')}</td><td>${w.payCycle === 'monthly' ? 'Monthly' : 'Weekly'}</td><td>${w.payBasis === 'fixed' ? 'Fixed salary' : 'Work done × rate'}</td><td class="n">${w.payBasis === 'fixed' ? inr(w.payCycle === 'monthly' ? w.monthlySalary : w.weeklySalary) : '—'}</td><td class="n">${advanceBalance(w.id) ? inr(advanceBalance(w.id)) : '—'}</td><td><button class="sm" onclick="editPayPerson('${w.id}')">✎</button></td></tr>`).join('')}</tbody></table></div>`; }
+  if(tab === 'advances'){ const A = coll('ledger').filter(l => l.party === 'worker' && l.type === 'advance').sort(by(l => l.date, -1));
+    return head + `<div class="card"><table class="stack"><thead><tr><th>Date</th><th>Person</th><th>Mode</th><th>Ref.</th><th class="n">Amount</th><th>Note</th></tr></thead><tbody>${A.map(l => `<tr><td>${fmtD(l.date)}</td><td>${h(worker(l.partyId)?.name || '')}</td><td>${h(l.mode || '')}</td><td>${h(l.txn || '')}</td><td class="n">${inr(l.amount)}</td><td>${h(l.note || '')}</td></tr>`).join('') || '<tr><td colspan="6" class="empty">No advances</td></tr>'}</tbody></table><div class="hint">An advance is paid out once (it shows in the cashbook on the day it is given) and later adjusted from wages — it is never counted twice.</div></div>`; }
+  const weekly = tab === 'weekly', from = weekly ? ws : ms, to = weekly ? we : me, P = payPeople(weekly ? 'weekly' : 'monthly');
+  const rows = P.map(w => { const W = workOf(w.id, from, to), r = runFor(w.id, from), earned = w.payBasis === 'fixed' ? num(weekly ? w.weeklySalary : w.monthlySalary) : r2(sum(W, x => x.amount)); return {w, W, r, earned}; });
+  return head + `<div class="row ac" style="gap:8px;margin-bottom:10px"><button class="sm" onclick="${weekly ? `UI.prw=dateAdd('${ws}',-7)` : `UI.prm=monthStart(dateAdd('${ms}',-1))`};render()">‹ Prev</button><b>${weekly ? `Week ${fmtD(from)} – ${fmtD(to)}` : parseD(from).toLocaleDateString('en-IN', {month: 'long', year: 'numeric'})}</b><button class="sm" onclick="${weekly ? `UI.prw=dateAdd('${ws}',7)` : `UI.prm=monthStart(dateAdd('${me}',1))`};render()">Next ›</button><span class="sp"></span>${weekly ? `<button class="sm" onclick="go('wagerep')">Detailed weekly report →</button>` : ''}</div>
+  <div class="card"><table class="stack"><thead><tr><th>Name</th><th>${weekly ? 'Work done' : 'Designation'}</th><th class="n">${weekly ? 'Wages earned' : 'Salary'}</th><th class="n">Advance due</th><th class="n">Net payable</th><th class="n">Paid</th><th>Status</th><th></th></tr></thead><tbody>
+  ${rows.map(({w, W, r, earned}) => `<tr><td><b>${h(w.name)}</b><div class="muted" style="font-size:12px">${h(WKINDS[wKind(w)] || '')}</div></td><td>${weekly ? `${W.length} jobs · ${sum(W, x => num(x.qty))} pcs${W.some(x => x.missingRate) ? ' <span class="chip c-warn">rate missing</span>' : ''}` : h(w.designation || '')}</td><td class="n">${inr(r ? r.earned + num(r.incentive) : earned)}</td><td class="n">${advanceBalance(w.id) ? inr(advanceBalance(w.id)) : '—'}</td><td class="n"><b>${r ? inr(r.net) : '—'}</b></td><td class="n">${r ? inr(runPaid(r)) : '—'}</td>
+    <td>${!r ? '<span class="chip c-mut">Not generated</span>' : runDue(r) > 0.5 ? `<span class="chip c-warn">${inr(runDue(r))} due</span>` : '<span class="chip c-ok">Paid</span>'}</td>
+    <td style="white-space:nowrap">${!r ? `<button class="sm pri" onclick="genRun('${w.id}','${from}','${to}','${weekly ? 'weekly' : 'monthly'}')">Generate</button>` : `${runDue(r) > 0.5 ? `<button class="sm pri" onclick="payRun('${r.id}')">Pay</button>` : ''}<button class="sm" onclick="viewRun('${r.id}')">Details</button>`}</td></tr>`).join('') || '<tr><td colspan="8" class="empty">Nobody on this pay cycle.</td></tr>'}
+  <tr style="font-weight:700"><td colspan="4">Total</td><td class="n">${inr(sum(rows, x => x.r ? num(x.r.net) : 0))}</td><td class="n">${inr(sum(rows, x => x.r ? runPaid(x.r) : 0))}</td><td colspan="2"></td></tr></tbody></table></div>`;
+}};
+function editPayPerson(id){
+  const w = id ? worker(id) : null;
+  prompt2(w ? 'Edit ' + w.name : 'Add person to payroll', [{k: 'name', label: 'Name', value: w?.name, required: true}, {k: 'phone', label: 'Mobile', value: w?.phone}, {k: 'kind', label: 'Type', type: 'select', options: Object.entries(WKINDS), value: wKind(w) || 'stitching'}, {k: 'designation', label: 'Designation', value: w?.designation}, {k: 'payCycle', label: 'Pay cycle', type: 'select', options: [['weekly', 'Weekly'], ['monthly', 'Monthly']], value: w?.payCycle || 'weekly'}, {k: 'payBasis', label: 'Paid on', type: 'select', options: [['work', 'Work completed × Rate master wage'], ['fixed', 'Fixed salary']], value: w?.payBasis || 'work'}, {k: 'weeklySalary', label: 'Fixed weekly salary ₹', type: 'number', value: w?.weeklySalary}, {k: 'monthlySalary', label: 'Fixed monthly salary ₹', type: 'number', value: w?.monthlySalary}], x => {
+    if(!w && coll('workers').some(o => normName(o.name) === normName(x.name) && normMob(o.phone) === normMob(x.phone))) return toast('This person already exists', 'bad');
+    if(w){ const before = clone(w); Object.assign(w, x, {weeklySalary: num(x.weeklySalary), monthlySalary: num(x.monthlySalary)}); logChange(w, 'Salary details changed', before, clone(w)); }
+    else coll('workers').push(Object.assign({id: uid('w'), skills: x.kind === 'cutting' ? ['cut'] : x.kind === 'stitching' ? ['stitch', 'finish', 'alter'] : x.kind === 'karigar' ? ['emb', 'hand'] : x.kind === 'finishing' ? ['finish', 'press'] : [], hoursPerDay: 8, efficiency: 100, leaves: [], active: true, history: [], joined: todayISO()}, x, {weeklySalary: num(x.weeklySalary), monthlySalary: num(x.monthlySalary)}));
+    actLog('Salary master updated', x.name); save(); render();
+  }, 'Save');
+}
+function giveAdvance(wid){
+  const W = coll('workers').filter(w => w.active !== false);
+  openModal(`<div class="mbar"><b>Salary advance</b><span class="sp"></span><button onclick="closeModal()">Cancel</button><button class="pri" onclick="saveAdvance()">Save</button></div>
+  <div class="fgrid"><div><label>Person</label><select id="avW">${W.map(w => opt(w.id, w.name, wid)).join('')}</select></div><div><label>Amount ₹</label><input id="avAmt" type="number" step="any"></div><div><label>Date</label><input id="avDate" type="date" value="${todayISO()}"></div><div><label>Mode</label>${payModeSel('avMode')}</div>${txnBox('avMode', '', false)}<div class="full"><label>Note</label><input id="avNote"></div></div>`);
+}
+function saveAdvance(){
+  const wid = document.getElementById('avW').value, amt = num(document.getElementById('avAmt').value), date = document.getElementById('avDate').value, md = readMode('avMode'); if(!md) return;
+  if(amt <= 0) return toast('Enter the amount', 'bad'); if(!canTouchDate(date)) return toast('That day is closed', 'bad');
+  coll('ledger').push({id: uid('lg'), party: 'worker', partyId: wid, date, type: 'advance', amount: amt, mode: md.mode, txn: md.txn, note: document.getElementById('avNote').value, by: meName()});
+  actLog('Salary advance', `${worker(wid)?.name} · ${inr(amt)}`); closeModal(); save(); render(); toast('Advance recorded — adjust it when wages are generated', 'ok');
+}
+function genRun(wid, from, to, cycle){
+  const w = worker(wid), W = workOf(wid, from, to), earned = w.payBasis === 'fixed' ? num(cycle === 'weekly' ? w.weeklySalary : w.monthlySalary) : r2(sum(W, x => x.amount)), adv = advanceBalance(wid);
+  openModal(`<div class="mbar"><b>${h(w.name)} · ${fmtD(from)} – ${fmtD(to)}</b><span class="sp"></span><button onclick="closeModal()">Cancel</button><button class="pri" onclick="saveRun('${wid}','${from}','${to}','${cycle}',${earned})">Generate</button></div>
+  ${w.payBasis !== 'fixed' ? `<table class="stack"><thead><tr><th>Date</th><th>Garment</th><th>Work</th><th class="n">Qty</th><th class="n">Rate</th><th class="n">Amount</th></tr></thead><tbody>${W.map(x => `<tr><td>${fmtDs(x.date)}</td><td>${h(x.no)} ${h(x.title)}</td><td>${h(workName(x.work))}</td><td class="n">${x.qty} ${x.unit === 'metre' ? 'm' : 'pcs'}</td><td class="n">${x.missingRate ? '<span class="chip c-warn">not set</span>' : inr(x.rate)}</td><td class="n">${inr(x.amount)}</td></tr>`).join('') || '<tr><td colspan="6" class="empty">No completed work this period.</td></tr>'}</tbody></table>` : ''}
+  <div class="fgrid" style="margin-top:10px"><div><label>${w.payBasis === 'fixed' ? 'Salary' : 'Wages earned'}</label><input value="${inr(earned)}" disabled></div><div><label>Incentive / extra ₹</label><input id="prInc" type="number" step="any" oninput="prNet(${earned})"></div><div><label>Deduction ₹</label><input id="prDed" type="number" step="any" oninput="prNet(${earned})"></div><div><label>Adjust advance ₹ (due ${inr(adv)})</label><input id="prAdv" type="number" step="any" value="${Math.min(adv, earned)}" oninput="prNet(${earned})"></div><div class="full"><label>Note</label><input id="prNote"></div></div>
+  <div class="note" style="margin-top:10px">Net payable: <b id="prNetV">${inr(earned - Math.min(adv, earned))}</b></div>`, true);
+}
+function prNet(e){ document.getElementById('prNetV').textContent = inr(e + num(document.getElementById('prInc').value) - num(document.getElementById('prDed').value) - num(document.getElementById('prAdv').value)); }
+function saveRun(wid, from, to, cycle, earned){
+  const inc = num(document.getElementById('prInc').value), ded = num(document.getElementById('prDed').value), adv = num(document.getElementById('prAdv').value);
+  if(adv > advanceBalance(wid) + 0.5) return toast('More than the advance due', 'bad');
+  const r = {id: uid('pr'), workerId: wid, cycle, from, to, earned, incentive: inc, deductions: ded, advAdjust: adv, net: r2(earned + inc - ded - adv), payments: [], note: document.getElementById('prNote').value, by: meName(), at: nowISO(), workIds: workOf(wid, from, to).map(x => x.id)};
+  coll('payruns').push(r); actLog('Wages generated', `${worker(wid)?.name} · ${fmtDs(from)}–${fmtDs(to)} · ${inr(r.net)}`); closeModal(); save(); render(); if(r.net > 0) payRun(r.id);
+}
+function payRun(rid){
+  const r = coll('payruns').find(x => x.id === rid), w = worker(r.workerId);
+  openModal(`<div class="mbar"><b>Pay ${h(w.name)} · ${inr(runDue(r))} due</b><span class="sp"></span><button onclick="closeModal()">Cancel</button><button class="pri" onclick="savePayRun('${rid}')">Save payment</button></div>
+  <div class="fgrid"><div><label>Amount ₹</label><input id="ppAmt" type="number" step="any" value="${runDue(r)}"></div><div><label>Date</label><input id="ppDate" type="date" value="${todayISO()}"></div><div><label>Mode</label>${payModeSel('ppMode')}</div>${txnBox('ppMode', '', false)}</div><div class="hint">Paying part in cash and part by bank? Save the cash part first, then pay the rest.</div>`);
+}
+function savePayRun(rid){
+  const r = coll('payruns').find(x => x.id === rid), amt = num(document.getElementById('ppAmt').value), date = document.getElementById('ppDate').value, md = readMode('ppMode'); if(!md) return;
+  if(amt <= 0 || amt > runDue(r) + 0.5) return toast(`Enter up to ${inr(runDue(r))}`, 'bad'); if(!canTouchDate(date)) return toast('That day is closed', 'bad');
+  r.payments.push({id: uid('pp'), date, amount: amt, mode: md.mode, txn: md.txn, by: meName()}); actLog('Wages paid', `${worker(r.workerId)?.name} · ${inr(amt)} · ${md.mode}`); closeModal(); save(); render(); toast(runDue(r) > 0.5 ? `${inr(runDue(r))} still due` : 'Paid in full', 'ok');
+}
+function viewRun(rid){
+  const r = coll('payruns').find(x => x.id === rid), w = worker(r.workerId), W = coll('work').filter(x => (r.workIds || []).includes(x.id));
+  openModal(`<div class="mbar"><b>${h(w.name)} · ${fmtD(r.from)} – ${fmtD(r.to)}</b><span class="sp"></span>${runDue(r) > 0.5 ? `<button class="pri" onclick="closeModal();payRun('${rid}')">Pay</button>` : ''}<button onclick="closeModal()">Close</button></div>
+  ${W.length ? `<table class="stack"><thead><tr><th>Date</th><th>Garment</th><th>Work</th><th class="n">Qty</th><th class="n">Rate</th><th class="n">Amount</th></tr></thead><tbody>${W.map(x => `<tr><td>${fmtDs(x.date)}</td><td>${h(x.no)}</td><td>${h(workName(x.work))}</td><td class="n">${x.qty}</td><td class="n">${inr(x.rate)}</td><td class="n">${inr(x.amount)}</td></tr>`).join('')}</tbody></table>` : ''}
+  <table class="ikv2" style="margin-top:10px"><tr><td>${r.cycle === 'monthly' ? 'Salary' : 'Wages earned'}</td><td class="n">${inr(r.earned)}</td></tr>${r.incentive ? `<tr><td>Incentive</td><td class="n">${inr(r.incentive)}</td></tr>` : ''}${r.deductions ? `<tr><td>Deductions</td><td class="n">− ${inr(r.deductions)}</td></tr>` : ''}${r.advAdjust ? `<tr><td>Advance adjusted</td><td class="n">− ${inr(r.advAdjust)}</td></tr>` : ''}<tr class="itot"><td>Net payable</td><td class="n">${inr(r.net)}</td></tr>
+  ${r.payments.map(p => `<tr><td>Paid ${fmtD(p.date)} · ${h(p.mode)}${p.txn ? ' · ' + h(p.txn) : ''}</td><td class="n">${inr(p.amount)}</td></tr>`).join('')}<tr class="itot"><td>Outstanding</td><td class="n">${inr(runDue(r))}</td></tr></table>`, true);
+}
+/* weekly report of work completed by each karigar and the wages for it */
+VIEWS.wagerep = {perm: 'payroll', title: 'Karigar weekly report', fn: () => {
+  syncWorkLog();
+  const ws = UI.wrw || weekStart(todayISO()), we = dateAdd(ws, 6), P = payPeople('weekly');
+  const R = P.map(w => ({w, W: workOf(w.id, ws, we), r: runFor(w.id, ws)}));
+  return `<div class="row ac"><div><h1>Karigar weekly report</h1><div class="sub">Work completed by each master and karigar in the week, at the Rate master wage, with what was paid.</div></div><span class="sp"></span><button onclick="wageRepPDF('${ws}')">⬇ PDF</button><button onclick="saveCSV('wages-${ws}.csv',[['Person','Date','Bill / garment','Article','Work','Qty','Rate','Amount'],...payPeople('weekly').flatMap(w=>workOf(w.id,'${ws}','${we}').map(x=>[w.name,x.date,x.no,tpl(x.tplId)?.name,workName(x.work),x.qty,x.rate,x.amount]))])">⬇ CSV</button></div>
+  <div class="row ac" style="gap:8px;margin-bottom:10px"><button class="sm" onclick="UI.wrw=dateAdd('${ws}',-7);render()">‹ Prev week</button><b>${fmtD(ws)} – ${fmtD(we)}</b><button class="sm" onclick="UI.wrw=dateAdd('${ws}',7);render()">Next week ›</button></div>
+  <div class="kpis">${kpi('Jobs completed', sum(R, x => x.W.length))}${kpi('Pieces', sum(R, x => sum(x.W, y => num(y.qty))))}${kpi('Wages earned', inr(sum(R, x => sum(x.W, y => y.amount))))}${kpi('Paid', inr(sum(R, x => x.r ? runPaid(x.r) : 0)), 'ok')}</div>
+  ${R.map(({w, W, r}) => `<div class="card"><div class="row ac"><h3 style="margin:0">${h(w.name)} <span class="muted" style="font-weight:normal">· ${h(WKINDS[wKind(w)] || '')}</span></h3><span class="sp"></span><b>${inr(sum(W, x => x.amount))}</b>${r ? ` · ${runDue(r) > 0.5 ? `<span class="chip c-warn">${inr(runDue(r))} due</span>` : '<span class="chip c-ok">Paid</span>'}` : ' · <span class="chip c-mut">Wages not generated</span>'}</div>
+    ${W.length ? `<table class="stack" style="margin-top:6px"><thead><tr><th>Date</th><th>Bill / garment</th><th>Article</th><th>Work</th><th class="n">Qty</th><th class="n">Rate</th><th class="n">Amount</th></tr></thead><tbody>${W.map(x => `<tr><td>${fmtDs(x.date)}</td><td><a href="#garment-${x.gid}">${h(x.no)}</a></td><td>${h(tpl(x.tplId)?.name?.split(' (')[0] || '')}</td><td>${h(workName(x.work))}</td><td class="n">${x.qty}</td><td class="n">${x.missingRate ? '<span class="chip c-warn">not set</span>' : inr(x.rate)}</td><td class="n">${inr(x.amount)}</td></tr>`).join('')}</tbody></table>` : '<div class="muted" style="margin-top:6px">No completed work this week.</div>'}
+    ${r && r.payments.length ? `<div class="hint">Payments: ${r.payments.map(p => `${fmtD(p.date)} · ${h(p.mode)}${p.txn ? ' (' + h(p.txn) + ')' : ''} · ${inr(p.amount)}`).join(' | ')}</div>` : ''}</div>`).join('')}`;
+}};
+async function wageRepPDF(ws){
+  const we = dateAdd(ws, 6), doc = new PDFDoc({landscape: true}), rows = [];
+  await pdfHeader(doc, 'KARIGAR WEEKLY WORK & WAGES', [`${fmtD(ws)} – ${fmtD(we)}`, `Printed ${fmtDT(nowISO())}`]);
+  payPeople('weekly').forEach(w => { const W = workOf(w.id, ws, we), r = runFor(w.id, ws); rows.push({_section: `${w.name} · ${WKINDS[wKind(w)] || ''} · earned ${inr2(sum(W, x => x.amount))}${r ? ' · paid ' + inr2(runPaid(r)) : ''}`}); W.forEach(x => rows.push([fmtDs(x.date), x.no, tpl(x.tplId)?.name?.split(' (')[0] || '', workName(x.work), String(x.qty), inr2(x.rate), inr2(x.amount)])); if(r) r.payments.forEach(p => rows.push(['', 'Paid ' + fmtDs(p.date), p.mode + (p.txn ? ' ' + p.txn : ''), '', '', '', inr2(p.amount)])); });
+  doc.table([{t: 'Date', w: 0.7}, {t: 'Bill / garment', w: 1.1}, {t: 'Article', w: 1.4}, {t: 'Work', w: 1.4}, {t: 'Qty', w: 0.5, align: 'right'}, {t: 'Rate', w: 0.8, align: 'right'}, {t: 'Amount', w: 0.9, align: 'right'}], rows, {size: 9});
+  await openPDF(doc, `karigar-wages-${ws}.pdf`);
+}
+
+/* ---------------- cashbook & daily closing ---------------- */
+VIEWS.cashbook = {perm: 'accounts', title: 'Cashbook', fn: () => {
+  const d = UI.cbd || todayISO(), D = dayCash(d), closed = D.closing, banks = ST().banks || [];
+  const r = (x, sign) => `<tr><td>${h(x.cat)}</td><td>${h(x.party || '')}</td><td style="font-size:12.5px">${h(x.ref || '')}${x.txn ? ' · ' + h(x.txn) : ''}</td><td>${h(x.mode)}</td><td class="n">${sign || ''}${inr(x.amount)}</td><td class="muted" style="font-size:12px">${h(x.by || '')}</td></tr>`;
+  const sec = (t, L, sign, empty) => `<h3 style="margin:16px 0 6px">${t}</h3><table class="stack"><thead><tr><th>Type</th><th>Customer / party</th><th>Reference</th><th>Mode</th><th class="n">Amount</th><th>By</th></tr></thead><tbody>${L.map(x => r(x, sign)).join('') || `<tr><td colspan="6" class="muted">${empty}</td></tr>`}${L.length ? `<tr style="font-weight:700"><td colspan="4">Total</td><td class="n">${sign || ''}${inr(sum(L, x => x.amount))}</td><td></td></tr>` : ''}</tbody></table>`;
+  const outsBy = D.outC.filter(x => x.partyKind === 'worker');
+  return `<div class="row ac"><div><h1>Cashbook</h1><div class="sub">Every receipt and payment from bills, wages, vendors and expenses, by day. Closing cash carries forward to the next day.</div></div><span class="sp"></span>${!closed || can('txedit') ? `<button onclick="cashEntry('expense')">+ Expense</button><button onclick="cashEntry('deposit')">+ Bank deposit</button><button onclick="cashEntry('withdraw')">+ Cash from bank</button><button onclick="cashEntry('receipt')">+ Other receipt</button>` : ''}<button onclick="cashPDF('${d}')">⬇ PDF</button></div>
+  <div class="row ac" style="gap:8px;margin-bottom:10px"><button class="sm" onclick="UI.cbd=dateAdd('${d}',-1);render()">‹ Prev day</button><input type="date" value="${d}" onchange="UI.cbd=this.value;render()" style="width:auto"><button class="sm" onclick="UI.cbd=dateAdd('${d}',1);render()">Next day ›</button>${closed ? `<span class="chip c-ok">Closed by ${h(closed.by)}</span>` : '<span class="chip c-warn">Open</span>'}</div>
+  <div class="kpis">${kpi('e. Carried forward', inr(D.opening))}${kpi('a. Cash in', inr(sum(D.inC, x => x.amount) + sum(D.wd, x => x.amount)), 'ok')}${kpi('b. Deposited to bank', inr(sum(D.dep, x => x.amount)))}${kpi('c. Cash out', inr(sum(D.outC, x => x.amount)), 'bad')}${kpi('d. Closing cash', inr(closed ? (closed.counted ?? closed.expected) : D.expected))}</div>
+  <div class="card">
+    <div class="note"><b>e. Carried forward from ${D.prevDate ? fmtD(D.prevDate) : 'opening balance'}:</b> ${inr(D.opening)}</div>
+    ${sec('a. Cash in — payments received in cash', [...D.inC, ...D.wd], '', 'No cash received.')}
+    ${D.nonCashIn.length ? sec('Received by UPI / card / bank (not in the cash drawer)', D.nonCashIn, '', '') : ''}
+    <h3 style="margin:16px 0 6px">b. Deposited to bank</h3><table class="stack"><thead><tr><th>Date</th><th>Bank</th><th>Account no.</th><th class="n">Amount</th><th>By</th></tr></thead><tbody>${D.dep.map(x => { const b = banks.find(k => k.id === x.bankId) || {}; return `<tr><td>${fmtD(x.date)}</td><td>${h(b.bank || x.party)}</td><td>${h(b.acct || '')}</td><td class="n">${inr(x.amount)}</td><td>${h(x.by)}</td></tr>`; }).join('') || '<tr><td colspan="5" class="muted">No deposit.</td></tr>'}</tbody></table>
+    ${sec('c. Cash out — expenses, advances, salaries & vendor payments', D.outC, '− ', 'No cash paid out.')}
+    ${outsBy.length ? `<div class="hint">Salaries & advances by person: ${[...new Set(outsBy.map(x => x.party))].map(p => `${h(p)} ${inr(sum(outsBy.filter(x => x.party === p), x => x.amount))}`).join(' · ')}</div>` : ''}
+    ${D.nonCashOut.length ? sec('Paid by UPI / card / bank', D.nonCashOut, '− ', '') : ''}
+    <h3 style="margin:16px 0 6px">d. Closing</h3>
+    <table class="ikv2" style="max-width:520px"><tr><td>Carried forward</td><td class="n">${inr(D.opening)}</td></tr><tr><td>+ Cash in</td><td class="n">${inr(sum(D.inC, x => x.amount) + sum(D.wd, x => x.amount))}</td></tr><tr><td>− Cash out</td><td class="n">${inr(sum(D.outC, x => x.amount))}</td></tr><tr><td>− Deposited to bank</td><td class="n">${inr(sum(D.dep, x => x.amount))}</td></tr><tr class="itot"><td>Expected cash in drawer</td><td class="n">${inr(D.expected)}</td></tr>
+    ${closed ? `<tr><td>Counted</td><td class="n">${inr(closed.counted)}</td></tr><tr class="${Math.abs(closed.diff) > 0.5 ? 'idue' : ''}"><td>Difference</td><td class="n">${inr(closed.diff)}</td></tr>` : ''}</table>
+    ${!closed && can('cashclose') ? `<div class="row ac" style="margin-top:10px"><label class="inline">Cash counted ₹ <input id="cbCount" type="number" step="any" style="width:140px;margin-left:6px" value="${D.expected}"></label><button class="pri" onclick="closeDay('${d}')">Close the day</button></div>` : closed && can('txedit') ? `<button class="sm ghost" style="margin-top:8px" onclick="reopenDay('${d}')">Reopen this day</button>` : ''}
+  </div>`;
+}};
+function cashEntry(kind){
+  const banks = ST().banks || [], d = UI.cbd || todayISO();
+  const F = kind === 'expense' ? [{k: 'cat', label: 'Expense head', type: 'select', options: ST().expenseCats || ['Other']}, {k: 'party', label: 'Paid to'}, {k: 'amount', label: 'Amount ₹', type: 'number'}, {k: 'mode', label: 'Mode', type: 'select', options: PAY_MODES}, {k: 'txn', label: 'Transaction no. (not for cash)'}, {k: 'note', label: 'Note', full: true}]
+    : kind === 'receipt' ? [{k: 'cat', label: 'Type', type: 'select', options: ['Owner funds introduced', 'Other business receipt', 'Other authorised receipt']}, {k: 'party', label: 'From'}, {k: 'amount', label: 'Amount ₹', type: 'number'}, {k: 'mode', label: 'Mode', type: 'select', options: PAY_MODES}, {k: 'txn', label: 'Transaction no. (not for cash)'}, {k: 'note', label: 'Note', full: true}]
+    : [{k: 'bankId', label: 'Bank account', type: 'select', options: banks.map(b => [b.id, `${b.bank} · ${b.acct} (${b.label})`])}, {k: 'amount', label: 'Amount ₹', type: 'number'}, {k: 'txn', label: 'Deposit slip / reference'}, {k: 'note', label: 'Note', full: true}];
+  prompt2({expense: 'Add expense', receipt: 'Other receipt', deposit: 'Cash deposited to bank', withdraw: 'Cash withdrawn from bank'}[kind], [{k: 'date', label: 'Date', type: 'date', value: d}, ...F], x => {
+    if(num(x.amount) <= 0) return toast('Enter the amount', 'bad'); if(!canTouchDate(x.date)) return toast('That day is closed', 'bad');
+    if(x.mode && needsTxn(x.mode) && !String(x.txn || '').trim()) return toast('Enter the transaction number', 'bad');
+    const b = banks.find(k => k.id === x.bankId);
+    coll('cashbook').push({id: uid('cb'), date: x.date, dir: kind === 'expense' || kind === 'deposit' ? 'out' : 'in', kind, cat: kind === 'deposit' ? 'Deposited to bank' : kind === 'withdraw' ? 'Cash from bank' : x.cat, party: b ? `${b.bank} ${b.acct}` : x.party || '', bankId: x.bankId || '', note: x.note || '', amount: num(x.amount), mode: kind === 'deposit' || kind === 'withdraw' ? 'Cash' : x.mode, txn: x.txn || '', by: meName()});
+    actLog('Cashbook entry', `${kind} · ${inr(x.amount)}`); save(); render();
+  }, 'Save');
+}
+function closeDay(d){
+  const D = dayCash(d), counted = num(document.getElementById('cbCount').value), diff = r2(counted - D.expected);
+  const go2 = () => { coll('closings').push({id: uid('cl'), date: d, opening: D.opening, expected: D.expected, counted, diff, by: meName(), at: nowISO()}); actLog('Day closed', `${fmtD(d)} · counted ${inr(counted)}${diff ? ' · difference ' + inr(diff) : ''}`); save(); render(); toast('Day closed — changes now need owner permission', 'ok'); };
+  if(Math.abs(diff) > 0.5) ask(`Counted cash differs from expected by ${inr(diff)}. Close the day anyway?`, go2, 'Close day'); else go2();
+}
+function reopenDay(d){ prompt2('Reopen ' + fmtD(d), [{k: 'why', label: 'Reason', required: true, full: true}], x => { DB.closings = coll('closings').filter(c => c.date !== d); actLog('Day reopened', `${fmtD(d)} · ${x.why}`); save(); render(); }); }
+async function cashPDF(d){
+  const D = dayCash(d), doc = new PDFDoc(), rows = [];
+  await pdfHeader(doc, 'DAILY CASHBOOK', [fmtD(d), D.closing ? 'Closed by ' + D.closing.by : 'Not closed']);
+  rows.push({_section: 'Carried forward'}, ['', 'From ' + (D.prevDate ? fmtD(D.prevDate) : 'opening'), '', inr2(D.opening)]);
+  rows.push({_section: 'Cash in'}); [...D.inC, ...D.wd].forEach(x => rows.push([x.cat, x.party, x.ref, inr2(x.amount)]));
+  if(D.nonCashIn.length){ rows.push({_section: 'Received by UPI / card / bank'}); D.nonCashIn.forEach(x => rows.push([x.cat + ' · ' + x.mode, x.party, x.ref + (x.txn ? ' ' + x.txn : ''), inr2(x.amount)])); }
+  rows.push({_section: 'Deposited to bank'}); D.dep.forEach(x => rows.push(['Deposit', x.party, x.txn || '', inr2(x.amount)]));
+  rows.push({_section: 'Cash out'}); D.outC.forEach(x => rows.push([x.cat, x.party, x.ref, inr2(x.amount)]));
+  rows.push(Object.assign(['Expected closing cash', '', '', inr2(D.expected)], {_bold: true})); if(D.closing) rows.push(Object.assign(['Counted', '', 'Difference ' + inr2(D.closing.diff), inr2(D.closing.counted)], {_bold: true}));
+  doc.table([{t: 'Particulars', w: 1.6}, {t: 'Party', w: 1.5}, {t: 'Reference', w: 1.6}, {t: 'Amount', w: 1, align: 'right'}], rows, {size: 9});
+  await openPDF(doc, `cashbook-${d}.pdf`);
+}
+/* older entry points now go through the customer account (txn no. required, split across bills) */
+function recordPayment(oid){ const o = ord(oid); return receivePayment(o.customerId, oid); }
+function quickPayment(){ return receivePayment(); }
+
+/* =====================================================================
    pdfdocs.js : invoice, receipt, measurement sheet, job card,
                 artisan sheet, owner report — all as downloadable PDFs
    ===================================================================== */
 async function invoicePDF(iid){
-  const i = inv(iid), o = ord(i.orderId), c = cust(o.customerId) || {}, s = ST(), T = orderTotals(o), H = invHeads(i), doc = new PDFDoc({landscape: true}), legacy = i.disc1 === undefined;
+  const i = typeof iid === 'object' ? iid : inv(iid), o = ord(i.orderId), c = cust(o.customerId) || {}, s = ST(), T = orderTotals(o), H = invHeads(i), doc = new PDFDoc({landscape: true}), legacy = i.disc1 === undefined;
   const n2 = x => num(x).toLocaleString('en-IN', {maximumFractionDigits: 2});
-  await pdfHeader(doc, s.gstin && i.gstPct ? 'TAX INVOICE' : 'INVOICE', [`Invoice No: ${i.no}`, `Date: ${fmtD(i.date)}`, `Order: ${o.no}`]);
+  await pdfHeader(doc, (s.gstin && i.gstPct ? 'TAX INVOICE · ' : '') + (bookOf(o) === 'ST' ? 'SUIT BILL' : 'BLOUSE BILL'), [`Bill No: ${i.no}${i._preview ? ' (preview)' : ''}`, `Date: ${fmtD(i.date)}`, i.version > 1 ? `Revision ${i.version - 1} · replaces earlier bill` : (o.kind && o.kind !== 'order' ? ORDER_KINDS[o.kind] : '')].filter(Boolean));
   // bill to (from the CRM)
   const y0 = doc.y; doc.text(doc.M, doc.y + 9, 'BILL TO', 7.5, true, '#7d7074'); doc.y += 12;
   doc.text(doc.M, doc.y + 11, c.name || '', 12, true); doc.y += 15;
@@ -4525,6 +5060,8 @@ async function invoicePDF(iid){
   const yB = box(xR, top, wR, 'Payment Details' + (T.total - i.total > 1 ? ` (order ${o.no}, total Rs. ${n2(T.total)})` : ''), P2, [1.5, 1.1, 1.2, 1]);
   doc.y = Math.max(yA, yB) + 12;
   // notes + footer
+  const BB = BEL().filter(b => b.orderId === o.id);
+  if(BB.length){ doc.need(30 + BB.length * 14); doc.text(doc.M, doc.y + 10, 'Customer belongings with us', 10.5, true, '#7a2948'); doc.y += 14; doc.table([{t: 'Item', w: 3}, {t: 'Qty', w: 0.6, align: 'right'}, {t: 'Received', w: 1.2}, {t: 'Status', w: 1.6}], BB.map(b => [b.item, String(b.qty), fmtD(b.received), belReturned(b) >= num(b.qty) ? 'Returned' : belReturned(b) ? belReturned(b) + ' returned' : 'To return with order']), {size: 9}); }
   const N = invNotes(i); if(N.length){ doc.need(20 + N.length * 13); doc.text(doc.M, doc.y + 10, 'Notes', 10.5, true, '#7a2948'); doc.y += 16; N.forEach(([k, x]) => { const L = wrapText(`-  ${k}: ${x}`, 9, doc.W - 2 * doc.M); L.forEach(l => { doc.text(doc.M, doc.y + 9, l, 9, false, '#222222'); doc.y += 12; }); }); }
   if(s.upiId || s.bank) doc.para(`Payment: ${s.upiId ? 'UPI ' + s.upiId + '   ' : ''}${s.bank || ''}`, 8.5, '#444444');
   doc.need(60); doc.y += 6; doc.line(doc.M, doc.y, doc.W - doc.M, doc.y, '#bbbbbb', 1); doc.y += 6;

@@ -3,9 +3,9 @@
                 artisan sheet, owner report — all as downloadable PDFs
    ===================================================================== */
 async function invoicePDF(iid){
-  const i = inv(iid), o = ord(i.orderId), c = cust(o.customerId) || {}, s = ST(), T = orderTotals(o), H = invHeads(i), doc = new PDFDoc({landscape: true}), legacy = i.disc1 === undefined;
+  const i = typeof iid === 'object' ? iid : inv(iid), o = ord(i.orderId), c = cust(o.customerId) || {}, s = ST(), T = orderTotals(o), H = invHeads(i), doc = new PDFDoc({landscape: true}), legacy = i.disc1 === undefined;
   const n2 = x => num(x).toLocaleString('en-IN', {maximumFractionDigits: 2});
-  await pdfHeader(doc, s.gstin && i.gstPct ? 'TAX INVOICE' : 'INVOICE', [`Invoice No: ${i.no}`, `Date: ${fmtD(i.date)}`, `Order: ${o.no}`]);
+  await pdfHeader(doc, (s.gstin && i.gstPct ? 'TAX INVOICE · ' : '') + (bookOf(o) === 'ST' ? 'SUIT BILL' : 'BLOUSE BILL'), [`Bill No: ${i.no}${i._preview ? ' (preview)' : ''}`, `Date: ${fmtD(i.date)}`, i.version > 1 ? `Revision ${i.version - 1} · replaces earlier bill` : (o.kind && o.kind !== 'order' ? ORDER_KINDS[o.kind] : '')].filter(Boolean));
   // bill to (from the CRM)
   const y0 = doc.y; doc.text(doc.M, doc.y + 9, 'BILL TO', 7.5, true, '#7d7074'); doc.y += 12;
   doc.text(doc.M, doc.y + 11, c.name || '', 12, true); doc.y += 15;
@@ -31,6 +31,8 @@ async function invoicePDF(iid){
   const yB = box(xR, top, wR, 'Payment Details' + (T.total - i.total > 1 ? ` (order ${o.no}, total Rs. ${n2(T.total)})` : ''), P2, [1.5, 1.1, 1.2, 1]);
   doc.y = Math.max(yA, yB) + 12;
   // notes + footer
+  const BB = BEL().filter(b => b.orderId === o.id);
+  if(BB.length){ doc.need(30 + BB.length * 14); doc.text(doc.M, doc.y + 10, 'Customer belongings with us', 10.5, true, '#7a2948'); doc.y += 14; doc.table([{t: 'Item', w: 3}, {t: 'Qty', w: 0.6, align: 'right'}, {t: 'Received', w: 1.2}, {t: 'Status', w: 1.6}], BB.map(b => [b.item, String(b.qty), fmtD(b.received), belReturned(b) >= num(b.qty) ? 'Returned' : belReturned(b) ? belReturned(b) + ' returned' : 'To return with order']), {size: 9}); }
   const N = invNotes(i); if(N.length){ doc.need(20 + N.length * 13); doc.text(doc.M, doc.y + 10, 'Notes', 10.5, true, '#7a2948'); doc.y += 16; N.forEach(([k, x]) => { const L = wrapText(`-  ${k}: ${x}`, 9, doc.W - 2 * doc.M); L.forEach(l => { doc.text(doc.M, doc.y + 9, l, 9, false, '#222222'); doc.y += 12; }); }); }
   if(s.upiId || s.bank) doc.para(`Payment: ${s.upiId ? 'UPI ' + s.upiId + '   ' : ''}${s.bank || ''}`, 8.5, '#444444');
   doc.need(60); doc.y += 6; doc.line(doc.M, doc.y, doc.W - doc.M, doc.y, '#bbbbbb', 1); doc.y += 6;

@@ -32,16 +32,26 @@ function defaultRates(){
   add('t_lehenga', 'cut', 900, 400); add('t_lehenga', 'stitch', 6500, 2200); add('t_lehenga', 'hand', 0, 0);
   add('t_kurta_m', 'cut', 250, 100); add('t_kurta_m', 'stitch', 1100, 400); add('t_trouser', 'cut', 150, 60); add('t_trouser', 'stitch', 700, 250);
   add('t_suit_m', 'cut', 900, 400); add('t_suit_m', 'stitch', 5500, 1900);
-  add('*', 'press', 100, 20); add('*', 'dye', 180, 0, 'metre'); add('*', 'hem', 150, 60); add('*', 'drywash', 250, 0); add('*', 'alter', 200, 80); add('*', 'tassel', 300, 0); add('*', 'emb', 0, 0); add('*', 'hand', 0, 0);
+  add('*', 'press', 100, 20); add('*', 'dye', 180, 0, 'metre'); add('*', 'hem', 150, 60); add('*', 'drywash', 250, 0); add('*', 'alter', 200, 80); add('*', 'tassel', 300, 0); add('*', 'emb', 1500, 400); add('*', 'hand', 1200, 300); add('*', 'finish', 0, 60); add('*', 'cut', 0, 100); add('*', 'stitch', 0, 350);
   return R;
 }
 const RATES = () => ST().rates || (ST().rates = defaultRates());
 function rateFor(tplId, work){ const R = RATES(); return R.find(r => r.tplId === tplId && r.work === work) || R.find(r => r.tplId === '*' && r.work === work) || null; }
 const workOfStage = s => s.stageId === 'trial' || s.stageId === 'qc' ? '' : s.stageId;
 
-function presetCharges(tplId, qty){
-  return RATES().filter(r => r.tplId === tplId && num(r.charge) > 0).map(r => { const w = WORKS.find(x => x[0] === r.work) || []; return {id: uid('ch'), work: r.work, head: w[2] || 'other', desc: w[1] || r.work, qty: r.unit === 'metre' ? 0 : (num(qty) || 1), rate: num(r.charge)}; });
+function presetCharges(tplId, qty, d){
+  const q = num(qty) || 1, works = d ? [...new Set((d.steps || []).filter(x => x.status !== 'skipped').map(workOfStage).filter(Boolean))] : null;
+  const R = RATES(), L = [];
+  const rows = R.filter(r => r.tplId === tplId && num(r.charge) > 0);
+  if(works) works.forEach(w => { if(!rows.some(r => r.work === w)){ const g = R.find(r => r.tplId === '*' && r.work === w && num(r.charge) > 0); if(g) rows.push(g); } });
+  rows.forEach(r => { const w = WORKS.find(x => x[0] === r.work) || []; L.push({id: uid('ch'), work: r.work, head: w[2] || 'other', desc: w[1] || r.work, qty: r.unit === 'metre' ? 0 : q, rate: num(r.charge)}); });
+  // materials the studio supplies (lining, cups, hooks, latkans…) at cost + the usual markup, as one editable line
+  if(d && d.components){ const m = sum(d.components.filter(c => c.source !== 'customer'), c => num(c.qty) * num(c.rate)); if(m > 0) L.push({id: uid('ch'), work: 'mat', head: 'other', desc: 'Materials supplied by studio', qty: q, rate: Math.round(m * (1 + num(ST().markupPct ?? 40) / 100) / 10) * 10}); }
+  return L;
 }
+/* labour cost of a step = the Rate master wage when one is set, so costing, margin and payroll all agree */
+const _stepAmountV3 = stepAmount;
+stepAmount = function(s, g){ if(s.status === 'skipped' || isOut(s)) return _stepAmountV3(s, g); const r = rateFor(g.tplId, workOfStage(s)); return r && num(r.wage) > 0 ? num(r.wage) * gq(g) : _stepAmountV3(s, g); };
 /* ---------------- dates ---------------- */
 const allocLead = () => num(ST().allocLead ?? 6);
 function allocDefault(g){ let d = dateAdd(g.deliveryDate, -allocLead()); let k = 0; while(d && shopOff(parseD(d)) && k++ < 7) d = dateAdd(d, -1); return d; }
@@ -127,7 +137,10 @@ function dayCash(dateISO){
   const inC = rows.filter(r => r.dir === 'in' && isCash(r) && r.kind !== 'deposit' && r.kind !== 'withdraw');
   const outC = rows.filter(r => r.dir === 'out' && isCash(r) && r.kind !== 'deposit');
   const dep = rows.filter(r => r.kind === 'deposit'), wd = rows.filter(r => r.kind === 'withdraw');
-  const opening = prev ? num(prev.counted ?? prev.expected) : num(ST().openingCash || 0);
+  let opening = prev ? num(prev.counted ?? prev.expected) : num(ST().openingCash || 0);
+  const gap = moneyRows(prev ? dateAdd(prev.date, 1) : (ST().openingDate || '0000-01-01'), dateAdd(dateISO, -1));   // days in between that were never closed
+  gap.forEach(r => { if(r.kind === 'deposit') opening -= num(r.amount); else if(r.kind === 'withdraw') opening += num(r.amount); else if(isCash(r)) opening += r.dir === 'in' ? num(r.amount) : -num(r.amount); });
+  opening = r2(opening);
   const expected = r2(opening + sum(inC, r => r.amount) + sum(wd, r => r.amount) - sum(outC, r => r.amount) - sum(dep, r => r.amount));
   return {rows, inC, outC, dep, wd, opening, prevDate: prev?.date || '', expected, nonCashIn: rows.filter(r => r.dir === 'in' && !isCash(r)), nonCashOut: rows.filter(r => r.dir === 'out' && !isCash(r) && r.kind !== 'deposit'), closing: coll('closings').find(c => c.date === dateISO)};
 }

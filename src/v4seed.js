@@ -9,7 +9,7 @@ function v4Masters(s){
   s.expenseCats = s.expenseCats || ['Tea & sundries', 'Porter / transport', 'Electricity', 'Rent', 'Repairs', 'Stationery & packing', 'Owner drawings', 'Other'];
   s.liningTypes = s.liningTypes || [{id: 'lt_a', name: 'Cotton lining (Type A)', rate: 80}, {id: 'lt_b', name: 'Satin lining (Type B)', rate: 120}, {id: 'lt_c', name: 'Crepe lining (Type C)', rate: 150}];
   s.invTerms = s.invTerms || s.terms;
-  s.openingCash = s.openingCash ?? 4200;
+  s.openingCash = s.openingCash ?? 4200; s.openingDate = s.openingDate || dateAdd(todayISO(), -3);
   LOCS();
 }
 /* one-time conversion of any earlier data into the v4 shapes (safe to run every start) */
@@ -21,7 +21,7 @@ function v4Convert(){
   coll('orders').forEach(o => { if(!o.book) o.book = bookOf(o); if(!o.kind) o.kind = 'order'; });
   coll('garments').forEach(g => {
     if(!g.promised) g.promised = g.deliveryDate;
-    if(!Array.isArray(g.charges)){ const b = garmentBill(g, ord(g.orderId)), q = gq(g); g.charges = b.lines.map(l => ({id: uid('ch'), head: l.head, desc: l.name, qty: q, rate: r2(l.price / q)})); }
+    if(!Array.isArray(g.charges)){ const sa = stepAmount; stepAmount = _stepAmountV3; let b; try{ b = garmentBill(g, ord(g.orderId)); } finally { stepAmount = sa; } const q = gq(g); g.charges = b.lines.map(l => ({id: uid('ch'), head: l.head, desc: l.name, qty: q, rate: r2(l.price / q)})); }
     if(!g.masterId){ const m = (g.steps.find(x => x.stageId === 'stitch') || {}).workerId; if(m) g.masterId = m; }
     if(!g.cutterId){ const c = (g.steps.find(x => x.stageId === 'cut') || {}).workerId; if(c) g.cutterId = c; }
     if(!Array.isArray(g.mats)){ g.mats = matsFromComponents(g); const started = g.steps.some(x => ['cut', 'stitch'].includes(x.stageId) && x.status !== 'pending'); g.mats.forEach(m => { if(started || g.components.some(c => c.name === m.name && num(c.issued))) m.status = 'bundled'; }); }
@@ -33,6 +33,8 @@ function v4Convert(){
     g.submissions = g.submissions || []; g.rework = g.rework || [];
   });
   coll('customers').forEach(c => { c.credits = c.credits || []; c.whatsapp = c.whatsapp ?? c.phone; c.comms = c.comms || []; });
+  // demo data only: no bill shows more paid than billed once charges are frozen
+  if(ST().demoFix === 1){ coll('orders').forEach(o => { const t = orderTotals(o); if(t.bal < -0.5 && o.payments.length){ const p = o.payments[o.payments.length - 1]; p.amount = Math.max(0, r2(num(p.amount) + t.bal)); } }); ST().demoFix = 2; }
   syncWorkLog();
 }
 
@@ -47,6 +49,7 @@ function seedV4(d){
   const ren = (list, book, last) => list.forEach((o, i) => { const old = o.no; o.book = book; o.kind = 'order'; o.no = book + '-' + (last - list.length + 1 + i); d.garments.filter(g => g.orderId === o.id).forEach(g => g.no = o.no + '/' + g.idx); d.invoices.filter(x => x.orderId === o.id).forEach(x => x.blocks.forEach(b => b.no = b.no.replace(old, o.no))); d.msgLog.forEach(m => { m.text = m.text.replace(old, o.no); }); });
   ren(bl, 'BL', 2025); ren(st, 'ST', 1200);
   d.counters.BL = 2026; d.counters.ST = 1201;
+  d.settings.demoFix = 1;
   // payroll people: masters & karigars weekly on work done; office staff monthly
   const K = {w_ramesh: 'cutting', w_suresh: 'stitching', w_anita: 'stitching', w_farid: 'karigar', w_salma: 'karigar', w_meena: 'finishing'};
   d.workers.forEach(w => { w.kind = K[w.id] || 'stitching'; w.payCycle = 'weekly'; w.payBasis = 'work'; });
@@ -86,7 +89,7 @@ function seedV4(d){
     d.orders.push(o); qo.push(o);
     items.forEach(([tplId, qty, title], i) => {
       const t = tpl(tplId), g = {id: uid('g'), orderId: o.id, customerId: c.id, idx: i + 1, no: o.no + '/' + (i + 1), tplId, title: (t.name.split(' (')[0]) + (qty > 1 ? ' × ' + qty : ''), qty, profileId: '', memberId: c.members[0].id, unit: 'in', meas: {}, specs: {}, style: title, fit: '', urgent: false, instructions: '', fabricSource: 'customer', deliveryDate: del, promised: del, targets: {}, components: (t.components || []).map(x => ({...x, id: uid('c')})), steps: t.workflow.map(x => ({...clone(x), id: uid('s'), status: 'pending', workerId: '', vendorId: '', round: 1, target: '', startedAt: null, doneAt: null})), design: {versions: [], approvedV: 0}, trials: [], qc: [], history: [], created: o.created, status: 'active'};
-      g.charges = presetCharges(tplId, qty); if(!g.charges.length) g.charges = [{id: uid('ch'), head: 'saree_fall', desc: 'Saree fall & picco', qty, rate: 150, work: 'hem'}];
+      g.charges = presetCharges(tplId, qty, g); if(!g.charges.length) g.charges = [{id: uid('ch'), head: 'saree_fall', desc: 'Saree fall & picco', qty, rate: 150, work: 'hem'}];
       g.mats = matsFromComponents(g); g.submissions = []; g.rework = [];
       const stepsOf = id => g.steps.filter(s => s.stageId === id), doneS = s => { s.status = 'done'; s.startedAt = at(-3, 10); s.doneAt = at(-2, 16); };
       if(phase !== 'prep') g.mats.forEach(m => m.status = 'bundled'); else g.mats.forEach((m, j) => m.status = j % 2 ? 'swatch' : 'required');
@@ -124,8 +127,20 @@ function seedV4(d){
   d.cashbook.push(
     {id: uid('cb'), date: todayISO(), dir: 'out', kind: 'expense', cat: 'Tea & sundries', party: '', note: 'Tea & biscuits', amount: 150, mode: 'Cash', by: 'Pooja Kale'},
     {id: uid('cb'), date: todayISO(), dir: 'out', kind: 'expense', cat: 'Porter / transport', party: 'Porter', note: 'Home delivery', amount: 350, mode: 'UPI', txn: 'UPI 4417 2291', by: 'Pooja Kale'},
-    {id: uid('cb'), date: y, dir: 'out', kind: 'deposit', cat: 'Deposited to bank', bankId: 'b_hdfc_c', party: 'HDFC current a/c', note: 'Cash deposit', amount: 5000, mode: 'Cash', by: 'Reshma Shaikh'});
-  d.closings.push({id: uid('cl'), date: dateAdd(todayISO(), -2), opening: 4200, expected: 4200, counted: 4200, diff: 0, by: 'Reshma Shaikh', at: nowISO()});
+    {id: uid('cb'), date: y, dir: 'out', kind: 'deposit', cat: 'Deposited to bank', bankId: 'b_hdfc_c', party: 'HDFC current a/c', note: 'Cash deposit', amount: 3500, mode: 'Cash', by: 'Reshma Shaikh'});
+  // last week's wages: generated for everyone with work, paid in full except one part payment cleared yesterday
+  syncWorkLog();
+  const lw = weekStart(dateAdd(todayISO(), -7)), lwe = dateAdd(lw, 6);
+  let i = -1; d.workers.filter(w => (w.payCycle || 'weekly') === 'weekly' && w.active !== false).forEach(w => {
+    const W = d.work.filter(x => x.workerId === w.id && x.date >= lw && x.date <= lwe); if(!W.length) return; i++;
+    const earned = r2(sum(W, x => x.amount)), adv = Math.min(earned, sum(d.ledger.filter(l => l.party === 'worker' && l.partyId === w.id && l.type === 'advance'), l => num(l.amount)));
+    const net = r2(earned - adv), paid = i === 2 ? Math.round(net / 2 / 100) * 100 : net;
+    const pays = []; if(paid > 0) pays.push({id: uid('pp'), date: dateAdd(lwe, 1), amount: paid, mode: i % 2 ? 'UPI' : 'Cash', txn: i % 2 ? 'UPI ' + (551200 + i * 77) : '', by: 'Tasmia (Owner)'});
+    if(i === 2 && net - paid > 0) pays.push({id: uid('pp'), date: dateAdd(todayISO(), -1), amount: r2(net - paid), mode: 'Cash', txn: '', by: 'Tasmia (Owner)'});
+    d.payruns.push({id: uid('pr'), workerId: w.id, cycle: 'weekly', from: lw, to: lwe, earned, incentive: 0, deductions: 0, advAdjust: adv, net, payments: pays, note: '', by: 'Tasmia (Owner)', at: dateAdd(lwe, 1) + 'T12:00:00Z', workIds: W.map(x => x.id)});
+  });
+  // every earlier day closed with the counted cash equal to the book, so the demo carries a clean balance into today
+  [-3, -2, -1].forEach(dd => { const dt = dateAdd(todayISO(), dd), D = dayCash(dt); d.closings.push({id: uid('cl'), date: dt, opening: D.opening, expected: D.expected, counted: D.expected, diff: 0, by: 'Reshma Shaikh', at: dt + 'T13:30:00Z'}); });
   // lining book
   const lin = d.vendors.find(v => v.id === 'v_lining');
   [[-12, 'lt_a', 'Red', 2.5], [-11, 'lt_b', 'Green', 1.5], [-10, 'lt_c', 'Black', 2], [-4, 'lt_a', 'Peach', 1]].forEach(([dd, t, col, m]) => { const lt = d.settings.liningTypes.find(x => x.id === t); d.lining.push({id: uid('ln'), date: dateAdd(todayISO(), dd), vendorId: lin.id, typeId: t, colour: col, metres: m, rate: lt.rate, amount: r2(m * lt.rate), gid: '', status: 'received', swatchDate: dateAdd(todayISO(), dd - 1)}); });

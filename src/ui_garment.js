@@ -404,6 +404,7 @@ function deliveryStep(gid, k){
   const g = gar(gid), o = ord(g.orderId), before = clone(g); g.delivery = g.delivery || {};
   if(k === 'notified'){ g.delivery.notified = {at: nowISO(), by: meName()}; gLog(g, 'Customer notified that garment is ready', before); save(); render(); if(can('comms')) openCompose(g.orderId, 'ready', null, null, g.id); return; }
   if(k !== 'delivered'){ g.delivery[k] = {at: nowISO(), by: meName()}; gLog(g, k === 'pressed' ? 'Steam pressed' : 'Packed', before); save(); render(); return; }
+  if(!window._belOk && belOpenFor(g.orderId).length) return belongingsCheck(g.orderId, () => { window._belOk = 1; try{ deliveryStep(gid, k); } finally { window._belOk = 0; } });
   const T = orderTotals(o), c = cust(g.customerId);
   prompt2('Hand over · ' + g.no + ' ' + g.title, [{k: 'receivedBy', label: 'Received by', value: c?.name || '', required: true}, {k: 'relation', label: 'Relation', value: 'Self'}, {k: 'when', label: 'Date & time', type: 'datetime-local', value: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 16)}, ...(can('billing') ? [{k: 'collected', label: `Payment collected now ₹ (balance ${inr(T.bal)})`, type: 'number', value: ''}, {k: 'mode', label: 'Mode', type: 'select', options: ['UPI', 'Cash', 'Card', 'Bank transfer']}] : []), {k: 'notes', label: 'Handover notes', type: 'textarea', full: true}], async x => {
     g.delivery.delivered = {at: new Date(x.when).toISOString(), by: meName(), receivedBy: x.receivedBy, relation: x.relation, notes: x.notes, collected: num(x.collected)};

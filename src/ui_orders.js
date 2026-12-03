@@ -7,7 +7,7 @@
    draft) | DB (masters & settings, saved instantly). data-r re-renders.  */
 document.addEventListener('input', e => bind(e, false));
 document.addEventListener('change', e => bind(e, true));
-function rootOf(name){ return name === 'DB' ? DB : name === 'GD' ? UI.gd : name === 'X' ? UI.x : EDIT; }
+function rootOf(name){ return name === 'DB' ? DB : name === 'GD' ? UI.gd : name === 'X' ? UI.x : name === 'CH' ? UI.ch : name === 'ST' ? ST() : EDIT; }
 function bind(e, isChange){
   const el = e.target, p = el.dataset && el.dataset.p; if(!p) return;
   const rn = el.dataset.root || 'EDIT', root = rootOf(rn); if(!root) return;
@@ -19,10 +19,12 @@ function bind(e, isChange){
   if(rn === 'EDIT' && /^garments\.\d+\.profileId$/.test(p)) draftProfileChanged(+p.split('.')[1], val);
   if(rn === 'EDIT' && /^garments\.\d+\.memberId$/.test(p)) draftMemberChanged(+p.split('.')[1], val);
   if(rn === 'EDIT' && p === 'customerId') draftCustomerChanged();
+  if(rn === 'EDIT' && /^garments\.\d+\.qty$/.test(p)){ const d = EDIT.garments[+p.split('.')[1]]; (d.charges || []).forEach(c => { const r = c.work && rateFor(d.tplId, c.work); if(!r || r.unit === 'piece') c.qty = num(val) || 1; }); if(isChange) softRender(); }
+  if(/\.charges\.\d+\.(qty|rate)$/.test(p)){ const cp = p.replace(/\.(qty|rate)$/, ''), c = getPath(root, cp), td = document.querySelector(`[data-camt="${cp}"]`); if(td) td.textContent = inr(num(c.qty) * num(c.rate)); const tot = document.querySelector(`[data-ctot="${cp.replace(/\.\d+$/, '')}"]`); if(tot) tot.textContent = inr(sum(getPath(root, cp.replace(/\.\d+$/, '')), x => num(x.qty) * num(x.rate))); }
   if(rn === 'EDIT' && p === 'deliveryDate') EDIT.garments.forEach(g => { if(!g._ownDate) g.deliveryDate = val; });
   if(rn === 'EDIT' && /^garments\.\d+\.deliveryDate$/.test(p)) EDIT.garments[+p.split('.')[1]]._ownDate = true;
   if(rn === 'EDIT' && /^garments\.\d+\.fabricSource$/.test(p)){ const d = EDIT.garments[+p.split('.')[1]]; d.components.forEach(c => { if(c.category === 'fabric'){ if(val === 'customer'){ if(c.source !== 'customer'){ c._rate = c.rate; c.rate = 0; c.source = 'customer'; } } else if(val === 'studio' && c.source === 'customer'){ c.source = 'studio'; c.rate = c._rate || c.rate; } } }); }
-  if(rn === 'DB') save();
+  if(rn === 'DB' || rn === 'ST') save();
   if(isChange && el.dataset.r !== undefined) softRender(); else if(rn === 'EDIT') refreshDraft();
 }
 function stepHooks(root, p, val){
@@ -119,11 +121,11 @@ VIEWS.orders = {perm: 'orders', title: 'Orders', fn: () => {
 }};
 
 /* ---------------- new order (and add garments to an order) ---------------- */
-function newOrder(cid, oid){ EDIT = draftOrder(cid || '', oid || ''); go('neworder' + (oid ? '-' + oid : '')); }
-function draftOrder(cid, oid){
+function newOrder(cid, oid, book, kind){ EDIT = draftOrder(cid || '', oid || '', book, kind); go('neworder' + (oid ? '-' + oid : '')); }
+function draftOrder(cid, oid, book, kind){
   const o = oid ? ord(oid) : null;
-  const E = {_oid: oid || '', customerId: o ? o.customerId : cid, _nc: {name: '', phone: '', email: '', address: '', fitPrefs: '', gender: '', dob: '', members: [{id: uid('m'), name: '', relation: 'Self', gender: '', dob: '', phone: '', notes: '', primary: true}]}, created: todayISO(), deliveryDate: o ? o.deliveryDate : iso(addDays(new Date(), 15)), urgent: o ? o.urgent : false, notes: '', instructions: '', discount: 0, referral: '', referredBy: '', markup: ST().markupPct, gstPct: ST().gstPct, advance: '', advanceMode: 'UPI', garments: []};
-  E.garments.push(draftGarment(coll('templates')[0]?.id, E));
+  const E = {_oid: oid || '', customerId: o ? o.customerId : cid, _nc: {name: '', phone: '', email: '', address: '', fitPrefs: '', gender: '', dob: '', members: [{id: uid('m'), name: '', relation: 'Self', gender: '', dob: '', phone: '', notes: '', primary: true}]}, created: todayISO(), deliveryDate: o ? o.deliveryDate : iso(addDays(new Date(), 15)), urgent: o ? o.urgent : false, notes: '', instructions: '', discount: 0, referral: '', referredBy: '', markup: ST().markupPct, gstPct: ST().gstPct, advance: '', advanceMode: 'UPI', advanceTxn: '', book: o ? bookOf(o) : (book || 'BL'), kind: o ? (o.kind || 'order') : (kind || 'order'), billNote: '', deliveryTime: '', garments: []};
+  E.garments.push(draftGarment(E.kind === 'service' ? 't_saree' : E.book === 'ST' ? (tpl('t_suit_w') ? 't_suit_w' : coll('templates')[0]?.id) : coll('templates')[0]?.id, E));
   return E;
 }
 function draftGarment(tplId, E){
@@ -135,6 +137,7 @@ function applyTplToDraft(d, E){
   d.title = d._auto = draftTitle(d, E); d.components = t.components.map(c => ({...clone(c), id: uid('c'), issued: 0}));
   d.steps = t.workflow.map(x => ({...clone(x), id: uid('s'), status: 'pending', workerId: '', vendorId: '', round: 1, target: '', startedAt: null, doneAt: null}));
   d.specs = {}; (t.specs || []).forEach(s => d.specs[s.k] = '');
+  d.charges = E && E.kind === 'alteration' ? [{id: uid('ch'), work: 'alter', head: 'alterations', desc: 'Alteration', qty: num(d.qty) || 1, rate: num((rateFor(d.tplId, 'alter') || {}).charge)}] : presetCharges(d.tplId, d.qty, d);
   d.designId = ''; pickProfileForDraft(d, E);
 }
 function pickProfileForDraft(d, E){
@@ -160,12 +163,12 @@ function draftMemberChanged(i, val){
 function setDraftUnit(i, u){ const d = EDIT.garments[i]; if(d.unit === u) return; d.meas = convertVals(d.meas, d.unit || 'in', u); d.unit = u; softRender(); toast(`Article ${i + 1}: converted to ${UNITS[u]}`, 'ok'); }
 function addArticle(){ const t = document.getElementById('addTpl').value, m = document.getElementById('addMem')?.value; const d = draftGarment(t, EDIT); if(m && m !== '__add'){ d.memberId = m; d.title = d._auto = draftTitle(d, EDIT); pickProfileForDraft(d, EDIT); } EDIT.garments.forEach(x => x._open = false); EDIT.garments.push(d); softRender(); setTimeout(() => document.querySelectorAll('.gblock')[EDIT.garments.length - 1]?.scrollIntoView({behavior: 'smooth', block: 'start'}), 60); }
 function draftCustomerChanged(){ EDIT.garments.forEach(d => { d.memberId = draftMembers(EDIT)[0]?.id || ''; if(d.title === d._auto) d.title = d._auto = draftTitle(d, EDIT); pickProfileForDraft(d, EDIT); }); softRender(); }
-function draftAsGarment(d, i){ return {id: 'draft' + i, orderId: '__draft', customerId: EDIT.customerId, qty: d.qty, steps: d.steps, components: d.components, extras: [], headPrice: {}, trials: [], qc: [], delivery: {}, deliveryDate: d.deliveryDate, urgent: d.urgent || EDIT.urgent, created: nowISO(), status: 'active', tplId: d.tplId, design: {versions: []}}; }
+function draftAsGarment(d, i){ return {id: 'draft' + i, orderId: '__draft', customerId: EDIT.customerId, qty: d.qty, charges: d.charges, steps: d.steps, components: d.components, extras: [], headPrice: {}, trials: [], qc: [], delivery: {}, deliveryDate: d.deliveryDate, urgent: d.urgent || EDIT.urgent, created: nowISO(), status: 'active', tplId: d.tplId, design: {versions: []}}; }
 
 VIEWS.neworder = {perm: 'orders.edit', title: 'New order', parent: 'orders', fn: (oid) => {
   if(!EDIT || (EDIT._oid || '') !== (oid || '')) EDIT = draftOrder('', oid || '');
   const E = EDIT, o = E._oid ? ord(E._oid) : null, c = cust(E.customerId);
-  return `<div class="row ac"><div><div class="muted"><a href="#${o ? 'order-' + o.id : 'orders'}">← ${o ? h(o.no) : 'Orders'}</a></div><h1>${o ? 'Add garments to ' + h(o.no) : 'New order'}</h1><div class="sub">Customer → add article → who it is for → quantity → measurements on the diagrams → next article. Delivery dates and cost update as you type.</div></div><span class="sp"></span><button onclick="EDIT=null;go('${o ? 'order-' + o.id : 'orders'}')">Cancel</button></div>
+  return `<div class="row ac"><div><div class="muted"><a href="#${o ? 'order-' + o.id : 'orders'}">← ${o ? h(o.no) : 'Orders'}</a></div><h1>${o ? 'Add garments to ' + h(o.no) : 'New ' + BOOKS[E.book].toLowerCase() + (E.kind !== 'order' ? ' · ' + ORDER_KINDS[E.kind].toLowerCase() : '')}</h1><div class="sub">Customer → add article → who it is for → quantity → measurements on the diagrams → next article. Delivery dates and cost update as you type.</div></div><span class="sp"></span><button onclick="EDIT=null;go('${o ? 'order-' + o.id : 'orders'}')">Cancel</button></div>
   ${o ? `<div class="note" style="margin-bottom:16px"><b>${h(c?.name)}</b> · ${h(c?.phone)} · order booked ${fmtD(o.created)}</div>` : `<div class="grid2">
     <div class="card"><h3>Customer</h3>
       <div class="row"><div class="f" style="flex:3"><label>Customer *</label><select data-p="customerId" data-r>${opt('', '— select customer —', E.customerId)}${coll('customers').slice().sort(by(x => x.name)).map(x => opt(x.id, `${x.name} · ${x.phone || ''}`, E.customerId)).join('')}${opt('__new', '+ New customer…', E.customerId)}</select></div></div>
@@ -173,11 +176,12 @@ VIEWS.neworder = {perm: 'orders.edit', title: 'New order', parent: 'orders', fn:
       <div class="msec-t">Family members</div><div>${E._nc.members.filter(m => !m.primary).map(m => `<span class="chip c-mut">${h(m.name)} · ${h(m.relation)}${ageOf(m.dob) !== '' ? ' · ' + ageOf(m.dob) + ' y' : ''}</span>`).join(' ') || '<span class="muted" style="font-size:12.5px">Only the customer so far.</span>'} <button class="sm" onclick="addMember('__new',()=>softRender())">+ Add family member</button></div>`
       : c ? `<div class="note" style="margin-top:8px"><b>${h(c.name)}</b> · ${h(c.phone)}<br><span class="muted">Fitting preferences:</span> ${h(c.fitPrefs || '—')}<br><span class="muted">Family:</span> ${members(c).map(m => `${h(memName(m, c))} (${h(m.relation)}${ageOf(m.dob) !== '' ? ', ' + ageOf(m.dob) : ''})`).join(' · ')} <button class="sm" onclick="addMember('${c.id}',()=>softRender())">+ Add member</button></div>` : ''}
     </div>
-    <div class="card"><h3>Order</h3>
-      <div class="fgrid"><div><label>Order date</label><input type="date" data-p="created" value="${v(E.created)}"></div><div><label>Delivery date *</label><input type="date" data-p="deliveryDate" value="${v(E.deliveryDate)}"></div>
+    <div class="card"><h3>Bill</h3>
+      <div class="fgrid"><div><label>Bill book</label><select data-p="book" data-r>${Object.entries(BOOKS).map(([k, l]) => opt(k, `${l} (${k}-${DB.counters[k] || ''}…)`, E.book)).join('')}</select></div><div><label>Type</label><select data-p="kind" data-r>${Object.entries(ORDER_KINDS).map(([k, l]) => opt(k, l, E.kind)).join('')}</select></div><div><label>Delivery time (optional)</label><input type="time" data-p="deliveryTime" value="${v(E.deliveryTime)}"></div>
+      <div><label>Bill date</label><input type="date" data-p="created" value="${v(E.created)}"></div><div><label>Delivery date *</label><input type="date" data-p="deliveryDate" value="${v(E.deliveryDate)}"></div>
       <div><label>&nbsp;</label><label class="inline"><input type="checkbox" data-p="urgent" ${E.urgent ? 'checked' : ''} data-r> <b class="danger">Urgent order</b></label></div>
-      ${can('prices') ? `<div><label>Markup %</label><input type="number" step="any" data-p="markup" value="${v(E.markup)}"></div><div><label>GST %</label><input type="number" step="any" data-p="gstPct" value="${v(E.gstPct)}"></div><div><label>Discount ₹</label><input type="number" step="any" data-p="discount" value="${v(E.discount)}"></div><div><label>Referral discount ₹</label><input type="number" step="any" data-p="referral" value="${v(E.referral)}"></div><div><label>Referred by</label><input data-p="referredBy" value="${v(E.referredBy)}" placeholder="Name of referring client"></div><div><label>Advance received ₹</label><input type="number" step="any" data-p="advance" value="${v(E.advance)}"></div><div><label>Advance mode</label><select data-p="advanceMode">${['UPI', 'Cash', 'Card', 'Bank transfer'].map(m => opt(m, m, E.advanceMode)).join('')}</select></div>` : ''}
-      <div class="full"><label>Special instructions (highlighted on every garment & job card)</label><textarea rows="2" data-p="instructions">${h(E.instructions)}</textarea></div><div class="full"><label>Order notes</label><input data-p="notes" value="${v(E.notes)}"></div></div>
+      ${can('prices') ? `<div><label>GST %</label><input type="number" step="any" data-p="gstPct" value="${v(E.gstPct)}"></div><div><label>Discount ₹</label><input type="number" step="any" data-p="discount" value="${v(E.discount)}"></div><div><label>Referral discount ₹</label><input type="number" step="any" data-p="referral" value="${v(E.referral)}"></div><div><label>Referred by</label><input data-p="referredBy" value="${v(E.referredBy)}" placeholder="Name of referring client"></div><div><label>Advance received ₹</label><input type="number" step="any" data-p="advance" value="${v(E.advance)}"></div><div><label>Advance mode</label><select data-p="advanceMode" data-r>${PAY_MODES.map(m => opt(m, m, E.advanceMode)).join('')}</select></div>${needsTxn(E.advanceMode) ? `<div><label>Transaction no.</label><input data-p="advanceTxn" value="${v(E.advanceTxn)}" placeholder="UPI / card / cheque ref."></div>` : ''}` : ''}
+      <div class="full"><label>Note printed on the customer's bill</label><input data-p="billNote" value="${v(E.billNote)}" placeholder="e.g. Bridal order · trial on 7th"></div><div class="full"><label>Internal instructions (job cards only, never on the bill)</label><textarea rows="2" data-p="instructions">${h(E.instructions)}</textarea></div><div class="full"><label>Order notes</label><input data-p="notes" value="${v(E.notes)}"></div></div>
     </div></div>`}
   ${E.garments.map((d, i) => draftBlock(d, i, c)).join('')}
   <div class="card addart"><h3>Add next article</h3><div class="row ac"><div class="f" style="flex:2"><label>Article</label><select id="addTpl">${articleOptions(EDIT.garments[EDIT.garments.length - 1]?.tplId)}</select></div><div class="f"><label>For</label><select id="addMem">${draftMembers(E).map(m => opt(m.id, `${draftMemName(E, m.id)} (${m.relation})`)).join('')}</select></div><button class="pri" style="align-self:flex-end" onclick="addArticle()">+ Add article</button></div><div class="hint">Add the same article again for a second type (e.g. two blouse designs), or articles for other family members — each keeps its own quantity and measurements.</div></div>
@@ -216,6 +220,7 @@ function draftBlock(d, i, c){
         <label class="inline" style="margin-top:8px"><input type="checkbox" data-p="${P}.designApproved" ${d.designApproved ? 'checked' : ''}> Customer has approved this design</label>
       </div>
     </div>
+    ${can('prices') ? chargesEditor(d.charges, P + '.charges', 'EDIT', d.tplId, i) : ''}
     <details style="margin-top:12px" ${d._open ? 'open' : ''} ontoggle="EDIT.garments[${i}]._open=this.open"><summary><b>Workflow & materials</b> <span class="muted" id="plansum-${i}"></span></summary>
       <h3 style="margin-top:10px">Production workflow — ${h(t.name)}</h3>${stepsTable(d.steps, P + '.steps', 'EDIT', {auto: `autoAssignDraft(${i})`})}
       <h3 style="margin-top:14px">Pieces & materials</h3>${compTable(d.components, P + '.components', 'EDIT')}
@@ -279,12 +284,14 @@ async function saveOrder(){
     let o = existing;
     if(!o){
       let cid = E.customerId;
-      if(cid === '__new'){ const c = {id: uid('c'), name: E._nc.name.trim(), phone: E._nc.phone.trim(), phone2: '', email: E._nc.email, address: E._nc.address, notes: '', fitPrefs: E._nc.fitPrefs, created: nowISO(), history: [{at: nowISO(), by: meName(), action: 'Customer created', changes: []}]};
+      if(cid === '__new'){ const dd = custDup({name: E._nc.name, phone: E._nc.phone, dob: E._nc.dob}); if(dd.block){ if(btn){ btn.disabled = false; btn.textContent = 'Save order'; } return toast(dupMsg(dd.block) + ' Pick them from the customer list.', 'bad'); }
+        const c = {id: uid('c'), name: E._nc.name.trim(), phone: E._nc.phone.trim(), phone2: '', email: E._nc.email, address: E._nc.address, notes: '', fitPrefs: E._nc.fitPrefs, created: nowISO(), history: [{at: nowISO(), by: meName(), action: 'Customer created', changes: []}]};
         c.members = clone(E._nc.members); const pm = c.members.find(m => m.primary); Object.assign(pm, {name: c.name, phone: c.phone, gender: E._nc.gender, dob: E._nc.dob}); coll('customers').push(c); cid = c.id; }
-      const n = await nextNo('order');
-      o = {id: uid('o'), no: ST().orderPrefix + n, customerId: cid, created: E.created, deliveryDate: E.deliveryDate, urgent: !!E.urgent, notes: E.notes, instructions: E.instructions, discount: num(E.discount), referral: num(E.referral), referredBy: E.referredBy || '', gstPct: num(E.gstPct), markup: num(E.markup), payments: [], status: 'open', history: [{at: nowISO(), by: meName(), action: 'Order booked', changes: []}], createdBy: meName()};
+      const no = await nextBillNo(E.book);
+      o = {id: uid('o'), no, book: E.book, kind: E.kind, billNote: E.billNote, deliveryTime: E.deliveryTime, customerId: cid, created: E.created, deliveryDate: E.deliveryDate, urgent: !!E.urgent, notes: E.notes, instructions: E.instructions, discount: num(E.discount), referral: num(E.referral), referredBy: E.referredBy || '', gstPct: num(E.gstPct), markup: num(E.markup), payments: [], status: 'open', history: [{at: nowISO(), by: meName(), action: 'Order booked', changes: []}], createdBy: meName()};
       coll('orders').push(o);
-      if(num(E.advance) > 0){ const rn = await nextNo('rcpt'); o.payments.push({id: uid('p'), date: E.created, amount: num(E.advance), mode: E.advanceMode, type: 'advance', note: 'Advance at booking', receiptNo: ST().rcptPrefix + String(rn).padStart(4, '0'), by: meName()}); }
+      if(num(E.advance) > 0){ const rn = await nextNo('rcpt'); if(needsTxn(E.advanceMode) && !String(E.advanceTxn || '').trim()) toast('Advance saved without a transaction number', 'info');
+        o.payments.push({id: uid('p'), date: E.created, amount: num(E.advance), mode: E.advanceMode, txn: E.advanceTxn || '', type: 'advance', note: 'Advance at booking', receiptNo: ST().rcptPrefix + String(rn).padStart(4, '0'), by: meName()}); }
     }
     const base = garmentsOf(o.id).length;
     E.garments.forEach((d, i) => {
@@ -301,12 +308,12 @@ async function saveOrder(){
       if(dz && !files.length) dzFiles(dz).forEach(f => files.push(f));
       const g = {id: uid('g'), orderId: o.id, customerId: o.customerId, idx, no: o.no + '/' + idx, tplId: d.tplId, title: d.title || t.name, qty: num(d.qty) || 1, profileId: p.id, memberId: d.memberId, unit: d.unit || 'in', meas: clone(d.meas), specs: clone(d.specs), style: d.style, fit: d.fit, urgent: !!d.urgent, instructions: d.instructions, fabricSource: d.fabricSource, deliveryDate: d.deliveryDate || o.deliveryDate, targets: {},
         components: d.components.map(c => ({...c, issued: 0})), steps: d.steps.map(s => ({...s})), design: {catalogId: d.designId, versions: (files.length || dz) ? [{v: 1, at: nowISO(), by: meName(), note: 'At booking', files, fields: {pattern: dz ? dz.name : '', placement: '', lining: '', trims: '', colours: '', notes: ''}, approved: !!d.designApproved, approvedAt: d.designApproved ? nowISO() : '', approvedBy: d.designApproved ? meName() : ''}] : [], approvedV: d.designApproved ? 1 : 0},
-        trials: [], qc: [], delivery: {}, extras: [], headPrice: {}, status: 'active', history: [{at: nowISO(), by: meName(), action: 'Garment file created', changes: []}], created: nowISO()};
-      coll('garments').push(g);
+        trials: [], qc: [], delivery: {}, extras: [], headPrice: {}, charges: clone(d.charges || []), promised: d.deliveryDate, mats: [], submissions: [], rework: [], fabrics: [{id: uid('fb'), part: t.name.split(' (')[0] + ' fabric', source: d.fabricSource === 'customer' ? 'customer' : 'studio', colour: '', qty: '', condition: ''}], location: 'Front desk', instr: Object.assign({}, d.instr || {}, d.instructions ? {stitching: d.instructions} : {}), status: 'active', history: [{at: nowISO(), by: meName(), action: 'Garment file created', changes: []}], created: nowISO()};
+      g.mats = matsFromComponents(g); coll('garments').push(g);
       if(d.fabricSource !== 'studio') coll('custMaterials').push({id: uid('cm'), customerId: o.customerId, orderId: o.id, garmentId: g.id, desc: d.components.filter(c => c.source === 'customer').map(c => c.name).join(', ') || 'Customer fabric for ' + g.title, qty: 1, unit: 'set', status: 'received', receivedAt: nowISO(), receivedBy: meName(), log: [{at: nowISO(), status: 'received', note: 'Received at booking', by: meName()}]});
       if(existing) o.history.push({at: nowISO(), by: meName(), action: `Garment ${g.no} added`, changes: []});
     });
-    EDIT = null; save(); toast(`Order ${o.no} saved`, 'ok'); go('order-' + o.id); checkNotify();
+    EDIT = null; actLog(existing ? 'Garments added to bill' : 'Bill created', o.no + ' · ' + (cust(o.customerId)?.name || '')); save(); toast(`${existing ? 'Bill' : BOOKS[bookOf(o)]} ${o.no} saved`, 'ok'); go('order-' + o.id);
     if(!existing) setTimeout(() => autoMsg(o.id, 'order_created'), 120);
   } catch(e){ console.error(e); toast('Could not save: ' + e.message, 'bad'); if(btn){ btn.disabled = false; btn.textContent = 'Save order'; } }
 }
@@ -398,9 +405,9 @@ async function doInvoice(oid){
 }
 const nf = x => num(x).toLocaleString('en-IN', {maximumFractionDigits: 2});
 function viewInvoice(iid){
-  const i = inv(iid), o = ord(i.orderId), c = cust(o.customerId) || {}, s = ST(), T = orderTotals(o), H = invHeads(i), legacy = i.disc1 === undefined;
+  const i = typeof iid === 'object' ? iid : inv(iid), o = ord(i.orderId), c = cust(o.customerId) || {}, s = ST(), T = orderTotals(o), H = invHeads(i), legacy = i.disc1 === undefined;
   const pays = (o.payments || []).slice().sort(by(p => p.date));
-  openModal(`<div class="mbar"><b>Invoice ${h(i.no)}</b><span class="sp"></span>${can('comms') ? `<button onclick="closeModal();openCompose('${o.id}','payment_reminder')">💬 Send</button>` : ''}<button onclick="regenInvoice('${i.id}')">↻ Regenerate</button><button class="pri" onclick="invoicePDF('${i.id}')">⬇ PDF</button><button onclick="closeModal()">Close</button></div>
+  openModal(`<div class="mbar"><b>${i._preview ? 'Bill preview — not issued yet' : h(BOOKS[bookOf(o)]) + ' ' + h(i.no)}${i.version > 1 ? ` <span class="chip c-warn">Revision ${i.version - 1}</span>` : ''}</b><span class="sp"></span>${i._preview ? `${can('billing') ? `<button class="pri" onclick="issueBill('${o.id}')">Issue bill</button>` : ''}<button onclick="invoicePDF(billSnapshot(ord('${o.id}')))">⬇ PDF</button>` : `<button onclick="invoicePDF('${i.id}')">⬇ PDF / print</button>${can('comms') ? `<button onclick="waBill('${i.id}')">💬 Send on WhatsApp</button>` : ''}`}<button onclick="closeModal()">Close</button></div>
   <div class="invdoc">
   <div class="row" style="justify-content:space-between;align-items:flex-start"><div class="row ac" style="flex-wrap:nowrap">${s.logo ? `<img data-media="${h(s.logo.startsWith('data:') ? '' : s.logo)}" src="${s.logo.startsWith('data:') ? s.logo : ''}" style="max-height:56px">` : ''}<div><div class="ishop">${h(s.shop)}</div><div class="itag">${h(s.tagline || '')}</div></div></div>
     <div class="right" style="font-size:12.5px">${s.address ? `<div>📍 ${h(s.address)}</div>` : ''}${s.phone ? `<div>📞 ${h(s.phone)}${s.landline ? ' / ' + h(s.landline) : ''}</div>` : ''}${s.email ? `<div>✉ ${h(s.email)}</div>` : ''}${s.website ? `<div>${h(s.website)}</div>` : ''}${s.gstin ? `<div>GSTIN ${h(s.gstin)}</div>` : ''}</div></div>
@@ -417,6 +424,7 @@ function viewInvoice(iid){
       <tr class="itot"><td>Total amount payable</td><td class="n">${inr2(i.total)}</td></tr></table><div class="hint">${h(amountWords(i.total))}</div></div>
     <div style="flex:1;min-width:300px"><h3>Payment details${T.total - i.total > 1 ? ` <span style="font-weight:normal">(whole order ${h(o.no)} · ${inr(T.total)})</span>` : ''}</h3><table class="ikv2"><tr class="ih"><td>Particulars</td><td class="n">Amount</td><td>Mode</td><td>Date</td></tr>${pays.map(p => `<tr><td>${payLabel(p)}</td><td class="n">${inr2(p.amount)}</td><td>${h(p.mode)}</td><td>${fmtD(p.date)}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">No payment received yet</td></tr>'}
       <tr class="itot"><td>Total paid</td><td class="n">${inr2(T.paid)}</td><td></td><td></td></tr><tr class="${T.bal > 0.5 ? 'idue' : ''}"><td><b>Balance due</b></td><td class="n"><b>${inr2(Math.max(0, T.bal))}</b></td><td></td><td></td></tr></table></div></div>
+  ${belOpenFor(o.id).length || BEL().some(b => b.orderId === o.id) ? `<h3 style="margin-top:14px">Customer belongings with us</h3><table class="ikv2"><tr class="ih"><td>Item</td><td class="n">Qty</td><td>Received</td><td>Returned</td></tr>${BEL().filter(b => b.orderId === o.id).map(b => `<tr><td>${h(b.item)}</td><td class="n">${b.qty}</td><td>${fmtD(b.received)}</td><td>${belReturned(b) ? belReturned(b) + ' of ' + b.qty : 'To return with order'}</td></tr>`).join('')}</table>` : ''}
   <h3 style="margin-top:14px">Notes</h3><ul class="inotes">${invNotes(i).map(([k, x]) => `<li><b>${h(k)}:</b> ${h(x)}</li>`).join('')}</ul>
   ${s.upiId || s.bank ? `<div class="hint">Pay by ${s.upiId ? 'UPI ' + h(s.upiId) : ''} ${h(s.bank || '')}</div>` : ''}
   <div class="ifoot"><div class="ithanks">${h(s.invoiceFooter || 'Thank you for choosing ' + s.shop + '!')} ♥</div><div class="muted" style="font-size:11.5px">${h(s.terms || '')}</div></div></div>`, true);

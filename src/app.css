@@ -412,3 +412,5 @@ tr.dim td{opacity:.55}
 .dtile .d{white-space:normal}
 .agi .chip{flex:none}
 .pcard:has(.pchk){padding-right:28px}
+.linkbtn{all:unset;cursor:pointer;color:var(--accent);font-size:11.5px;text-decoration:underline;display:block;margin-top:2px}
+.chg{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
