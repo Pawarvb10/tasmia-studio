@@ -4,7 +4,7 @@
    core.js : utilities, permissions, storage (local + central), change
              history, media files, downloads, PDF engine
    ===================================================================== */
-const APP_VERSION = '3.0';
+const APP_VERSION = '4.0';
 const STORE = 'boutique_o2b_v3';
 const CPLX = {Simple: 1, Medium: 1.5, Heavy: 2, Couture: 3};
 let DB = null;            // in-memory data
@@ -79,25 +79,36 @@ const garmentsOf = oid => coll('garments').filter(g => g.orderId === oid).sort(b
 const headName = id => (ST().heads.find(x => x.id === id) || {name: id || 'Other'}).name;
 
 /* ---------------- roles & permissions ---------------- */
-const PERMS = [
-  ['dash', 'Dashboard (production)'], ['mytasks', 'My tasks'], ['orders', 'View orders & garments'], ['orders.edit', 'Create & edit orders'],
-  ['customers', 'Customers & measurements'], ['production', 'Update production steps'], ['planner', 'Stitching & delivery planner'],
-  ['embroidery', 'Embroidery & handwork'], ['trials', 'Trials & alterations'], ['qc', 'QC & delivery'], ['workers', 'Workers & workload'],
-  ['payroll', 'Worker payments'], ['vendors', 'Outside vendors'], ['vendors.pay', 'Vendor payments'], ['inventory', 'Materials & inventory'],
-  ['billing', 'Billing, invoices & receipts'], ['prices', 'See prices & costs'], ['reports', 'Owner reports & profitability'],
-  ['comms', 'Customer communication'], ['config', 'Configurator (garment types, designs)'], ['setup', 'Setup, users & backups'], ['alerts', 'Alerts']];
-const ROLES = {owner: 'Owner', manager: 'Manager / front desk', master: 'Cutting & stitching master', artisan: 'Artisan / worker', accounts: 'Accounts'};
-function defaultPerms(){
+/* module-wise permissions: given to ROLES only; a user gets the permissions of their role */
+const MODULES = [
+  ['dashboard', 'Dashboard', [['dash', 'Open the dashboard'], ['alerts', 'See alerts']]],
+  ['orders', 'Orders & Billing', [['orders', 'View bills & orders'], ['orders.edit', 'Create & edit bills'], ['bill.revise', 'Revise bills & cancel items'], ['discounts', 'Give discounts'], ['billing', 'Invoices, receipts & payment entry'], ['prices', 'See bill amounts & balances']]],
+  ['customers', 'Customers', [['customers', 'View customers & measurements'], ['customers.edit', 'Add & edit customers'], ['belongings', 'Customer belongings register']]],
+  ['planners', 'Planners', [['planner', 'Delivery & allocation planners'], ['allocate', 'Allocate work to masters']]],
+  ['production', 'Production', [['production', 'Update production steps'], ['embroidery', 'Embroidery & handwork'], ['trials', 'Trials & alterations'], ['qc', 'Submission, QC & packing'], ['workers', 'Masters & workers register'], ['mytasks', 'My tasks']]],
+  ['outside', 'Outside Work', [['vendors', 'Outside work & vendors'], ['vendors.pay', 'Vendor payments']]],
+  ['materials', 'Materials', [['inventory', 'Materials & stock']]],
+  ['accounts', 'Accounts', [['accounts', 'Customer payments & cashbook'], ['cashclose', 'Daily cash closing'], ['txedit', 'Change closed or past entries'], ['payroll', 'Salaries & wages'], ['salaries', 'See salary amounts']]],
+  ['reports', 'Reports', [['reports', 'Owner reports & profitability'], ['costs', 'See internal costs & margins']]],
+  ['settings', 'Settings', [['rates', 'Rate master'], ['config', 'Garment types, designs & templates'], ['comms', 'Message templates'], ['setup', 'Shop setup & backups'], ['users', 'Users & roles']]]];
+const PERMS = MODULES.flatMap(m => m[2]);
+function defaultRoles(){
   const all = PERMS.map(p => p[0]);
-  return {
-    owner: all,
-    manager: all.filter(p => !['setup', 'reports'].includes(p)),
-    master: ['dash', 'mytasks', 'orders', 'customers', 'production', 'planner', 'embroidery', 'trials', 'qc', 'workers', 'inventory', 'alerts', 'comms'],
-    artisan: ['mytasks'],
-    accounts: ['dash', 'orders', 'customers', 'billing', 'prices', 'payroll', 'vendors', 'vendors.pay', 'reports', 'inventory', 'alerts', 'comms']
-  };
+  return [
+    {id: 'owner', name: 'Owner', perms: all, system: true, active: true},
+    {id: 'manager', name: 'Manager', perms: all.filter(p => !['reports', 'costs', 'salaries', 'payroll', 'users', 'setup', 'txedit', 'rates'].includes(p)), active: true},
+    {id: 'staff', name: 'Studio employee', perms: ['dash', 'alerts', 'orders', 'orders.edit', 'customers', 'customers.edit', 'belongings', 'planner', 'production', 'embroidery', 'trials', 'qc', 'workers', 'vendors', 'inventory', 'comms'], active: true},
+    {id: 'accounts', name: 'Accounts', perms: ['dash', 'orders', 'billing', 'prices', 'customers', 'accounts', 'cashclose', 'vendors', 'vendors.pay', 'inventory'], active: true}];
 }
-function can(p){ if(!ME) return false; if(ME.role === 'owner') return true; return ((ST().perms || defaultPerms())[ME.role] || []).includes(p); }
+const roleOf = id => (ST().roles || []).find(r => r.id === id);
+const roleName = id => roleOf(id)?.name || id || '';
+const ROLES = new Proxy({}, {get: (_, k) => typeof k === 'string' ? roleName(k) : undefined});
+function can(p){ if(!ME) return false; if(ME.role === 'owner') return true; const r = roleOf(ME.role); return !!r && r.active !== false && (r.perms || []).includes(p); }
+/* duplicate checks. Customers: same name + same mobile is never allowed. Users: same name + mobile + date of birth */
+const normName = s => String(s || '').toLowerCase().replace(/[^a-zऀ-ॿ]+/g, ' ').trim();
+const normMob = s => String(s || '').replace(/\D/g, '').slice(-10);
+const sameNameMob = (a, b) => !!normName(a.name) && normName(a.name) === normName(b.name) && !!normMob(a.mobile ?? a.phone) && normMob(a.mobile ?? a.phone) === normMob(b.mobile ?? b.phone);
+const sameUser = (a, b) => sameNameMob(a, b) && (a.dob || '') === (b.dob || '');
 const meName = () => ME ? ME.name : 'System';
 
 /* ---------------- change history ---------------- */
@@ -134,7 +145,7 @@ function histHTML(list){
 }
 
 /* ---------------- storage: local + central ---------------- */
-const COLLS = ['customers', 'profiles', 'orders', 'garments', 'workers', 'vendors', 'stages', 'templates', 'designs', 'inventory', 'movements', 'custMaterials', 'ledger', 'msgTemplates', 'msgLog', 'invoices'];
+const COLLS = ['customers', 'profiles', 'orders', 'garments', 'workers', 'vendors', 'stages', 'templates', 'designs', 'inventory', 'movements', 'custMaterials', 'ledger', 'msgTemplates', 'msgLog', 'invoices', 'work', 'payruns', 'outward', 'belongings', 'cashbook', 'closings', 'lining'];
 const CFG = {settings: 'config/settings', counters: 'counters/main', access: 'config/access', state: 'state/main'};
 const SYNC = {db: null, user: null, assets: null, downloads: null, synced: new Map(), queue: new Map(), timer: null, flushing: false, subs: [], ready: false, pendingRender: false, firstLoad: {}, readOnly: false};
 
@@ -247,7 +258,7 @@ async function nextNo(key){
     for(let i = 0; i < 14; i++){
       const l = await ref.acquire({holder: (SYNC.uid || 'x') + Math.random().toString(36).slice(2, 6), ttlMs: 1500}).catch(() => ({acquired: false}));
       if(l.acquired){
-        const s = await ref.get(); const c = s.exists ? Object.assign({order: 1001, inv: 1, rcpt: 1}, clone(s.data())) : clone(DB.counters);
+        const s = await ref.get(); const c = s.exists ? Object.assign({order: 1001, inv: 1, rcpt: 1, BL: 2026, ST: 1201}, clone(s.data())) : clone(DB.counters);
         const n = num(c[key]) || 1; c[key] = n + 1; await ref.set(c); DB.counters = c; SYNC.synced.set(CFG.counters, JSON.stringify(c)); return n;
       }
       await new Promise(r => setTimeout(r, 300 + Math.random() * 500));

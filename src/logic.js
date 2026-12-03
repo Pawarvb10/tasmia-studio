@@ -51,6 +51,10 @@ function garmentCost(g){
   return {heads, mat: r2(mat), lab: r2(lab), ext: r2(ext), total: r2(mat + lab + ext)};
 }
 function garmentBill(g, o){
+  if(Array.isArray(g.charges)){   // v4: bill = editable charge lines (rate-master presets + Other)
+    const c = garmentCost(g), lines = g.charges.filter(x => num(x.qty) * num(x.rate) || x.keep).map(x => ({head: x.head || 'other', name: x.desc || headName(x.head), qty: num(x.qty), rate: num(x.rate), price: r2(num(x.qty) * num(x.rate)), id: x.id, work: x.work}));
+    return {lines, total: r2(sum(lines, l => l.price)), cost: c.total, costParts: c};
+  }
   o = o || ord(g.orderId) || {markup: ST().markupPct};
   const c = garmentCost(g), mk = 1 + num(o.markup ?? ST().markupPct) / 100, lines = [];
   const hp = g.headPrice || {};
@@ -93,10 +97,9 @@ function invHeads(i){ const used = new Set(i.blocks.flatMap(b => b.lines.map(l =
 const invCell = (b, hd) => r2(sum(b.lines.filter(l => l.head === hd.id), l => l.unit ?? l.amount / (b.qty || 1)));
 function invNotes(i){
   const o = ord(i.orderId), gs = i.garmentIds.map(gar).filter(Boolean);
-  const dd = [...new Set(gs.map(g => g.deliveryDate).filter(Boolean))].sort(), tr = gs.flatMap(g => (g.trials || []).map(t => t.date)).filter(Boolean).sort();
-  const nextTrial = tr.length ? tr[tr.length - 1] : gs.map(g => liveSteps(g).some(s => kindOf(s) === 'trial') ? groupTarget(g, 'trial') : '').filter(Boolean).sort()[0];
-  const instr = [o.instructions, ...gs.map(g => g.instructions ? `${g.no}: ${g.instructions}` : '')].filter(Boolean);
-  return [['Delivery date', dd.map(fmtD).join(', ')], ['Trial date', nextTrial ? fmtD(nextTrial) : ''], ['Special instructions', instr.join(' · ')], ['Note', ST().invoiceNote || '']].filter(x => x[1]);
+  const dd = [...new Set(gs.map(g => g.deliveryDate).filter(Boolean))].sort(), tr = gs.flatMap(g => (g.trials || []).filter(t => t.status === 'scheduled').map(t => t.date)).filter(Boolean).sort();
+  // customer-facing only: internal job instructions never go on the bill
+  return [['Delivery date', dd.map(fmtD).join(', ') + (o.deliveryTime ? ' · ' + o.deliveryTime : '')], ['Trial date', tr.length ? fmtD(tr[0]) : ''], ['Instructions', o.billNote || ''], ['Note', ST().invoiceNote || '']].filter(x => x[1]);
 }
 const payLabel = p => p.type === 'advance' ? 'Advance paid' : p.type === 'final' ? 'Final payment' : 'Part payment';
 
@@ -119,7 +122,7 @@ function gStatus(g){
   return 'planned';
 }
 const G_STATUS = {planned: ['Planned', 'c-mut'], production: ['In production', 'c-acc'], qc: ['Awaiting QC', 'c-warn'], ready: ['Ready', 'c-ok'], delivered: ['Delivered', 'c-mut'], cancelled: ['Cancelled', 'c-bad'], hold: ['On hold', 'c-warn']};
-const gChip = g => { const [l, c] = G_STATUS[gStatus(g)]; return `<span class="chip ${c}">${l}</span>`; };
+const gChip = g => { if(g.status !== 'hold' && typeof phaseChip === 'function') return phaseChip(g); const [l, c] = G_STATUS[gStatus(g)]; return `<span class="chip ${c}">${l}</span>`; };
 const gLive = g => !['delivered', 'cancelled'].includes(gStatus(g));
 function gStageLabel(g){
   const st = gStatus(g);
