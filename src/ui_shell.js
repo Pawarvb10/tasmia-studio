@@ -1,13 +1,21 @@
 /* =====================================================================
    ui_shell.js : boot, login, roles, navigation, search, dashboard, alerts
    ===================================================================== */
+/* main menu: 8 work modules, then Reports and Settings. Each module lists its pages; only pages the role may open are shown */
 const NAV = [
-  ['Workspace', [['dashboard', 'Dashboard', 'dash'], ['mytasks', 'My tasks', 'mytasks'], ['alerts', 'Alerts', 'alerts']]],
-  ['Orders', [['tracker', 'Delivery tracker', 'orders'], ['orders', 'Orders & garments', 'orders'], ['customers', 'Customers & measurements', 'customers']]],
-  ['Production', [['board', 'Production board', 'orders'], ['planner', 'Stitching & delivery planner', 'planner'], ['embroidery', 'Embroidery & handwork', 'embroidery'], ['trials', 'Trials & alterations', 'trials'], ['qc', 'QC & delivery', 'qc']]],
-  ['Resources', [['workers', 'Workers & workload', 'workers'], ['vendors', 'Outside vendors', 'vendors'], ['inventory', 'Materials & stock', 'inventory']]],
-  ['Money', [['billing', 'Billing & payments', 'billing'], ['reports', 'Owner reports', 'reports']]],
-  ['Studio', [['config', 'Configurator', 'config'], ['comms', 'Communication', 'comms'], ['setup', 'Setup & users', 'setup']]]];
+  ['dashboard', 'Dashboard', [['dashboard', 'Today', 'dash'], ['alerts', 'Alerts', 'alerts']]],
+  ['orders', 'Orders & Billing', [['orders', 'Bills & orders', 'orders'], ['tracker', 'Delivery tracker', 'orders'], ['billing', 'Invoices & receipts', 'billing']]],
+  ['customers', 'Customers', [['customers', 'Customers & family', 'customers'], ['belongings', 'Belongings register', 'belongings']]],
+  ['planners', 'Planners', [['planners', 'Delivery & allocation', 'planner']]],
+  ['production', 'Production', [['masters', 'Master register', 'workers'], ['board', 'Production board', 'production'], ['embroidery', 'Embroidery & handwork', 'embroidery'], ['trials', 'Trials & alterations', 'trials'], ['qc', 'Submission, QC & packing', 'qc'], ['workers', 'Masters & workers', 'workers'], ['mytasks', 'My tasks', 'mytasks']]],
+  ['outside', 'Outside Work', [['outside', 'Outward & inward', 'vendors'], ['vendors', 'Vendors & registers', 'vendors']]],
+  ['materials', 'Materials', [['inventory', 'Materials & stock', 'inventory'], ['lining', 'Lining book', 'inventory']]],
+  ['accounts', 'Accounts', [['custpay', 'Customer accounts', 'accounts'], ['cashbook', 'Cashbook & closing', 'accounts'], ['payroll', 'Salaries & wages', 'payroll']]],
+  ['reports', 'Reports', [['reports', 'Owner reports', 'reports'], ['wagerep', 'Karigar weekly report', 'payroll'], ['activity', 'Activity log', 'users']]],
+  ['settings', 'Settings', [['users', 'Users & roles', 'users'], ['rates', 'Rate master', 'rates'], ['setup', 'Shop setup & backups', 'setup'], ['config', 'Garment types & designs', 'config'], ['comms', 'Message templates', 'comms']]]];
+const NAV_ICON = {dashboard: '<path d="M3 3h7v7H3zM14 3h7v4h-7zM14 10h7v11h-7zM3 13h7v8H3z"/>', orders: '<path d="M6 2h12v20l-3-2-3 2-3-2-3 2zM9 7h6M9 11h6M9 15h4"/>', customers: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5c2 .7 3.2 2.6 3.6 5.5"/>', planners: '<rect x="3" y="4.5" width="18" height="16.5" rx="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>', production: '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 7.5 20 18M8.5 16.5 20 6"/>', outside: '<path d="M3 7h11v10H3zM14 10h4l3 3v4h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>', materials: '<path d="M4 7l8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4M12 11v10"/>', accounts: '<rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19M7 15h3"/>', reports: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>'};
+const navPages = m => m[2].filter(([k, , p]) => VIEWS[k] && can(p) && !(VIEWS[k].owner && ME.role !== 'owner'));
+function moduleOf(v){ const base = (VIEWS[v] && VIEWS[v].parent) || v; return NAV.find(m => m[2].some(x => x[0] === base)) || NAV.find(m => m[2].some(x => x[0] === v)); }
 const VIEWS = {};      // filled by each ui file: VIEWS.name = {perm, fn, parent}
 function route(){ const x = (location.hash || '').slice(1), i = x.indexOf('-'); return {v: (i < 0 ? x : x.slice(0, i)) || homeView(), id: i < 0 ? null : x.slice(i + 1)}; }
 function homeView(){ return can('dash') ? 'dashboard' : can('mytasks') ? 'mytasks' : can('orders') ? 'orders' : 'billing'; }
@@ -30,12 +38,15 @@ function render(){
 }
 function renderNav(r){
   const nA = can('alerts') ? activeAlerts().filter(a => a.sev !== 'low').length : 0;
-  const cur = (VIEWS[r.v] && VIEWS[r.v].parent) || r.v, s = ST();
-  document.getElementById('nav').innerHTML = `<div class="brand">${s.logo ? `<img src="${h(logoSrc())}" alt="">` : ''}${h(s.shop)}<small>Order → Billing · v${APP_VERSION}</small></div>
-    <div class="who"><b>${h(ME.name)}</b>${h(ROLES[ME.role] || ME.role)}<div style="margin-top:6px"><span id="syncBadge" class="sync" style="margin:0"></span></div>${MODE === 'local' ? `<div style="margin-top:6px"><a href="#" onclick="logout();return false" style="color:#f3dca2;display:inline;padding:0">Switch user</a></div>` : ''}</div>
-    <div class="search" style="margin:0 2px 6px"><input id="gsearch" placeholder="Search order, garment, customer, phone…" oninput="gSearch(this)" onkeydown="if(event.key==='Escape'){this.value='';gSearch(this)}" style="background:#3d2631;border-color:#4d3440;color:#fff"><div class="res" id="gres" hidden></div></div>
-    ${NAV.map(([grp, items]) => { const its = items.filter(([, , p]) => can(p)); return its.length ? `<div class="grp">${grp}</div>` + its.map(([k, l]) => `<a href="#${k}" class="${cur === k ? 'on' : ''}"><span>${l}</span>${k === 'alerts' && nA ? `<span class="badge">${nA}</span>` : ''}</a>`).join('') : ''; }).join('')}
-    <div class="foot">${MODE === 'central' ? 'Central database — every device sees the same data.' : 'Data saved on this device only. Use the shared link for a central database.'}</div>`;
+  const cur = (VIEWS[r.v] && VIEWS[r.v].parent) || r.v, s = ST(), M = moduleOf(r.v);
+  const mods = NAV.map(m => [m, navPages(m)]).filter(([, P]) => P.length);
+  document.getElementById('nav').innerHTML = `<div class="brand">${s.logo ? `<img src="${h(logoSrc())}" alt="">` : ''}${h(s.shop)}<small>Studio · v${APP_VERSION}</small></div>
+    <div class="who"><b>${h(ME.name)}</b>${h(roleName(ME.role))}<div style="margin-top:6px"><span id="syncBadge" class="sync" style="margin:0"></span></div>${MODE === 'local' ? `<div style="margin-top:6px"><a href="#" onclick="logout();return false" style="color:#f3dca2;display:inline;padding:0">Switch user</a></div>` : ''}</div>
+    <div class="search" style="margin:0 2px 6px"><input id="gsearch" placeholder="Search name, mobile, BL / ST no.…" oninput="gSearch(this)" onkeydown="if(event.key==='Escape'){this.value='';gSearch(this)}if(event.key==='Enter'){go('search-'+encodeURIComponent(this.value))}" style="background:#3d2631;border-color:#4d3440;color:#fff"><div class="res" id="gres" hidden></div></div>
+    ${mods.map(([m, P], i) => { const on = M && M[0] === m[0], single = P.length === 1; const sepr = m[0] === 'reports' ? '<div class="navsep"></div>' : '';
+      return sepr + `<a href="#${P[0][0]}" class="mod ${on ? 'on' : ''}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">${NAV_ICON[m[0]]}</svg><span>${m[1]}</span>${m[0] === 'dashboard' && can('dash') && attention4().length ? `<span class="badge">${attention4().length}</span>` : ''}</a>`
+        + (on && !single ? `<div class="subnav">${P.map(([k, l]) => `<a href="#${k}" class="${cur === k ? 'on' : ''}"><span>${l}</span>${k === 'alerts' && nA ? `<span class="badge">${nA}</span>` : ''}</a>`).join('')}</div>` : ''); }).join('')}
+    <div class="foot">${MODE === 'central' ? 'Central database — every device sees the same data.' : 'Data saved on this device only.'}</div>`;
   setSyncBadge('ok'); hydrate(document.getElementById('nav'));
 }
 function gSearch(inp){
@@ -73,8 +84,18 @@ function migrate(){
   if(!coll('stages').length) DB.stages = defaultStages();
   if(!coll('templates').length) DB.templates = defaultTemplates();
   if(!coll('msgTemplates').length) DB.msgTemplates = defaultMsgTemplates();
-  migrateMeasure(); migrateHeads();
+  migrateMeasure(); migrateHeads(); migrateV4();
   const dt = defaultTemplates(); coll('templates').forEach(t => { if(!t.code) t.code = dt.find(x => x.id === t.id)?.code || (t.name || '').split(/[ (/]/)[0].slice(0, 8); });
+}
+/* v4: roles master and users with mobile / date of birth */
+function migrateV4(){
+  const s = DB.settings;
+  if(!Array.isArray(s.roles) || !s.roles.length){ s.roles = defaultRoles(); }
+  if(!s.roles.some(r => r.id === 'owner')) s.roles.unshift(defaultRoles()[0]);
+  s.roles.find(r => r.id === 'owner').perms = PERMS.map(p => p[0]);
+  (s.users || []).forEach(u => { if(u.role === 'master'){ u.role = 'staff'; } if(u.role === 'artisan'){ u.role = 'staff'; u.active = false; u.note = 'Karigars keep their diaries; no login needed'; } if(!roleOf(u.role)) u.role = 'staff'; u.mobile = u.mobile || ''; u.dob = u.dob || ''; u.history = u.history || []; });
+  Object.values((DB.access || {}).roles || {}).forEach(x => { if(x.role === 'master' || x.role === 'artisan') x.role = 'staff'; });
+  v4Convert();
 }
 /* invoice charge heads aligned to the studio's own invoice columns */
 function migrateHeads(){
@@ -167,7 +188,7 @@ async function requestAccess(){
   try{ await SYNC.db.doc('joinreq/' + SYNC.uid).set({at: nowISO()}); document.getElementById('reqb').textContent = 'Request sent ✓'; document.getElementById('reqb').disabled = true; }
   catch(e){ toast('Could not send the request (' + (e.code || e.message) + ')', 'bad'); }
 }
-function startApp(){ appShell(); render(); setTimeout(checkNotify, 800); }
+function startApp(){ appShell(); render(); }
 function checkNotify(){
   if(!can('alerts')) return;
   const fresh = activeAlerts().filter(a => (a.sev === 'critical' || a.sev === 'high') && !(DB.state.notified || {})[a.key]);

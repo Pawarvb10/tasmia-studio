@@ -28,13 +28,12 @@ function defaultSettings(){
       {sec: 'Measurements', items: ['Bust / chest verified against sheet', 'Waist and hip verified', 'Length and sleeve verified', 'Fit corrections from trial applied']},
       {sec: 'Finishing', items: ['Hooks, buttons and zips secure and working', 'Hems and edges finished', 'Latkans, tassels and trims attached', 'Steam pressed, no shine marks']},
       {sec: 'Overall condition', items: ['No stains, marks or damage', 'Colour matches approved shade', 'All pieces present (dupatta, belt, extras)']}],
-    perms: defaultPerms(),
+    roles: defaultRoles(),
     users: [
-      {id: 'u_owner', name: 'Owner', role: 'owner', pin: '1111', workerId: '', active: true},
-      {id: 'u_seema', name: 'Seema (front desk)', role: 'manager', pin: '2222', workerId: '', active: true},
-      {id: 'u_ramesh', name: 'Ramesh (master)', role: 'master', pin: '3333', workerId: 'w_ramesh', active: true},
-      {id: 'u_farid', name: 'Farid (artisan)', role: 'artisan', pin: '4444', workerId: 'w_farid', active: true},
-      {id: 'u_kavita', name: 'Kavita (accounts)', role: 'accounts', pin: '5555', workerId: '', active: true}],
+      {id: 'u_owner', name: 'Tasmia (Owner)', mobile: '9156011330', dob: '1988-03-14', role: 'owner', pin: '1111', workerId: '', active: true, created: '2026-01-01T10:00:00Z', history: []},
+      {id: 'u_reshma', name: 'Reshma Shaikh', mobile: '9822012345', dob: '1992-07-21', role: 'manager', pin: '2222', workerId: '', active: true, created: '2026-01-01T10:00:00Z', history: []},
+      {id: 'u_pooja', name: 'Pooja Kale', mobile: '9890011223', dob: '1999-11-02', role: 'staff', pin: '3333', workerId: '', active: true, created: '2026-01-01T10:00:00Z', history: []},
+      {id: 'u_kavita', name: 'Kavita Joshi', mobile: '9765543210', dob: '1995-05-09', role: 'accounts', pin: '5555', workerId: '', active: true, created: '2026-01-01T10:00:00Z', history: []}],
     demoPins: true, lastBackup: ''
   };
 }
@@ -321,6 +320,7 @@ function seedDemo(){
   d.garments.forEach(g => g.components.forEach(c => { if(c.itemId && c.issued) d.movements.push({id: uid('mv'), itemId: c.itemId, date: iso(parseD(g.created)), type: 'out', qty: c.issued, rate: c.rate, garmentId: g.id, orderId: g.orderId, note: 'Issued to ' + g.no, by: 'Ramesh'}); }));
   // message log
   d.msgLog.push({id: uid('ml'), at: at(-12), orderId: o1.id, customerId: 'c_ayesha', to: '+91 98765 10001', channel: 'WhatsApp', tplName: 'Order confirmation', text: 'Namaste Ayesha! Your order TD-1001 is confirmed…', by: 'Seema'});
+  seedV4(d);
   DB = prev;
   return d;
 }

@@ -362,6 +362,64 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .mdgimg svg{display:block;width:100%;height:auto}
 @media (max-width:600px){.mcharts.two{grid-template-columns:1fr}.mchart{table-layout:fixed;font-size:13px}.mchart th{font-size:11px;white-space:normal}.mchart .c{width:34px;padding:3px 2px}.mchart td:last-child,.mchart th:last-child{width:46%}.mchart td{padding:3px 5px}.mchart .mins{flex-direction:column;gap:3px}.mchart .min .msub{font-size:9.5px;width:44px}}
 
+/* v4 navigation: modules with sub-pages */
+#nav a.mod{display:flex;align-items:center;gap:10px;font-weight:500}
+#nav a.mod svg{flex:none;opacity:.85}
+#nav a.mod.on{background:#7a2948;color:#fff;font-weight:600}
+#nav .subnav{margin:2px 0 6px 18px;border-left:1px solid #4d3440;padding-left:8px}
+#nav .subnav a{font-size:13px;padding:7px 10px;color:#e3d5d0}
+#nav .subnav a.on{background:#3d2631;color:#fff;font-weight:600}
+#nav .navsep{border-top:1px solid #4d3440;margin:10px 6px}
+#nav a.mod span{flex:1}
+tr.dim td{opacity:.55}
+.permgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.permmod{border:1px solid var(--line);border-radius:10px;padding:8px 12px 10px;margin:0}
+.permmod legend{padding:0 4px}
+.permmod label{font-size:13px;margin:4px 0}
+/* v4 dashboard */
+.qa{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 16px}
+.dcols{display:grid;grid-template-columns:minmax(260px,1.1fr) minmax(0,2fr) minmax(250px,1fr);gap:16px;align-items:start}
+.dright{display:flex;flex-direction:column;gap:16px}.dright .card,.dcols>.card{margin:0}
+.agi,.ali{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 0;min-height:0;color:var(--ink)}
+.agi:first-of-type,.ali:first-of-type{border-top:0}
+.agi .t{flex:0 0 46px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.agi b,.ali b{display:block;font-size:13.5px}.agi span span,.ali span{display:block;font-size:12.5px;color:var(--muted);font-weight:400}
+.ali{display:block}
+.attn{border-color:#efc6c0}.attn h3{color:var(--bad)}
+.dgrp{font-size:11.5px;font-weight:700;color:var(--accent);letter-spacing:.05em;text-transform:uppercase;margin:14px 0 6px}
+.dtiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:10px}
+.dtile{background:#faf6f2;border:1px solid var(--line);border-radius:12px;padding:11px 13px;text-align:left;display:flex;flex-direction:column;gap:3px;min-height:112px;color:var(--ink);font-weight:400}
+.dtile:hover{border-color:var(--accent)}
+.dtile .a{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:13px;font-weight:600}
+.dtile .n{font-size:27px;font-weight:700;line-height:1.1}.dtile .n small{font-size:12.5px;font-weight:500;color:var(--muted);margin-left:6px}
+.dtile .d{font-size:12px;color:var(--muted);line-height:1.4}
+.mny{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.mny button{background:none;border:0;padding:0;text-align:left;min-height:0;color:var(--ink);font-weight:400}.mny span{display:block;font-size:12px;color:var(--muted)}.mny b{font-size:18px;white-space:nowrap}
+/* planners */
+.pills{display:flex;flex-wrap:wrap;gap:6px}.pills button{border-radius:999px}.pills button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--muted);margin-bottom:10px}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.pweek{display:grid;grid-template-columns:repeat(7,minmax(150px,1fr));gap:10px;min-width:1080px}
+.pday{background:#faf6f2;border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:7px;min-height:360px}
+.pday.today{border-color:var(--accent);box-shadow:inset 0 3px 0 var(--accent)}
+.pday h4{margin:0;font-size:13.5px}.pday .c{font-size:12px;color:var(--muted);margin-top:-5px}
+.pcard{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:9px;padding:8px 9px;color:var(--ink);font-weight:400;min-height:0;position:relative}
+.pcard:hover{border-color:var(--accent)}.pcard.rdy{background:#e6f5bd}.pcard.late{box-shadow:inset 3px 0 0 var(--bad)}.pcard.sel{outline:2px solid var(--accent)}
+.pcard b{font-size:12.5px}.pcard .nm{display:block;font-size:12.5px}.pcard .jb{display:block;font-size:11.5px;color:var(--muted)}.pcard .ms{display:block;font-size:11.5px;margin-top:3px}
+.pcard .plink{all:unset;display:block;cursor:pointer;width:100%}
+.pchk{position:absolute;right:6px;top:4px;margin:0}
+.pcarry{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.pcarry>*{flex:0 1 220px}
+@media (max-width:1180px){.dcols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.dcols .mid{grid-column:1/-1;order:-1}}
+@media (max-width:760px){.dcols{grid-template-columns:minmax(0,1fr)}.dtiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dtile,.agi,.ali,.mny button,.pcard{white-space:normal;justify-content:flex-start;align-items:stretch;text-align:left;height:auto;line-height:1.4}
+.dtile{display:flex;flex-direction:column}
+.agi{display:flex;flex-direction:row;align-items:center}
+.ali,.mny button{display:block}
+.dcols h3{font-size:16px;color:var(--ink);text-transform:none;letter-spacing:0;font-weight:700}
+.dcols .attn h3{color:var(--bad)}
+.dtile .d{white-space:normal}
+.agi .chip{flex:none}
+.pcard:has(.pchk){padding-right:28px}
+
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;const t=c.closest('table');const hr=t&&t.tHead&&t.tHead.rows[0];c.dataset.l=hr&&hr.cells[i]?hr.cells[i].textContent:''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -375,7 +433,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
    core.js : utilities, permissions, storage (local + central), change
              history, media files, downloads, PDF engine
    ===================================================================== */
-const APP_VERSION = '3.0';
+const APP_VERSION = '4.0';
 const STORE = 'boutique_o2b_v3';
 const CPLX = {Simple: 1, Medium: 1.5, Heavy: 2, Couture: 3};
 let DB = null;            // in-memory data
@@ -450,25 +508,36 @@ const garmentsOf = oid => coll('garments').filter(g => g.orderId === oid).sort(b
 const headName = id => (ST().heads.find(x => x.id === id) || {name: id || 'Other'}).name;
 
 /* ---------------- roles & permissions ---------------- */
-const PERMS = [
-  ['dash', 'Dashboard (production)'], ['mytasks', 'My tasks'], ['orders', 'View orders & garments'], ['orders.edit', 'Create & edit orders'],
-  ['customers', 'Customers & measurements'], ['production', 'Update production steps'], ['planner', 'Stitching & delivery planner'],
-  ['embroidery', 'Embroidery & handwork'], ['trials', 'Trials & alterations'], ['qc', 'QC & delivery'], ['workers', 'Workers & workload'],
-  ['payroll', 'Worker payments'], ['vendors', 'Outside vendors'], ['vendors.pay', 'Vendor payments'], ['inventory', 'Materials & inventory'],
-  ['billing', 'Billing, invoices & receipts'], ['prices', 'See prices & costs'], ['reports', 'Owner reports & profitability'],
-  ['comms', 'Customer communication'], ['config', 'Configurator (garment types, designs)'], ['setup', 'Setup, users & backups'], ['alerts', 'Alerts']];
-const ROLES = {owner: 'Owner', manager: 'Manager / front desk', master: 'Cutting & stitching master', artisan: 'Artisan / worker', accounts: 'Accounts'};
-function defaultPerms(){
+/* module-wise permissions: given to ROLES only; a user gets the permissions of their role */
+const MODULES = [
+  ['dashboard', 'Dashboard', [['dash', 'Open the dashboard'], ['alerts', 'See alerts']]],
+  ['orders', 'Orders & Billing', [['orders', 'View bills & orders'], ['orders.edit', 'Create & edit bills'], ['bill.revise', 'Revise bills & cancel items'], ['discounts', 'Give discounts'], ['billing', 'Invoices, receipts & payment entry'], ['prices', 'See bill amounts & balances']]],
+  ['customers', 'Customers', [['customers', 'View customers & measurements'], ['customers.edit', 'Add & edit customers'], ['belongings', 'Customer belongings register']]],
+  ['planners', 'Planners', [['planner', 'Delivery & allocation planners'], ['allocate', 'Allocate work to masters']]],
+  ['production', 'Production', [['production', 'Update production steps'], ['embroidery', 'Embroidery & handwork'], ['trials', 'Trials & alterations'], ['qc', 'Submission, QC & packing'], ['workers', 'Masters & workers register'], ['mytasks', 'My tasks']]],
+  ['outside', 'Outside Work', [['vendors', 'Outside work & vendors'], ['vendors.pay', 'Vendor payments']]],
+  ['materials', 'Materials', [['inventory', 'Materials & stock']]],
+  ['accounts', 'Accounts', [['accounts', 'Customer payments & cashbook'], ['cashclose', 'Daily cash closing'], ['txedit', 'Change closed or past entries'], ['payroll', 'Salaries & wages'], ['salaries', 'See salary amounts']]],
+  ['reports', 'Reports', [['reports', 'Owner reports & profitability'], ['costs', 'See internal costs & margins']]],
+  ['settings', 'Settings', [['rates', 'Rate master'], ['config', 'Garment types, designs & templates'], ['comms', 'Message templates'], ['setup', 'Shop setup & backups'], ['users', 'Users & roles']]]];
+const PERMS = MODULES.flatMap(m => m[2]);
+function defaultRoles(){
   const all = PERMS.map(p => p[0]);
-  return {
-    owner: all,
-    manager: all.filter(p => !['setup', 'reports'].includes(p)),
-    master: ['dash', 'mytasks', 'orders', 'customers', 'production', 'planner', 'embroidery', 'trials', 'qc', 'workers', 'inventory', 'alerts', 'comms'],
-    artisan: ['mytasks'],
-    accounts: ['dash', 'orders', 'customers', 'billing', 'prices', 'payroll', 'vendors', 'vendors.pay', 'reports', 'inventory', 'alerts', 'comms']
-  };
+  return [
+    {id: 'owner', name: 'Owner', perms: all, system: true, active: true},
+    {id: 'manager', name: 'Manager', perms: all.filter(p => !['reports', 'costs', 'salaries', 'payroll', 'users', 'setup', 'txedit', 'rates'].includes(p)), active: true},
+    {id: 'staff', name: 'Studio employee', perms: ['dash', 'alerts', 'orders', 'orders.edit', 'customers', 'customers.edit', 'belongings', 'planner', 'production', 'embroidery', 'trials', 'qc', 'workers', 'vendors', 'inventory', 'comms'], active: true},
+    {id: 'accounts', name: 'Accounts', perms: ['dash', 'orders', 'billing', 'prices', 'customers', 'accounts', 'cashclose', 'vendors', 'vendors.pay', 'inventory'], active: true}];
 }
-function can(p){ if(!ME) return false; if(ME.role === 'owner') return true; return ((ST().perms || defaultPerms())[ME.role] || []).includes(p); }
+const roleOf = id => (ST().roles || []).find(r => r.id === id);
+const roleName = id => roleOf(id)?.name || id || '';
+const ROLES = new Proxy({}, {get: (_, k) => typeof k === 'string' ? roleName(k) : undefined});
+function can(p){ if(!ME) return false; if(ME.role === 'owner') return true; const r = roleOf(ME.role); return !!r && r.active !== false && (r.perms || []).includes(p); }
+/* duplicate checks. Customers: same name + same mobile is never allowed. Users: same name + mobile + date of birth */
+const normName = s => String(s || '').toLowerCase().replace(/[^a-zऀ-ॿ]+/g, ' ').trim();
+const normMob = s => String(s || '').replace(/\D/g, '').slice(-10);
+const sameNameMob = (a, b) => !!normName(a.name) && normName(a.name) === normName(b.name) && !!normMob(a.mobile ?? a.phone) && normMob(a.mobile ?? a.phone) === normMob(b.mobile ?? b.phone);
+const sameUser = (a, b) => sameNameMob(a, b) && (a.dob || '') === (b.dob || '');
 const meName = () => ME ? ME.name : 'System';
 
 /* ---------------- change history ---------------- */
@@ -505,7 +574,7 @@ function histHTML(list){
 }
 
 /* ---------------- storage: local + central ---------------- */
-const COLLS = ['customers', 'profiles', 'orders', 'garments', 'workers', 'vendors', 'stages', 'templates', 'designs', 'inventory', 'movements', 'custMaterials', 'ledger', 'msgTemplates', 'msgLog', 'invoices'];
+const COLLS = ['customers', 'profiles', 'orders', 'garments', 'workers', 'vendors', 'stages', 'templates', 'designs', 'inventory', 'movements', 'custMaterials', 'ledger', 'msgTemplates', 'msgLog', 'invoices', 'work', 'payruns', 'outward', 'belongings', 'cashbook', 'closings', 'lining'];
 const CFG = {settings: 'config/settings', counters: 'counters/main', access: 'config/access', state: 'state/main'};
 const SYNC = {db: null, user: null, assets: null, downloads: null, synced: new Map(), queue: new Map(), timer: null, flushing: false, subs: [], ready: false, pendingRender: false, firstLoad: {}, readOnly: false};
 
@@ -618,7 +687,7 @@ async function nextNo(key){
     for(let i = 0; i < 14; i++){
       const l = await ref.acquire({holder: (SYNC.uid || 'x') + Math.random().toString(36).slice(2, 6), ttlMs: 1500}).catch(() => ({acquired: false}));
       if(l.acquired){
-        const s = await ref.get(); const c = s.exists ? Object.assign({order: 1001, inv: 1, rcpt: 1}, clone(s.data())) : clone(DB.counters);
+        const s = await ref.get(); const c = s.exists ? Object.assign({order: 1001, inv: 1, rcpt: 1, BL: 2026, ST: 1201}, clone(s.data())) : clone(DB.counters);
         const n = num(c[key]) || 1; c[key] = n + 1; await ref.set(c); DB.counters = c; SYNC.synced.set(CFG.counters, JSON.stringify(c)); return n;
       }
       await new Promise(r => setTimeout(r, 300 + Math.random() * 500));
@@ -1207,13 +1276,12 @@ function defaultSettings(){
       {sec: 'Measurements', items: ['Bust / chest verified against sheet', 'Waist and hip verified', 'Length and sleeve verified', 'Fit corrections from trial applied']},
       {sec: 'Finishing', items: ['Hooks, buttons and zips secure and working', 'Hems and edges finished', 'Latkans, tassels and trims attached', 'Steam pressed, no shine marks']},
       {sec: 'Overall condition', items: ['No stains, marks or damage', 'Colour matches approved shade', 'All pieces present (dupatta, belt, extras)']}],
-    perms: defaultPerms(),
+    roles: defaultRoles(),
     users: [
-      {id: 'u_owner', name: 'Owner', role: 'owner', pin: '1111', workerId: '', active: true},
-      {id: 'u_seema', name: 'Seema (front desk)', role: 'manager', pin: '2222', workerId: '', active: true},
-      {id: 'u_ramesh', name: 'Ramesh (master)', role: 'master', pin: '3333', workerId: 'w_ramesh', active: true},
-      {id: 'u_farid', name: 'Farid (artisan)', role: 'artisan', pin: '4444', workerId: 'w_farid', active: true},
-      {id: 'u_kavita', name: 'Kavita (accounts)', role: 'accounts', pin: '5555', workerId: '', active: true}],
+      {id: 'u_owner', name: 'Tasmia (Owner)', mobile: '9156011330', dob: '1988-03-14', role: 'owner', pin: '1111', workerId: '', active: true, created: '2026-01-01T10:00:00Z', history: []},
+      {id: 'u_reshma', name: 'Reshma Shaikh', mobile: '9822012345', dob: '1992-07-21', role: 'manager', pin: '2222', workerId: '', active: true, created: '2026-01-01T10:00:00Z', history: []},
+      {id: 'u_pooja', name: 'Pooja Kale', mobile: '9890011223', dob: '1999-11-02', role: 'staff', pin: '3333', workerId: '', active: true, created: '2026-01-01T10:00:00Z', history: []},
+      {id: 'u_kavita', name: 'Kavita Joshi', mobile: '9765543210', dob: '1995-05-09', role: 'accounts', pin: '5555', workerId: '', active: true, created: '2026-01-01T10:00:00Z', history: []}],
     demoPins: true, lastBackup: ''
   };
 }
@@ -1500,6 +1568,7 @@ function seedDemo(){
   d.garments.forEach(g => g.components.forEach(c => { if(c.itemId && c.issued) d.movements.push({id: uid('mv'), itemId: c.itemId, date: iso(parseD(g.created)), type: 'out', qty: c.issued, rate: c.rate, garmentId: g.id, orderId: g.orderId, note: 'Issued to ' + g.no, by: 'Ramesh'}); }));
   // message log
   d.msgLog.push({id: uid('ml'), at: at(-12), orderId: o1.id, customerId: 'c_ayesha', to: '+91 98765 10001', channel: 'WhatsApp', tplName: 'Order confirmation', text: 'Namaste Ayesha! Your order TD-1001 is confirmed…', by: 'Seema'});
+  seedV4(d);
   DB = prev;
   return d;
 }
@@ -1557,6 +1626,10 @@ function garmentCost(g){
   return {heads, mat: r2(mat), lab: r2(lab), ext: r2(ext), total: r2(mat + lab + ext)};
 }
 function garmentBill(g, o){
+  if(Array.isArray(g.charges)){   // v4: bill = editable charge lines (rate-master presets + Other)
+    const c = garmentCost(g), lines = g.charges.filter(x => num(x.qty) * num(x.rate) || x.keep).map(x => ({head: x.head || 'other', name: x.desc || headName(x.head), qty: num(x.qty), rate: num(x.rate), price: r2(num(x.qty) * num(x.rate)), id: x.id, work: x.work}));
+    return {lines, total: r2(sum(lines, l => l.price)), cost: c.total, costParts: c};
+  }
   o = o || ord(g.orderId) || {markup: ST().markupPct};
   const c = garmentCost(g), mk = 1 + num(o.markup ?? ST().markupPct) / 100, lines = [];
   const hp = g.headPrice || {};
@@ -1890,15 +1963,311 @@ function finance(from, to){
 }
 
 /* =====================================================================
+   v4logic.js : studio flow used by the v4 screens — bill books, rate
+                master, allocation dates, material checklist, master
+                allocation, submission → QC → packing, outside work,
+                wages, payroll, customer accounts, cashbook
+   ===================================================================== */
+const BOOKS = {BL: 'Blouse bill', ST: 'Suit bill'};
+const ORDER_KINDS = {order: 'Garment order', alteration: 'Alteration only', service: 'Service only'};
+const PAY_MODES = ['Cash', 'UPI', 'Card', 'Bank transfer', 'Cheque'];
+const needsTxn = m => m && m !== 'Cash';
+const bookOf = o => o ? (o.book || (/^ST/i.test(o.no) ? 'ST' : 'BL')) : 'BL';
+const gBook = g => bookOf(ord(g.orderId));
+const dateAdd = (isoS, n) => isoS ? iso(addDays(parseD(isoS), n)) : '';
+const weekStart = isoS => { const d = parseD(isoS || todayISO()), k = (d.getDay() + 6) % 7; return iso(addDays(d, -k)); };   // Monday
+const isLive = g => !['cancelled', 'delivered'].includes(gStatus(g));
+const liveG = () => coll('garments').filter(g => isLive(g) && ord(g.orderId)?.status !== 'cancelled');
+
+/* ---------------- work types (rate master rows) ----------------
+   Each row: article (tplId or '*'), work, stage it pays for, unit, customer charge (bill preset) and worker wage. */
+const WORKS = [
+  ['cut', 'Cutting', 'basic_stitching', 'piece'], ['paper', 'Paper cutting / khaka', 'patterning', 'piece'], ['stitch', 'Stitching', 'basic_stitching', 'piece'],
+  ['emb', 'Embroidery (machine / aari)', 'work', 'piece'], ['hand', 'Handwork & hangings', 'hangings', 'piece'], ['finish', 'Finishing (hooks, piping)', 'basic_stitching', 'piece'],
+  ['press', 'Ironing / steam press', 'steam_press', 'piece'], ['dye', 'Dyeing', 'dyeing', 'metre'], ['hem', 'Fall & picco', 'saree_fall', 'piece'],
+  ['drywash', 'Dry wash', 'drywash', 'piece'], ['alter', 'Alteration', 'alterations', 'piece'], ['tassel', 'Tassels', 'tassels', 'piece']];
+const workName = id => (WORKS.find(w => w[0] === id) || [id, stageNameSafe(id)])[1];
+function defaultRates(){
+  const R = [], add = (tplId, work, charge, wage, unit) => R.push({id: uid('rt'), tplId, work, unit: unit || (WORKS.find(w => w[0] === work) || [])[3] || 'piece', charge, wage});
+  add('t_blouse', 'cut', 300, 120); add('t_blouse', 'stitch', 1350, 450); add('t_blouse', 'paper', 650, 0); add('t_blouse', 'finish', 0, 60); add('t_blouse', 'press', 0, 20);
+  add('t_top', 'cut', 250, 100); add('t_top', 'stitch', 900, 350); add('t_top', 'press', 0, 20);
+  add('t_bottom', 'cut', 150, 60); add('t_bottom', 'stitch', 600, 200);
+  add('t_suit_w', 'cut', 450, 200); add('t_suit_w', 'stitch', 1800, 650); add('t_suit_w', 'press', 0, 30);
+  add('t_lehenga', 'cut', 900, 400); add('t_lehenga', 'stitch', 6500, 2200); add('t_lehenga', 'hand', 0, 0);
+  add('t_kurta_m', 'cut', 250, 100); add('t_kurta_m', 'stitch', 1100, 400); add('t_trouser', 'cut', 150, 60); add('t_trouser', 'stitch', 700, 250);
+  add('t_suit_m', 'cut', 900, 400); add('t_suit_m', 'stitch', 5500, 1900);
+  add('*', 'press', 100, 20); add('*', 'dye', 180, 0, 'metre'); add('*', 'hem', 150, 60); add('*', 'drywash', 250, 0); add('*', 'alter', 200, 80); add('*', 'tassel', 300, 0); add('*', 'emb', 0, 0); add('*', 'hand', 0, 0);
+  return R;
+}
+const RATES = () => ST().rates || (ST().rates = defaultRates());
+function rateFor(tplId, work){ const R = RATES(); return R.find(r => r.tplId === tplId && r.work === work) || R.find(r => r.tplId === '*' && r.work === work) || null; }
+const workOfStage = s => s.stageId === 'trial' || s.stageId === 'qc' ? '' : s.stageId;
+
+function presetCharges(tplId, qty){
+  return RATES().filter(r => r.tplId === tplId && num(r.charge) > 0).map(r => { const w = WORKS.find(x => x[0] === r.work) || []; return {id: uid('ch'), work: r.work, head: w[2] || 'other', desc: w[1] || r.work, qty: r.unit === 'metre' ? 0 : (num(qty) || 1), rate: num(r.charge)}; });
+}
+/* ---------------- dates ---------------- */
+const allocLead = () => num(ST().allocLead ?? 6);
+function allocDefault(g){ let d = dateAdd(g.deliveryDate, -allocLead()); let k = 0; while(d && shopOff(parseD(d)) && k++ < 7) d = dateAdd(d, -1); return d; }
+const allocDateOf = g => g.allocDate || allocDefault(g);
+const promisedOf = g => g.promised || g.deliveryDate;
+
+/* ---------------- masters & phases ---------------- */
+const WKINDS = {cutting: 'Cutting master', stitching: 'Stitching master (karigar)', karigar: 'Handwork / embroidery karigar', finishing: 'Finishing & pressing', employee: 'Studio employee'};
+const wKind = w => w ? (w.kind || 'stitching') : '';
+const masterOf = g => g.masterId || (g.steps.find(s => s.stageId === 'stitch') || {}).workerId || '';
+const cutterOf = g => g.cutterId || (g.steps.find(s => s.stageId === 'cut') || {}).workerId || '';
+const lastOf = a => (a || []).length ? a[a.length - 1] : null;
+/* where a garment is in the studio flow */
+function gPhase(g){
+  const st = gStatus(g);
+  if(st === 'cancelled' || st === 'delivered') return st;
+  if(g.packing) return 'packed';
+  const q = lastOf(g.qc), sub = lastOf(g.submissions), rw = lastOf(g.rework);
+  if(sub && (!q || q.at < sub.at)) return 'submitted';
+  if(q && q.result === 'fail' && rw && !rw.done) return 'rework';
+  if(q && q.result === 'pass') return 'topack';
+  if(!masterOf(g)) return 'allocate';
+  return 'production';
+}
+const PHASES = {allocate: ['To allocate', 'c-warn'], production: ['With master', 'c-info'], submitted: ['Submitted — QC due', 'c-warn'], rework: ['Rework', 'c-bad'], topack: ['QC passed — pack', 'c-warn'], packed: ['Ready', 'c-ok'], delivered: ['Delivered', 'c-mut'], cancelled: ['Cancelled', 'c-mut']};
+const phaseChip = g => { const [l, c] = PHASES[gPhase(g)] || ['—', 'c-mut']; return `<span class="chip ${c}">${l}</span>`; };
+
+/* ---------------- material checklist ---------------- */
+const MAT_ST = [['required', 'Required'], ['in_stock', 'In stock'], ['to_buy', 'To buy'], ['swatch', 'Swatch given'], ['received', 'Received'], ['bundled', 'In bundle']];
+const MAT_CATS = ['fabric', 'lining', 'padding', 'accessories', 'hangings', 'tassels'];
+function matsFromComponents(g){ return (g.components || []).filter(c => MAT_CATS.includes(c.category)).map(c => ({id: uid('mt'), name: c.name, category: c.category, qty: c.qty, unit: c.unit, source: c.source === 'customer' ? 'customer' : 'studio', status: c.source === 'customer' ? 'received' : 'required', note: ''})); }
+const matPending = g => (g.mats || []).filter(m => m.status !== 'bundled');
+const PRE = ['paper', 'emb', 'hand', 'dye'];
+const preSteps = g => liveSteps(g).filter(s => PRE.includes(s.stageId) && s.status !== 'done');
+
+/* ---------------- outside work ---------------- */
+const OUTS = () => coll('outward');
+function outLines(){ return OUTS().flatMap(sl => sl.items.map(it => ({sl, it, pending: num(it.qty) - num(it.recv)}))); }
+const outPendingFor = gid => outLines().filter(x => x.it.gid === gid && x.pending > 0);
+// outside steps that still need to go out (no slip yet)
+const outToSend = () => liveG().flatMap(g => g.steps.filter(s => s.status !== 'done' && s.status !== 'skipped' && isOut(s) && !outLines().some(x => x.it.stepId === s.id)).map(s => ({g, s})));
+
+/* ---------------- wages from completed work ---------------- */
+function syncWorkLog(){
+  const L = coll('work'), have = new Set(L.map(w => w.key));
+  coll('garments').forEach(g => g.steps.forEach(s => {
+    if(s.status !== 'done' || !s.workerId || isOut(s)) return;
+    const work = workOfStage(s); if(!work) return;
+    const key = s.id + ':' + (s.round || 1); if(have.has(key)) return;
+    const r = rateFor(g.tplId, work), unit = r ? r.unit : 'piece', qty = unit === 'metre' ? num(s.metres) || 0 : gq(g);
+    const date = (s.doneAt || nowISO()).slice(0, 10);
+    L.push({id: uid('wk'), key, date, workerId: s.workerId, gid: g.id, no: g.no, title: g.title, tplId: g.tplId, work, qty, unit, rate: r ? num(r.wage) : 0, amount: r ? r2(num(r.wage) * qty) : 0, missingRate: !r || !num(r.wage)});
+    have.add(key);
+  }));
+  // rework done by the same master is unpaid unless the owner marks it paid
+  (DB.work = L);
+}
+const workOf = (wid, from, to) => coll('work').filter(w => w.workerId === wid && w.date >= from && w.date <= to);
+function advanceBalance(wid){ const adv = sum(coll('ledger').filter(l => l.party === 'worker' && l.partyId === wid && l.type === 'advance'), l => num(l.amount)); const adj = sum(coll('payruns').filter(p => p.workerId === wid), p => num(p.advAdjust)); return r2(adv - adj); }
+const runPaid = r => r2(sum(r.payments || [], p => num(p.amount)));
+const runDue = r => r2(num(r.net) - runPaid(r));
+
+/* ---------------- customer account ---------------- */
+const billsOf = cid => coll('orders').filter(o => o.customerId === cid && o.status !== 'cancelled').sort(by(o => o.created));
+function custAccount(cid){
+  const B = billsOf(cid), T = B.map(o => ({o, t: orderTotals(o)}));
+  const credit = r2(sum((cust(cid)?.credits || []), x => num(x.amount)));
+  return {bills: T, billed: r2(sum(T, x => x.t.total)), paid: r2(sum(T, x => x.t.paid)), due: r2(sum(T, x => Math.max(0, x.t.bal))), credit};
+}
+
+/* ---------------- cashbook (every money movement, from its own module) ---------------- */
+function moneyRows(from, to){
+  const R = [], inR = d => d >= from && d <= to;
+  coll('orders').forEach(o => (o.payments || []).forEach(p => { if(!inR(p.date)) return; const c = cust(o.customerId); R.push({date: p.date, dir: num(p.amount) < 0 ? 'out' : 'in', cat: num(p.amount) < 0 ? 'Refund to customer' : payLabel(p), party: c?.name || '', ref: o.no + (p.receiptNo ? ' · ' + p.receiptNo : ''), amount: Math.abs(num(p.amount)), mode: p.mode || 'Cash', txn: p.txn || '', by: p.by || '', src: 'bill'}); }));
+  coll('ledger').forEach(l => { if(!inR(l.date) || !['advance', 'payment'].includes(l.type)) return; const w = l.party === 'worker' ? worker(l.partyId) : vendor(l.partyId); R.push({date: l.date, dir: 'out', cat: (l.party === 'worker' ? (l.type === 'advance' ? 'Salary advance' : 'Wages') : (l.type === 'advance' ? 'Vendor advance' : 'Vendor payment')), party: w?.name || '', ref: l.note || '', amount: num(l.amount), mode: l.mode || 'Cash', txn: l.txn || '', by: l.by || '', src: 'ledger', partyKind: l.party, partyId: l.partyId}); });
+  coll('payruns').forEach(r => (r.payments || []).forEach(p => { if(!inR(p.date)) return; const w = worker(r.workerId); R.push({date: p.date, dir: 'out', cat: r.cycle === 'monthly' ? 'Monthly salary' : 'Weekly wages', party: w?.name || '', ref: `${fmtDs(r.from)}–${fmtDs(r.to)}`, amount: num(p.amount), mode: p.mode, txn: p.txn || '', by: p.by || '', src: 'payrun', partyKind: 'worker', partyId: r.workerId}); }));
+  coll('cashbook').forEach(e => { if(!inR(e.date)) return; R.push({date: e.date, dir: e.dir, cat: e.cat, party: e.party || '', ref: e.note || '', amount: num(e.amount), mode: e.mode || 'Cash', txn: e.txn || '', by: e.by || '', src: 'manual', id: e.id, bankId: e.bankId, kind: e.kind}); });
+  return R.sort(by(r => r.date));
+}
+const isCash = r => (r.mode || 'Cash') === 'Cash';
+function dayCash(dateISO){
+  const rows = moneyRows(dateISO, dateISO), prev = closingBefore(dateISO);
+  const inC = rows.filter(r => r.dir === 'in' && isCash(r) && r.kind !== 'deposit' && r.kind !== 'withdraw');
+  const outC = rows.filter(r => r.dir === 'out' && isCash(r) && r.kind !== 'deposit');
+  const dep = rows.filter(r => r.kind === 'deposit'), wd = rows.filter(r => r.kind === 'withdraw');
+  const opening = prev ? num(prev.counted ?? prev.expected) : num(ST().openingCash || 0);
+  const expected = r2(opening + sum(inC, r => r.amount) + sum(wd, r => r.amount) - sum(outC, r => r.amount) - sum(dep, r => r.amount));
+  return {rows, inC, outC, dep, wd, opening, prevDate: prev?.date || '', expected, nonCashIn: rows.filter(r => r.dir === 'in' && !isCash(r)), nonCashOut: rows.filter(r => r.dir === 'out' && !isCash(r) && r.kind !== 'deposit'), closing: coll('closings').find(c => c.date === dateISO)};
+}
+function closingBefore(dateISO){ return coll('closings').filter(c => c.date < dateISO).sort(by(c => c.date)).pop(); }
+const dayClosed = dateISO => coll('closings').some(c => c.date === dateISO);
+const canTouchDate = dateISO => !dayClosed(dateISO) || can('txedit');
+
+/* ---------------- belongings ---------------- */
+const BEL = () => coll('belongings');
+const belReturned = b => sum(b.returns || [], r => num(r.qty));
+const belPending = b => num(b.qty) - belReturned(b);
+const belOpenFor = oid => BEL().filter(b => b.orderId === oid && belPending(b) > 0);
+
+/* ---------------- instructions (10 categories) ---------------- */
+const INSTR = [['customer', 'Customer preferences'], ['measurements', 'Measurements'], ['design', 'Design'], ['cutting', 'Cutting'], ['embroidery', 'Embroidery'], ['stitching', 'Stitching'], ['alterations', 'Alterations'], ['packing', 'Packing'], ['delivery', 'Delivery'], ['payment', 'Payment']];
+const instrList = g => INSTR.filter(([k]) => (g.instr || {})[k]).map(([k, l]) => [l, g.instr[k], (g.instrCrit || {})[k]]);
+
+/* ---------------- locations ---------------- */
+const LOCS = () => ST().locations || (ST().locations = ['Front desk', 'Cutting table', 'With master', 'Embroidery section', 'Outside (vendor)', 'QC table', 'Packing rack', 'Ready shelf A', 'Ready shelf B', 'Delivered']);
+
+/* ---------------- bill numbers ---------------- */
+async function nextBillNo(book){ const n = await nextNo(book); return book + '-' + n; }
+
+/* =====================================================================
+   v4seed.js : v4 masters + demo data and the one-time conversion of
+               earlier data (bill books, charges, masters, checklist …)
+   ===================================================================== */
+function v4Masters(s){
+  s.allocLead = s.allocLead ?? 6;
+  s.rates = s.rates || defaultRates();
+  s.banks = s.banks || [{id: 'b_hdfc_c', bank: 'HDFC Bank', acct: 'XXXX4521', label: 'HDFC current a/c'}, {id: 'b_hdfc_s', bank: 'HDFC Bank', acct: 'XXXX8890', label: 'HDFC savings a/c'}];
+  s.expenseCats = s.expenseCats || ['Tea & sundries', 'Porter / transport', 'Electricity', 'Rent', 'Repairs', 'Stationery & packing', 'Owner drawings', 'Other'];
+  s.liningTypes = s.liningTypes || [{id: 'lt_a', name: 'Cotton lining (Type A)', rate: 80}, {id: 'lt_b', name: 'Satin lining (Type B)', rate: 120}, {id: 'lt_c', name: 'Crepe lining (Type C)', rate: 150}];
+  s.invTerms = s.invTerms || s.terms;
+  s.openingCash = s.openingCash ?? 4200;
+  LOCS();
+}
+/* one-time conversion of any earlier data into the v4 shapes (safe to run every start) */
+function v4Convert(){
+  const s = DB.settings; v4Masters(s);
+  DB.counters = Object.assign({BL: 2026, ST: 1201}, DB.counters || {});
+  if(!stage('paper')) DB.stages.splice(1, 0, {id: 'paper', name: 'Paper cutting / khaka', kind: 'work', group: 'prep', head: 'patterning', rate: 0, color: '#a5774b'});
+  coll('workers').forEach(w => { if(!w.kind){ const sk = w.skills || []; w.kind = sk.includes('cut') ? 'cutting' : sk.includes('stitch') ? 'stitching' : sk.includes('emb') || sk.includes('hand') ? 'karigar' : 'finishing'; } if(!w.payCycle) w.payCycle = w.kind === 'employee' ? 'monthly' : 'weekly'; if(!w.payBasis) w.payBasis = w.kind === 'employee' ? 'fixed' : 'work'; });
+  coll('orders').forEach(o => { if(!o.book) o.book = bookOf(o); if(!o.kind) o.kind = 'order'; });
+  coll('garments').forEach(g => {
+    if(!g.promised) g.promised = g.deliveryDate;
+    if(!Array.isArray(g.charges)){ const b = garmentBill(g, ord(g.orderId)), q = gq(g); g.charges = b.lines.map(l => ({id: uid('ch'), head: l.head, desc: l.name, qty: q, rate: r2(l.price / q)})); }
+    if(!g.masterId){ const m = (g.steps.find(x => x.stageId === 'stitch') || {}).workerId; if(m) g.masterId = m; }
+    if(!g.cutterId){ const c = (g.steps.find(x => x.stageId === 'cut') || {}).workerId; if(c) g.cutterId = c; }
+    if(!Array.isArray(g.mats)){ g.mats = matsFromComponents(g); const started = g.steps.some(x => ['cut', 'stitch'].includes(x.stageId) && x.status !== 'pending'); g.mats.forEach(m => { if(started || g.components.some(c => c.name === m.name && num(c.issued))) m.status = 'bundled'; }); }
+    if(!g.fabrics) g.fabrics = [{id: uid('fb'), part: (tpl(g.tplId)?.name || 'Main').split(' (')[0] + ' fabric', source: g.fabricSource === 'customer' ? 'customer' : 'studio', colour: '', qty: '', condition: ''}];
+    if(!g.location){ const ph = gPhase(g); g.location = ph === 'delivered' ? 'Delivered' : ph === 'production' ? 'With master' : ph === 'allocate' ? 'Front desk' : 'QC table'; }
+    if(!g.instr){ g.instr = {}; if(g.instructions) g.instr.stitching = g.instructions; if(g.fit) g.instr.customer = g.fit; }
+    if(!g.packing && gStatus(g) === 'ready'){ g.packing = {at: (lastOf(g.qc) || {}).at || nowISO(), packageNo: 'P-' + g.no.replace(/\D+/g, '').slice(-5), location: 'Ready shelf A', by: 'Owner', checks: {}}; g.location = 'Ready shelf A'; }
+    if(gStatus(g) === 'delivered' && !g.packing) g.packing = {at: (g.delivery?.packed?.at) || nowISO(), packageNo: '', location: 'Delivered', by: 'Owner', checks: {}};
+    g.submissions = g.submissions || []; g.rework = g.rework || [];
+  });
+  coll('customers').forEach(c => { c.credits = c.credits || []; c.whatsapp = c.whatsapp ?? c.phone; c.comms = c.comms || []; });
+  syncWorkLog();
+}
+
+/* ---------------- demo ---------------- */
+function seedV4(d){
+  const at = (dd, hh) => { const x = addDays(sod(new Date()), dd); x.setHours(hh ?? 11); return x.toISOString(); };
+  v4Masters(d.settings);
+  // bill books: blouse & saree work → BL, suits / tops / men's → ST. Demo numbers end just before BL-2026 / ST-1201.
+  const isBL = o => d.garments.some(g => g.orderId === o.id && ['t_blouse', 't_saree', 't_lehenga'].includes(g.tplId));
+  const os = d.orders.slice().sort(by(o => o.created));
+  const bl = os.filter(isBL), st = os.filter(o => !isBL(o));
+  const ren = (list, book, last) => list.forEach((o, i) => { const old = o.no; o.book = book; o.kind = 'order'; o.no = book + '-' + (last - list.length + 1 + i); d.garments.filter(g => g.orderId === o.id).forEach(g => g.no = o.no + '/' + g.idx); d.invoices.filter(x => x.orderId === o.id).forEach(x => x.blocks.forEach(b => b.no = b.no.replace(old, o.no))); d.msgLog.forEach(m => { m.text = m.text.replace(old, o.no); }); });
+  ren(bl, 'BL', 2025); ren(st, 'ST', 1200);
+  d.counters.BL = 2026; d.counters.ST = 1201;
+  // payroll people: masters & karigars weekly on work done; office staff monthly
+  const K = {w_ramesh: 'cutting', w_suresh: 'stitching', w_anita: 'stitching', w_farid: 'karigar', w_salma: 'karigar', w_meena: 'finishing'};
+  d.workers.forEach(w => { w.kind = K[w.id] || 'stitching'; w.payCycle = 'weekly'; w.payBasis = 'work'; });
+  d.workers.push(
+    {id: 'w_reshma', name: 'Reshma Shaikh', phone: '+91 98220 12345', kind: 'employee', designation: 'Manager', payCycle: 'monthly', payBasis: 'fixed', monthlySalary: 22000, skills: [], hoursPerDay: 9, efficiency: 100, leaves: [], active: true, joined: '2024-06-01', history: []},
+    {id: 'w_pooja', name: 'Pooja Kale', phone: '+91 98900 11223', kind: 'employee', designation: 'Front desk', payCycle: 'monthly', payBasis: 'fixed', monthlySalary: 14000, skills: [], hoursPerDay: 9, efficiency: 100, leaves: [], active: true, joined: '2025-02-10', history: []},
+    {id: 'w_kavita', name: 'Kavita Joshi', phone: '+91 97655 43210', kind: 'employee', designation: 'Accounts', payCycle: 'monthly', payBasis: 'fixed', monthlySalary: 16000, skills: [], hoursPerDay: 8, efficiency: 100, leaves: [], active: true, joined: '2025-08-01', history: []});
+  d.settings.users.forEach(u => { u.workerId = {u_reshma: 'w_reshma', u_pooja: 'w_pooja', u_kavita: 'w_kavita'}[u.id] || ''; });
+  d.vendors.push({id: 'v_lining', name: 'Imran Lining House', phone: '+91 98670 22009', services: ['lining'], address: 'Laxmi Road, Pune', notes: 'Collects swatches, brings matching lining. Paid monthly.', active: true, history: []});
+  d.vendors.forEach(v => { v.rates = v.rates || {}; if(v.services.includes('dye')) v.rates.dye = 150; if(v.services.includes('hem')) v.rates.hem = 60; if(v.services.includes('emb')) v.rates.emb = 0; });
+  d.settings.serviceVendors = {dye: 'v_shree', hem: 'v_galaxy', drywash: '', press: ''};
+  // conversion of the demo garments into v4 shapes
+  const prevDB = DB; DB = d; v4Convert();
+  // more diary-style bills across the coming days (simple blouse & suit orders at different stages)
+  const QO = [
+    ['Aarti Vinchure', '94234 97332', 'BL', [['t_blouse', 3, 'Blouses'], ['t_saree', 3, 'Saree fall & picco']], 0, 'packed', 'w_suresh'],
+    ['Deepti Bendkhale', '98232 38911', 'BL', [['t_blouse', 1, 'Blouse']], 1, 'production', 'w_anita'],
+    ['Kalyani Adhye', '98226 71526', 'BL', [['t_blouse', 5, 'Blouses'], ['t_saree', 5, 'Saree fall & picco']], 2, 'production', 'w_suresh'],
+    ['Bharati Adhye', '98226 71526', 'BL', [['t_blouse', 2, 'Blouses']], 2, 'packed', 'w_anita'],
+    ['Vijaya Kalaskar', '91585 69311', 'BL', [['t_blouse', 2, 'Blouses']], 3, 'submitted', 'w_suresh'],
+    ['Swati Shedke', '98228 53333', 'BL', [['t_blouse', 2, 'Blouses']], -1, 'production', 'w_anita'],
+    ['Sweta Bandhekar', '93706 49773', 'BL', [['t_blouse', 1, 'Blouse'], ['t_saree', 1, 'Saree fall & picco']], 4, 'production', 'w_anita'],
+    ['Savita Joglekar', '77989 76798', 'ST', [['t_suit_w', 2, 'Suits']], 5, 'production', 'w_suresh'],
+    ['Manjiri Kulkarni', '90284 18323', 'BL', [['t_blouse', 1, 'Blouse'], ['t_saree', 1, 'Saree fall & picco']], 6, 'allocate', ''],
+    ['Rohini Wabale', '99700 11845', 'BL', [['t_blouse', 2, 'Blouses'], ['t_bottom', 1, 'Petticoat']], 6, 'allocate', ''],
+    ['Leena Chaudhary', '98220 41126', 'ST', [['t_top', 3, 'Tops']], 7, 'allocate', ''],
+    ['Sweta Patil', '98190 22871', 'ST', [['t_top', 3, 'Tops']], 9, 'prep', ''],
+    ['Nidhi Gupte', '98231 54365', 'BL', [['t_blouse', 2, 'Blouses'], ['t_bottom', 1, 'Bottom']], 10, 'prep', ''],
+    ['Sandhya Paramar', '88881 16454', 'ST', [['t_suit_w', 1, 'Suit']], 12, 'prep', '']];
+  let nBL = 2026, nST = 1201;
+  const qo = [];
+  QO.forEach(([name, phone, book, items, off, phase, master], k) => {
+    let c = d.customers.find(x => normMob(x.phone) === normMob(phone) && x.name === name);
+    if(!c){ c = {id: 'c_q' + k, name, phone: '+91 ' + phone, phone2: '', email: '', address: 'Pune', notes: '', fitPrefs: '', created: at(-30), history: [], members: [{id: 'm_q' + k, name, relation: 'Self', gender: 'F', dob: '', phone: '', notes: '', primary: true}], credits: [], comms: []}; d.customers.push(c); }
+    const no = book === 'BL' ? nBL++ : nST++, del = dateAdd(todayISO(), off);
+    const o = {id: 'o_q' + k, no: book + '-' + no, book, kind: 'order', customerId: c.id, created: dateAdd(todayISO(), off - 12), deliveryDate: del, urgent: off <= 0, notes: '', instructions: '', discount: 0, gstPct: 0, markup: d.settings.markupPct, payments: [], status: 'open', history: [{at: at(off - 12), by: 'Pooja Kale', action: 'Bill created', changes: []}], createdBy: 'Pooja Kale'};
+    d.orders.push(o); qo.push(o);
+    items.forEach(([tplId, qty, title], i) => {
+      const t = tpl(tplId), g = {id: uid('g'), orderId: o.id, customerId: c.id, idx: i + 1, no: o.no + '/' + (i + 1), tplId, title: (t.name.split(' (')[0]) + (qty > 1 ? ' × ' + qty : ''), qty, profileId: '', memberId: c.members[0].id, unit: 'in', meas: {}, specs: {}, style: title, fit: '', urgent: false, instructions: '', fabricSource: 'customer', deliveryDate: del, promised: del, targets: {}, components: (t.components || []).map(x => ({...x, id: uid('c')})), steps: t.workflow.map(x => ({...clone(x), id: uid('s'), status: 'pending', workerId: '', vendorId: '', round: 1, target: '', startedAt: null, doneAt: null})), design: {versions: [], approvedV: 0}, trials: [], qc: [], history: [], created: o.created, status: 'active'};
+      g.charges = presetCharges(tplId, qty); if(!g.charges.length) g.charges = [{id: uid('ch'), head: 'saree_fall', desc: 'Saree fall & picco', qty, rate: 150, work: 'hem'}];
+      g.mats = matsFromComponents(g); g.submissions = []; g.rework = [];
+      const stepsOf = id => g.steps.filter(s => s.stageId === id), doneS = s => { s.status = 'done'; s.startedAt = at(-3, 10); s.doneAt = at(-2, 16); };
+      if(phase !== 'prep') g.mats.forEach(m => m.status = 'bundled'); else g.mats.forEach((m, j) => m.status = j % 2 ? 'swatch' : 'required');
+      if(['production', 'submitted', 'packed'].includes(phase) && master){ g.masterId = master; g.cutterId = 'w_ramesh'; stepsOf('cut').forEach(s => { s.workerId = 'w_ramesh'; doneS(s); }); stepsOf('stitch').forEach(s => { s.workerId = master; if(phase === 'production') { s.status = 'in_progress'; s.startedAt = at(-1, 10); } else doneS(s); }); }
+      if(['submitted', 'packed'].includes(phase)){ g.steps.filter(s => s.status === 'pending').forEach(s => { if(!['qc', 'trial'].includes(s.stageId)) { s.status = s.optional ? 'skipped' : 'done'; if(s.status === 'done'){ s.workerId = s.workerId || (isOut(s) ? '' : master); s.startedAt = at(-2, 10); s.doneAt = at(-1, 16); } } }); g.submissions.push({id: uid('sb'), at: at(-1, 17), masterId: master, qty, by: 'Pooja Kale', condition: 'Good', note: ''}); }
+      if(phase === 'packed'){ g.steps.forEach(s => { if(s.status === 'pending' || s.status === 'in_progress') { s.status = s.stageId === 'trial' ? 'skipped' : 'done'; s.doneAt = s.doneAt || at(-1, 18); } }); g.qc.push({id: uid('q'), at: at(0, 10), by: 'Reshma Shaikh', result: 'pass', checks: {}, notes: '', stepId: (g.steps.find(s => s.stageId === 'qc') || {}).id}); g.packing = {at: at(0, 11), packageNo: 'P-' + no + '-' + (i + 1), location: 'Ready shelf A', by: 'Pooja Kale', checks: {}}; }
+      g.steps.forEach(s => { if(isOut(s) && s.status !== 'done' && s.status !== 'skipped'){ s.vendorId = s.stageId === 'dye' ? 'v_shree' : s.stageId === 'hem' ? 'v_galaxy' : 'v_rehman'; s.out = true; } });
+      g.location = phase === 'packed' ? 'Ready shelf A' : phase === 'production' ? 'With master' : phase === 'submitted' ? 'QC table' : 'Front desk';
+      g.fabrics = [{id: uid('fb'), part: t.name.split(' (')[0] + ' fabric', source: 'customer', colour: '', qty: '', condition: 'Good'}];
+      g.instr = {}; d.garments.push(g);
+    });
+    const tot = sum(d.garments.filter(g => g.orderId === o.id), g => sum(g.charges, x => num(x.qty) * num(x.rate)));
+    const adv = Math.round(tot * 0.4 / 100) * 100;
+    if(adv) o.payments.push({id: uid('p'), date: o.created, amount: adv, mode: k % 2 ? 'Cash' : 'UPI', txn: k % 2 ? '' : 'UPI ' + (420000 + k * 137), type: 'advance', note: 'Advance at booking', receiptNo: d.settings.rcptPrefix + String(d.counters.rcpt++).padStart(4, '0'), by: 'Pooja Kale'});
+  });
+  // demo bills all sit below the real next numbers, so a new bill starts at BL-2026 / ST-1201
+  const all = d.orders.slice().sort(by(o => o.created));
+  ren(all.filter(o => o.book === 'BL'), 'BL', 2025); ren(all.filter(o => o.book === 'ST'), 'ST', 1200);
+  d.counters.BL = 2026; d.counters.ST = 1201;
+  // outside work: one dyeing slip and a fall & picco slip with partial return
+  const fp = d.garments.filter(g => g.tplId === 't_saree' && g.orderId.startsWith('o_q')).slice(0, 2);
+  if(fp.length){ const it = fp.map(g => { const s = g.steps.find(x => x.stageId === 'hem') || {}; return {gid: g.id, stepId: s.id, service: 'hem', qty: gq(g), recv: 0, rate: 60}; }); it[0].recv = Math.max(0, it[0].qty - 2);
+    d.outward.push({id: uid('ow'), slipNo: 'OUT-0001', vendorId: 'v_galaxy', service: 'hem', date: dateAdd(todayISO(), -3), expected: todayISO(), items: it, by: 'Pooja Kale', note: 'Fall & picco', receipts: it[0].recv ? [{id: uid('in'), date: dateAdd(todayISO(), -1), items: [{gid: it[0].gid, qty: it[0].recv, condition: 'Good', charge: it[0].recv * 60}], by: 'Pooja Kale'}] : []}); }
+  // payday history: last week's wages paid
+  // a couple of real-life touches: one garment submitted & waiting for QC, one sent back for rework
+  const live = d.garments.filter(g => gPhase(g) === 'production');
+  if(live[0]){ live[0].submissions.push({id: uid('sb'), at: nowISO().slice(0, 11) + '10:30:00Z', masterId: masterOf(live[0]), qty: gq(live[0]), by: 'Pooja Kale', condition: 'Good', note: ''}); live[0].location = 'QC table'; }
+  // belongings
+  const o1 = d.orders.find(o => o.customerId === 'c_ayesha'), o2 = d.orders.find(o => o.customerId === 'c_priya' && o.status !== 'closed');
+  d.belongings.push(
+    {id: uid('bl'), customerId: 'c_ayesha', orderId: o1.id, gid: '', item: 'Reference blouse (for fitting)', qty: 1, purpose: 'Measurement reference', condition: 'Good', received: dateAdd(todayISO(), -20), location: 'Front desk drawer', holder: 'Pooja Kale', returns: [], photo: ''},
+    {id: uid('bl'), customerId: 'c_priya', orderId: o2.id, gid: '', item: 'Sarees for fall & picco', qty: 2, purpose: 'Service', condition: 'New', received: dateAdd(todayISO(), -6), location: 'Outside (vendor)', holder: 'Galaxy Fall & Pico', returns: [{date: dateAdd(todayISO(), -1), qty: 1, by: 'Pooja Kale'}], photo: ''});
+  // cash: expenses, a bank deposit and yesterday's closing
+  const y = dateAdd(todayISO(), -1);
+  d.cashbook.push(
+    {id: uid('cb'), date: todayISO(), dir: 'out', kind: 'expense', cat: 'Tea & sundries', party: '', note: 'Tea & biscuits', amount: 150, mode: 'Cash', by: 'Pooja Kale'},
+    {id: uid('cb'), date: todayISO(), dir: 'out', kind: 'expense', cat: 'Porter / transport', party: 'Porter', note: 'Home delivery', amount: 350, mode: 'UPI', txn: 'UPI 4417 2291', by: 'Pooja Kale'},
+    {id: uid('cb'), date: y, dir: 'out', kind: 'deposit', cat: 'Deposited to bank', bankId: 'b_hdfc_c', party: 'HDFC current a/c', note: 'Cash deposit', amount: 5000, mode: 'Cash', by: 'Reshma Shaikh'});
+  d.closings.push({id: uid('cl'), date: dateAdd(todayISO(), -2), opening: 4200, expected: 4200, counted: 4200, diff: 0, by: 'Reshma Shaikh', at: nowISO()});
+  // lining book
+  const lin = d.vendors.find(v => v.id === 'v_lining');
+  [[-12, 'lt_a', 'Red', 2.5], [-11, 'lt_b', 'Green', 1.5], [-10, 'lt_c', 'Black', 2], [-4, 'lt_a', 'Peach', 1]].forEach(([dd, t, col, m]) => { const lt = d.settings.liningTypes.find(x => x.id === t); d.lining.push({id: uid('ln'), date: dateAdd(todayISO(), dd), vendorId: lin.id, typeId: t, colour: col, metres: m, rate: lt.rate, amount: r2(m * lt.rate), gid: '', status: 'received', swatchDate: dateAdd(todayISO(), dd - 1)}); });
+  d.lining.push({id: uid('ln'), date: '', vendorId: lin.id, typeId: 'lt_b', colour: 'Mustard', metres: 0, rate: 120, amount: 0, gid: '', status: 'swatch', swatchDate: dateAdd(todayISO(), -1), estMetres: 1.5});
+  DB = prevDB;
+}
+
+/* =====================================================================
    ui_shell.js : boot, login, roles, navigation, search, dashboard, alerts
    ===================================================================== */
+/* main menu: 8 work modules, then Reports and Settings. Each module lists its pages; only pages the role may open are shown */
 const NAV = [
-  ['Workspace', [['dashboard', 'Dashboard', 'dash'], ['mytasks', 'My tasks', 'mytasks'], ['alerts', 'Alerts', 'alerts']]],
-  ['Orders', [['tracker', 'Delivery tracker', 'orders'], ['orders', 'Orders & garments', 'orders'], ['customers', 'Customers & measurements', 'customers']]],
-  ['Production', [['board', 'Production board', 'orders'], ['planner', 'Stitching & delivery planner', 'planner'], ['embroidery', 'Embroidery & handwork', 'embroidery'], ['trials', 'Trials & alterations', 'trials'], ['qc', 'QC & delivery', 'qc']]],
-  ['Resources', [['workers', 'Workers & workload', 'workers'], ['vendors', 'Outside vendors', 'vendors'], ['inventory', 'Materials & stock', 'inventory']]],
-  ['Money', [['billing', 'Billing & payments', 'billing'], ['reports', 'Owner reports', 'reports']]],
-  ['Studio', [['config', 'Configurator', 'config'], ['comms', 'Communication', 'comms'], ['setup', 'Setup & users', 'setup']]]];
+  ['dashboard', 'Dashboard', [['dashboard', 'Today', 'dash'], ['alerts', 'Alerts', 'alerts']]],
+  ['orders', 'Orders & Billing', [['orders', 'Bills & orders', 'orders'], ['tracker', 'Delivery tracker', 'orders'], ['billing', 'Invoices & receipts', 'billing']]],
+  ['customers', 'Customers', [['customers', 'Customers & family', 'customers'], ['belongings', 'Belongings register', 'belongings']]],
+  ['planners', 'Planners', [['planners', 'Delivery & allocation', 'planner']]],
+  ['production', 'Production', [['masters', 'Master register', 'workers'], ['board', 'Production board', 'production'], ['embroidery', 'Embroidery & handwork', 'embroidery'], ['trials', 'Trials & alterations', 'trials'], ['qc', 'Submission, QC & packing', 'qc'], ['workers', 'Masters & workers', 'workers'], ['mytasks', 'My tasks', 'mytasks']]],
+  ['outside', 'Outside Work', [['outside', 'Outward & inward', 'vendors'], ['vendors', 'Vendors & registers', 'vendors']]],
+  ['materials', 'Materials', [['inventory', 'Materials & stock', 'inventory'], ['lining', 'Lining book', 'inventory']]],
+  ['accounts', 'Accounts', [['custpay', 'Customer accounts', 'accounts'], ['cashbook', 'Cashbook & closing', 'accounts'], ['payroll', 'Salaries & wages', 'payroll']]],
+  ['reports', 'Reports', [['reports', 'Owner reports', 'reports'], ['wagerep', 'Karigar weekly report', 'payroll'], ['activity', 'Activity log', 'users']]],
+  ['settings', 'Settings', [['users', 'Users & roles', 'users'], ['rates', 'Rate master', 'rates'], ['setup', 'Shop setup & backups', 'setup'], ['config', 'Garment types & designs', 'config'], ['comms', 'Message templates', 'comms']]]];
+const NAV_ICON = {dashboard: '<path d="M3 3h7v7H3zM14 3h7v4h-7zM14 10h7v11h-7zM3 13h7v8H3z"/>', orders: '<path d="M6 2h12v20l-3-2-3 2-3-2-3 2zM9 7h6M9 11h6M9 15h4"/>', customers: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5c2 .7 3.2 2.6 3.6 5.5"/>', planners: '<rect x="3" y="4.5" width="18" height="16.5" rx="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>', production: '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 7.5 20 18M8.5 16.5 20 6"/>', outside: '<path d="M3 7h11v10H3zM14 10h4l3 3v4h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>', materials: '<path d="M4 7l8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4M12 11v10"/>', accounts: '<rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19M7 15h3"/>', reports: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>'};
+const navPages = m => m[2].filter(([k, , p]) => VIEWS[k] && can(p) && !(VIEWS[k].owner && ME.role !== 'owner'));
+function moduleOf(v){ const base = (VIEWS[v] && VIEWS[v].parent) || v; return NAV.find(m => m[2].some(x => x[0] === base)) || NAV.find(m => m[2].some(x => x[0] === v)); }
 const VIEWS = {};      // filled by each ui file: VIEWS.name = {perm, fn, parent}
 function route(){ const x = (location.hash || '').slice(1), i = x.indexOf('-'); return {v: (i < 0 ? x : x.slice(0, i)) || homeView(), id: i < 0 ? null : x.slice(i + 1)}; }
 function homeView(){ return can('dash') ? 'dashboard' : can('mytasks') ? 'mytasks' : can('orders') ? 'orders' : 'billing'; }
@@ -1921,12 +2290,15 @@ function render(){
 }
 function renderNav(r){
   const nA = can('alerts') ? activeAlerts().filter(a => a.sev !== 'low').length : 0;
-  const cur = (VIEWS[r.v] && VIEWS[r.v].parent) || r.v, s = ST();
-  document.getElementById('nav').innerHTML = `<div class="brand">${s.logo ? `<img src="${h(logoSrc())}" alt="">` : ''}${h(s.shop)}<small>Order → Billing · v${APP_VERSION}</small></div>
-    <div class="who"><b>${h(ME.name)}</b>${h(ROLES[ME.role] || ME.role)}<div style="margin-top:6px"><span id="syncBadge" class="sync" style="margin:0"></span></div>${MODE === 'local' ? `<div style="margin-top:6px"><a href="#" onclick="logout();return false" style="color:#f3dca2;display:inline;padding:0">Switch user</a></div>` : ''}</div>
-    <div class="search" style="margin:0 2px 6px"><input id="gsearch" placeholder="Search order, garment, customer, phone…" oninput="gSearch(this)" onkeydown="if(event.key==='Escape'){this.value='';gSearch(this)}" style="background:#3d2631;border-color:#4d3440;color:#fff"><div class="res" id="gres" hidden></div></div>
-    ${NAV.map(([grp, items]) => { const its = items.filter(([, , p]) => can(p)); return its.length ? `<div class="grp">${grp}</div>` + its.map(([k, l]) => `<a href="#${k}" class="${cur === k ? 'on' : ''}"><span>${l}</span>${k === 'alerts' && nA ? `<span class="badge">${nA}</span>` : ''}</a>`).join('') : ''; }).join('')}
-    <div class="foot">${MODE === 'central' ? 'Central database — every device sees the same data.' : 'Data saved on this device only. Use the shared link for a central database.'}</div>`;
+  const cur = (VIEWS[r.v] && VIEWS[r.v].parent) || r.v, s = ST(), M = moduleOf(r.v);
+  const mods = NAV.map(m => [m, navPages(m)]).filter(([, P]) => P.length);
+  document.getElementById('nav').innerHTML = `<div class="brand">${s.logo ? `<img src="${h(logoSrc())}" alt="">` : ''}${h(s.shop)}<small>Studio · v${APP_VERSION}</small></div>
+    <div class="who"><b>${h(ME.name)}</b>${h(roleName(ME.role))}<div style="margin-top:6px"><span id="syncBadge" class="sync" style="margin:0"></span></div>${MODE === 'local' ? `<div style="margin-top:6px"><a href="#" onclick="logout();return false" style="color:#f3dca2;display:inline;padding:0">Switch user</a></div>` : ''}</div>
+    <div class="search" style="margin:0 2px 6px"><input id="gsearch" placeholder="Search name, mobile, BL / ST no.…" oninput="gSearch(this)" onkeydown="if(event.key==='Escape'){this.value='';gSearch(this)}if(event.key==='Enter'){go('search-'+encodeURIComponent(this.value))}" style="background:#3d2631;border-color:#4d3440;color:#fff"><div class="res" id="gres" hidden></div></div>
+    ${mods.map(([m, P], i) => { const on = M && M[0] === m[0], single = P.length === 1; const sepr = m[0] === 'reports' ? '<div class="navsep"></div>' : '';
+      return sepr + `<a href="#${P[0][0]}" class="mod ${on ? 'on' : ''}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">${NAV_ICON[m[0]]}</svg><span>${m[1]}</span>${m[0] === 'dashboard' && can('dash') && attention4().length ? `<span class="badge">${attention4().length}</span>` : ''}</a>`
+        + (on && !single ? `<div class="subnav">${P.map(([k, l]) => `<a href="#${k}" class="${cur === k ? 'on' : ''}"><span>${l}</span>${k === 'alerts' && nA ? `<span class="badge">${nA}</span>` : ''}</a>`).join('')}</div>` : ''); }).join('')}
+    <div class="foot">${MODE === 'central' ? 'Central database — every device sees the same data.' : 'Data saved on this device only.'}</div>`;
   setSyncBadge('ok'); hydrate(document.getElementById('nav'));
 }
 function gSearch(inp){
@@ -1964,8 +2336,18 @@ function migrate(){
   if(!coll('stages').length) DB.stages = defaultStages();
   if(!coll('templates').length) DB.templates = defaultTemplates();
   if(!coll('msgTemplates').length) DB.msgTemplates = defaultMsgTemplates();
-  migrateMeasure(); migrateHeads();
+  migrateMeasure(); migrateHeads(); migrateV4();
   const dt = defaultTemplates(); coll('templates').forEach(t => { if(!t.code) t.code = dt.find(x => x.id === t.id)?.code || (t.name || '').split(/[ (/]/)[0].slice(0, 8); });
+}
+/* v4: roles master and users with mobile / date of birth */
+function migrateV4(){
+  const s = DB.settings;
+  if(!Array.isArray(s.roles) || !s.roles.length){ s.roles = defaultRoles(); }
+  if(!s.roles.some(r => r.id === 'owner')) s.roles.unshift(defaultRoles()[0]);
+  s.roles.find(r => r.id === 'owner').perms = PERMS.map(p => p[0]);
+  (s.users || []).forEach(u => { if(u.role === 'master'){ u.role = 'staff'; } if(u.role === 'artisan'){ u.role = 'staff'; u.active = false; u.note = 'Karigars keep their diaries; no login needed'; } if(!roleOf(u.role)) u.role = 'staff'; u.mobile = u.mobile || ''; u.dob = u.dob || ''; u.history = u.history || []; });
+  Object.values((DB.access || {}).roles || {}).forEach(x => { if(x.role === 'master' || x.role === 'artisan') x.role = 'staff'; });
+  v4Convert();
 }
 /* invoice charge heads aligned to the studio's own invoice columns */
 function migrateHeads(){
@@ -2058,7 +2440,7 @@ async function requestAccess(){
   try{ await SYNC.db.doc('joinreq/' + SYNC.uid).set({at: nowISO()}); document.getElementById('reqb').textContent = 'Request sent ✓'; document.getElementById('reqb').disabled = true; }
   catch(e){ toast('Could not send the request (' + (e.code || e.message) + ')', 'bad'); }
 }
-function startApp(){ appShell(); render(); setTimeout(checkNotify, 800); }
+function startApp(){ appShell(); render(); }
 function checkNotify(){
   if(!can('alerts')) return;
   const fresh = activeAlerts().filter(a => (a.sev === 'critical' || a.sev === 'high') && !(DB.state.notified || {})[a.key]);
@@ -3571,7 +3953,7 @@ function quickCompose(){ if(!coll('customers').length) return toast('Add a custo
 /* ---------------- setup ---------------- */
 VIEWS.setup = {perm: 'setup', title: 'Setup', fn: () => {
   const tab = UI.stab || 'shop';
-  const tabs = [['shop', 'Shop profile'], ['calendar', 'Calendar & targets'], ['qc', 'QC checklist'], ['billing', 'Billing heads'], ['users', 'Users & roles'], ['data', 'Data & backups']];
+  const tabs = [['shop', 'Shop profile'], ['calendar', 'Calendar & targets'], ['qc', 'QC checklist'], ['billing', 'Billing heads'], ['data', 'Data & backups']];
   return `<h1>Setup</h1><div class="sub">Changes save instantly.</div><div class="tabs">${tabs.map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" onclick="UI.stab='${k}';render()">${l}</button>`).join('')}</div>${({shop: setShop, calendar: setCal, qc: setQC, billing: setHeads, users: setUsers, data: setData}[tab])()}`;
 }, after: () => { if((UI.stab || 'shop') === 'users' && MODE === 'central') loadJoinReqs(); }};
 const sIn = (p, lab, type, cls, ph) => `<div class="${cls || ''}"><label>${lab}</label><input type="${type || 'text'}" ${type === 'number' ? 'step="any"' : ''} data-root="DB" data-p="${p}" value="${v(getPath(DB, p))}" ${ph ? `placeholder="${h(ph)}"` : ''}></div>`;
@@ -3607,7 +3989,7 @@ function setHeads(){
 }
 function setUsers(){
   const P = ST().perms || (ST().perms = defaultPerms());
-  const matrix = `<div class="card"><h3>Role permissions</h3><div class="scroll"><table style="font-size:12.5px"><thead><tr><th>Permission</th>${Object.entries(ROLES).map(([k, l]) => `<th style="text-align:center">${h(l)}</th>`).join('')}</tr></thead><tbody>${PERMS.map(([p, l]) => `<tr><td>${h(l)}</td>${Object.keys(ROLES).map(r => `<td style="text-align:center"><input type="checkbox" ${r === 'owner' ? 'checked disabled' : ''} ${(P[r] || []).includes(p) ? 'checked' : ''} onchange="togglePerm('${r}','${p}',this.checked)"></td>`).join('')}</tr>`).join('')}</tbody></table></div><button class="sm" style="margin-top:8px" onclick="ST().perms=defaultPerms();save();render()">Reset to defaults</button></div>`;
+  const matrix = `<div class="card"><h3>Role permissions</h3><div class="scroll"><table style="font-size:12.5px"><thead><tr><th>Permission</th>${ST().roles.filter(r => r.active !== false).map(r => [r.id, r.name]).map(([k, l]) => `<th style="text-align:center">${h(l)}</th>`).join('')}</tr></thead><tbody>${PERMS.map(([p, l]) => `<tr><td>${h(l)}</td>${Object.keys(ROLES).map(r => `<td style="text-align:center"><input type="checkbox" ${r === 'owner' ? 'checked disabled' : ''} ${(P[r] || []).includes(p) ? 'checked' : ''} onchange="togglePerm('${r}','${p}',this.checked)"></td>`).join('')}</tr>`).join('')}</tbody></table></div><button class="sm" style="margin-top:8px" onclick="ST().perms=defaultPerms();save();render()">Reset to defaults</button></div>`;
   if(MODE === 'central'){
     const R = DB.access.roles || {};
     return `<div class="card"><h3>Staff accounts (central database)</h3><p class="muted" style="font-size:13px">Staff sign in with their own Claude account. Share this page with them as <b>Contributor</b> (Editors can also change setup), then assign a role here. People who open the page without a role see a "Request access" button; their requests appear below.</p>
@@ -3615,12 +3997,12 @@ function setUsers(){
     <table class="stack" style="margin-top:10px"><thead><tr><th>Person</th><th>Display name</th><th>Role</th><th>Linked worker</th><th></th></tr></thead><tbody id="rolerows">${Object.entries(R).map(([id, x]) => roleRow(id, x)).join('') || '<tr><td colspan="5" class="muted">No staff roles assigned yet.</td></tr>'}</tbody></table>
     <div class="hint">The page owner is always Owner. Role changes take effect the next time that person opens the page.</div></div>${matrix}`;
   }
-  return `<div class="card"><h3>Staff logins on this device</h3><table class="ed stack"><thead><tr><th>Name</th><th>Role</th><th style="width:100px">PIN</th><th>Linked worker (for My tasks)</th><th>Active</th><th></th></tr></thead><tbody>${ST().users.map((u, i) => `<tr><td><input data-root="DB" data-p="settings.users.${i}.name" value="${v(u.name)}"></td><td><select data-root="DB" data-p="settings.users.${i}.role" ${u.id === 'u_owner' ? 'disabled' : ''}>${Object.entries(ROLES).map(([k, l]) => opt(k, l, u.role)).join('')}</select></td><td><input data-root="DB" data-p="settings.users.${i}.pin" value="${v(u.pin)}" inputmode="numeric"></td><td><select data-root="DB" data-p="settings.users.${i}.workerId">${opt('', '—', u.workerId)}${coll('workers').map(w => opt(w.id, w.name, u.workerId)).join('')}</select></td><td><input type="checkbox" data-root="DB" data-p="settings.users.${i}.active" ${u.active !== false ? 'checked' : ''} ${u.id === 'u_owner' ? 'disabled' : ''}></td><td>${u.id !== 'u_owner' ? `<button class="sm ghost danger" onclick="ST().users.splice(${i},1);save();render()">✕</button>` : ''}</td></tr>`).join('')}</tbody></table>
+  return `<div class="card"><h3>Staff logins on this device</h3><table class="ed stack"><thead><tr><th>Name</th><th>Role</th><th style="width:100px">PIN</th><th>Linked worker (for My tasks)</th><th>Active</th><th></th></tr></thead><tbody>${ST().users.map((u, i) => `<tr><td><input data-root="DB" data-p="settings.users.${i}.name" value="${v(u.name)}"></td><td><select data-root="DB" data-p="settings.users.${i}.role" ${u.id === 'u_owner' ? 'disabled' : ''}>${ST().roles.filter(r => r.active !== false).map(r => [r.id, r.name]).map(([k, l]) => opt(k, l, u.role)).join('')}</select></td><td><input data-root="DB" data-p="settings.users.${i}.pin" value="${v(u.pin)}" inputmode="numeric"></td><td><select data-root="DB" data-p="settings.users.${i}.workerId">${opt('', '—', u.workerId)}${coll('workers').map(w => opt(w.id, w.name, u.workerId)).join('')}</select></td><td><input type="checkbox" data-root="DB" data-p="settings.users.${i}.active" ${u.active !== false ? 'checked' : ''} ${u.id === 'u_owner' ? 'disabled' : ''}></td><td>${u.id !== 'u_owner' ? `<button class="sm ghost danger" onclick="ST().users.splice(${i},1);save();render()">✕</button>` : ''}</td></tr>`).join('')}</tbody></table>
   <div class="row" style="margin-top:8px"><button class="sm" onclick="ST().users.push({id:uid('u'),name:'New user',role:'master',pin:String(Math.floor(1000+Math.random()*9000)),workerId:'',active:true});save();render()">+ Add user</button><label class="inline"><input type="checkbox" data-root="DB" data-p="settings.demoPins" ${ST().demoPins ? 'checked' : ''}> Show PINs on the login screen (demo only)</label></div>
   <div class="flag info" style="margin-top:10px">On a single device, PINs are a convenience lock. For secure separate logins across phones and computers, use the shared link — each person signs in with their own account and the central database enforces who can change setup.</div></div>${matrix}`;
 }
 function togglePerm(r, p, on){ const P = ST().perms; P[r] = P[r] || []; if(on){ if(!P[r].includes(p)) P[r].push(p); } else P[r] = P[r].filter(x => x !== p); save(); }
-function roleRow(id, x){ return `<tr><td class="who-${h(id)}" data-uid="${h(id)}">…</td><td><input value="${v(x.label)}" onchange="DB.access.roles['${h(id)}'].label=this.value;save()"></td><td><select onchange="DB.access.roles['${h(id)}'].role=this.value;save()">${Object.entries(ROLES).filter(([k]) => k !== 'owner').map(([k, l]) => opt(k, l, x.role)).join('')}</select></td><td><select onchange="DB.access.roles['${h(id)}'].workerId=this.value;save()">${opt('', '—', x.workerId)}${coll('workers').map(w => opt(w.id, w.name, x.workerId)).join('')}</select></td><td><button class="sm ghost danger" onclick="delete DB.access.roles['${h(id)}'];save();render()">Remove</button></td></tr>`; }
+function roleRow(id, x){ return `<tr><td class="who-${h(id)}" data-uid="${h(id)}">…</td><td><input value="${v(x.label)}" onchange="DB.access.roles['${h(id)}'].label=this.value;save()"></td><td><select onchange="DB.access.roles['${h(id)}'].role=this.value;save()">${ST().roles.filter(r => r.active !== false).map(r => [r.id, r.name]).filter(([k]) => k !== 'owner').map(([k, l]) => opt(k, l, x.role)).join('')}</select></td><td><select onchange="DB.access.roles['${h(id)}'].workerId=this.value;save()">${opt('', '—', x.workerId)}${coll('workers').map(w => opt(w.id, w.name, x.workerId)).join('')}</select></td><td><button class="sm ghost danger" onclick="delete DB.access.roles['${h(id)}'];save();render()">Remove</button></td></tr>`; }
 async function loadJoinReqs(){
   const box = document.getElementById('joinreqs'); if(!box) return;
   try{
@@ -3628,7 +4010,7 @@ async function loadJoinReqs(){
     const all = [...new Set([...ids, ...Object.keys(DB.access.roles || {})])]; let names = {};
     try{ names = all.length ? await SYNC.user.profiles(all) : {}; }catch(e){}
     document.querySelectorAll('[data-uid]').forEach(td => { td.textContent = (names[td.dataset.uid] && names[td.dataset.uid].name) || 'Staff member ' + td.dataset.uid.slice(0, 6); });
-    box.innerHTML = ids.length ? `<b>Access requests</b>${ids.map(id => `<div class="row ac" style="padding:6px 0;border-bottom:1px solid var(--line)"><span style="flex:1" data-n="${h(id)}"></span><select id="rq_${h(id)}" style="width:auto">${Object.entries(ROLES).filter(([k]) => k !== 'owner').map(([k, l]) => opt(k, l, 'master')).join('')}</select><button class="sm pri" onclick="grantRole('${h(id)}')">Grant</button><button class="sm ghost" onclick="SYNC.db.doc('joinreq/${h(id)}').delete().then(loadJoinReqs)">Dismiss</button></div>`).join('')}` : '<span class="muted">No pending access requests.</span>';
+    box.innerHTML = ids.length ? `<b>Access requests</b>${ids.map(id => `<div class="row ac" style="padding:6px 0;border-bottom:1px solid var(--line)"><span style="flex:1" data-n="${h(id)}"></span><select id="rq_${h(id)}" style="width:auto">${ST().roles.filter(r => r.active !== false).map(r => [r.id, r.name]).filter(([k]) => k !== 'owner').map(([k, l]) => opt(k, l, 'master')).join('')}</select><button class="sm pri" onclick="grantRole('${h(id)}')">Grant</button><button class="sm ghost" onclick="SYNC.db.doc('joinreq/${h(id)}').delete().then(loadJoinReqs)">Dismiss</button></div>`).join('')}` : '<span class="muted">No pending access requests.</span>';
     box.querySelectorAll('[data-n]').forEach(el => el.textContent = (names[el.dataset.n] && names[el.dataset.n].name) || 'Someone (' + el.dataset.n.slice(0, 6) + ')');
   }catch(e){ box.textContent = 'Could not load requests (' + (e.code || e.message) + ').'; }
 }
@@ -3848,6 +4230,266 @@ async function trackerPDF(){
   doc.table([{t: 'Order', w: 0.9}, {t: 'Customer', w: 1.6}, {t: 'Mobile', w: 1.2}, {t: 'Articles / job', w: 2.6}, {t: 'Units', w: 0.5, align: 'right'}, {t: 'Status', w: 1.2}, {t: 'Done', w: 0.5}], rows, {size: 9});
   doc.para('Green bold rows are ready to deliver.', 8, '#666666');
   await openPDF(doc, `delivery-tracker-${todayISO()}.pdf`);
+}
+
+/* =====================================================================
+   ui_users.js : Settings → Users & roles (owner). Permissions are given
+                 module-wise to ROLES; users only get a role, so a change
+                 of job means changing the user's role, nothing else.
+   ===================================================================== */
+VIEWS.users = {perm: 'users', title: 'Users & roles', fn: () => {
+  const R = ST().roles || [], U = ST().users || [], showOff = !!UI.uoff;
+  const users = U.filter(u => showOff || u.active !== false).sort(by(u => (u.active === false ? '1' : '0') + u.name));
+  return `<div class="row ac"><div><h1>Users & roles</h1><div class="sub">Give permissions to roles, module by module. Each user gets one role — if someone's job changes, just change their role.</div></div></div>
+  <div class="card"><div class="row ac"><h3 style="margin:0">Roles</h3><span class="sp"></span><button class="pri" onclick="editRole()">+ New role</button></div>
+    <table class="stack" style="margin-top:8px"><thead><tr><th>Role</th><th>Modules it can open</th><th class="n">Users</th><th>Status</th><th></th></tr></thead><tbody>
+    ${R.map(r => { const n = U.filter(u => u.role === r.id && u.active !== false).length, mods = MODULES.filter(m => m[2].some(p => (r.perms || []).includes(p[0]))).map(m => m[1]);
+      return `<tr><td><b>${h(r.name)}</b>${r.system ? ' <span class="chip c-acc">Full access</span>' : ''}</td><td style="font-size:12.5px">${r.id === 'owner' ? 'Everything' : h(mods.join(' · ') || '—')}</td><td class="n">${n}</td><td>${r.active === false ? '<span class="chip c-mut">Inactive</span>' : '<span class="chip c-ok">Active</span>'}</td>
+      <td style="white-space:nowrap">${r.id === 'owner' ? '' : `<button class="sm" onclick="editRole('${r.id}')">✎ Permissions</button><button class="sm ghost" onclick="toggleRole('${r.id}')">${r.active === false ? 'Activate' : 'Deactivate'}</button>`}</td></tr>`; }).join('')}</tbody></table></div>
+  <div class="card"><div class="row ac"><h3 style="margin:0">Users</h3><span class="sp"></span><label class="inline"><input type="checkbox" ${showOff ? 'checked' : ''} onchange="UI.uoff=this.checked;render()"> Show inactive</label><button class="pri" onclick="editUser()">+ New user</button></div>
+    <table class="stack" style="margin-top:8px"><thead><tr><th>Name</th><th>Mobile</th><th>Date of birth</th><th>Role</th><th>Status</th><th></th></tr></thead><tbody>
+    ${users.map(u => `<tr class="${u.active === false ? 'dim' : ''}"><td><b>${h(u.name)}</b>${u.id === ME.id ? ' <span class="chip c-info">You</span>' : ''}</td><td>${h(u.mobile || '—')}</td><td>${u.dob ? fmtD(u.dob) : '—'}</td><td>${h(roleName(u.role))}</td>
+      <td>${u.active === false ? '<span class="chip c-mut">Inactive</span>' : '<span class="chip c-ok">Active</span>'}</td>
+      <td style="white-space:nowrap"><button class="sm" onclick="editUser('${u.id}')">✎ Edit</button>${u.id === ME.id ? '' : `<button class="sm ghost" onclick="toggleUser('${u.id}')">${u.active === false ? 'Activate' : 'Deactivate'}</button>`}<button class="sm ghost" onclick="viewHist('user','${u.id}')">History</button></td></tr>`).join('') || '<tr><td colspan="6" class="empty">No users</td></tr>'}</tbody></table>
+    <div class="hint">A person can't be added twice: name + mobile + date of birth must be unique. Deactivated users can't sign in, and their past work stays on record.${MODE === 'central' ? ' On the shared link, staff sign in with their own account — approve requests below and pick their role.' : ''}</div></div>
+  ${MODE === 'central' ? `<div class="card"><h3>Sign-in requests (shared link)</h3><div id="joinreqs" class="muted">Loading requests…</div><table class="stack" style="margin-top:10px"><thead><tr><th>Person</th><th>Display name</th><th>Role</th><th></th></tr></thead><tbody id="rolerows">${Object.entries(DB.access.roles || {}).map(([id, x]) => roleRow(id, x)).join('') || '<tr><td colspan="4" class="muted">No staff yet.</td></tr>'}</tbody></table></div>` : ''}`;
+}, after: () => { if(MODE === 'central') loadJoinReqs(); }};
+
+function editRole(id){
+  const r = id ? roleOf(id) : {id: '', name: '', perms: ['dash'], active: true}, P = new Set(r.perms || []);
+  openModal(`<div class="mbar"><b>${id ? 'Role: ' + h(r.name) : 'New role'}</b><span class="sp"></span><button onclick="closeModal()">Cancel</button><button class="pri" onclick="saveRole('${id || ''}')">Save role</button></div>
+  <label>Role name</label><input id="rName" value="${v(r.name)}" placeholder="e.g. Front desk, Cutting supervisor" style="max-width:360px">
+  <p class="muted" style="font-size:13px">Tick what this role may do. Turning a module off hides it from the menu for everyone in this role.</p>
+  <div class="permgrid">${MODULES.map(([mk, ml, ps]) => `<fieldset class="permmod"><legend><label class="inline"><input type="checkbox" data-mod="${mk}" ${ps.every(p => P.has(p[0])) ? 'checked' : ''} onchange="document.querySelectorAll('[data-pm=${mk}]').forEach(x=>x.checked=this.checked)"> <b>${h(ml)}</b></label></legend>
+    ${ps.map(([pk, pl]) => `<label class="inline" style="display:flex"><input type="checkbox" data-pm="${mk}" value="${pk}" ${P.has(pk) ? 'checked' : ''} onchange="const a=[...document.querySelectorAll('[data-pm=${mk}]')];document.querySelector('[data-mod=${mk}]').checked=a.every(x=>x.checked)"> ${h(pl)}${SENSITIVE.includes(pk) ? ' <span class="chip c-warn" style="font-size:10.5px">sensitive</span>' : ''}</label>`).join('')}</fieldset>`).join('')}</div>`, true);
+}
+const SENSITIVE = ['prices', 'discounts', 'bill.revise', 'txedit', 'payroll', 'salaries', 'costs', 'reports', 'vendors.pay', 'rates', 'users', 'setup'];
+function saveRole(id){
+  const name = document.getElementById('rName').value.trim(); if(!name) return toast('Give the role a name', 'bad');
+  const R = ST().roles; if(R.some(x => x.id !== id && normName(x.name) === normName(name))) return toast('A role with this name already exists', 'bad');
+  const perms = [...document.querySelectorAll('[data-pm]:checked')].map(x => x.value);
+  if(!perms.length) return toast('Tick at least one permission', 'bad');
+  if(id){ const r = roleOf(id), before = clone(r); r.name = name; r.perms = perms; logChange(r, 'Role permissions changed', before, clone(r)); actLog('Role updated', name); }
+  else { const r = {id: 'r_' + slug(name).slice(0, 16) + '_' + uid('').slice(-3), name, perms, active: true, history: [{at: nowISO(), by: meName(), action: 'Role created', changes: []}]}; R.push(r); actLog('Role created', name); }
+  closeModal(); save(); render(); toast('Role saved — users with this role get the change straight away', 'ok');
+}
+function toggleRole(id){
+  const r = roleOf(id), n = ST().users.filter(u => u.role === id && u.active !== false).length;
+  if(r.active !== false && n) return toast(`${n} active user${n > 1 ? 's have' : ' has'} this role — move them to another role first`, 'bad');
+  r.active = r.active === false; actLog(r.active ? 'Role activated' : 'Role deactivated', r.name); save(); render();
+}
+function userFields(u){
+  const roles = ST().roles.filter(r => r.active !== false || r.id === u?.role);
+  return [{k: 'name', label: 'Full name', value: u?.name, required: true}, {k: 'mobile', label: 'Mobile number', value: u?.mobile, required: true}, {k: 'dob', label: 'Date of birth', type: 'date', value: u?.dob, required: true},
+    {k: 'role', label: 'Role', type: 'select', options: roles.map(r => [r.id, r.name]), value: u?.role || 'staff'}, {k: 'pin', label: 'Sign-in PIN (4 digits)', value: u?.pin || String(Math.floor(1000 + Math.random() * 9000))}];
+}
+function editUser(id){
+  const u = id ? ST().users.find(x => x.id === id) : null;
+  prompt2(u ? 'Edit user' : 'New user', userFields(u), x => {
+    x.name = x.name.trim(); x.mobile = x.mobile.trim();
+    if(normMob(x.mobile).length !== 10) return toast('Enter a 10-digit mobile number', 'bad');
+    if(!/^\d{4}$/.test(x.pin)) return toast('PIN must be 4 digits', 'bad');
+    const dup = ST().users.find(o => o.id !== id && sameUser(o, x));
+    if(dup) return toast(`${dup.name} already exists with this mobile and date of birth${dup.active === false ? ' (inactive) — activate that user instead' : ''}`, 'bad');
+    if(id === ME.id && x.role !== 'owner' && u.role === 'owner' && !ST().users.some(o => o.id !== id && o.role === 'owner' && o.active !== false)) return toast('Keep at least one active owner', 'bad');
+    const sameMob = ST().users.find(o => o.id !== id && normMob(o.mobile) === normMob(x.mobile));
+    if(u){ const before = clone(u); Object.assign(u, x); logChange(u, 'User details changed', before, clone(u)); actLog('User updated', u.name); }
+    else { ST().users.push(Object.assign({id: uid('u'), workerId: '', active: true, created: nowISO(), history: [{at: nowISO(), by: meName(), action: 'User created', changes: []}]}, x)); actLog('User created', x.name + ' · ' + roleName(x.role)); }
+    save(); render(); toast(sameMob ? `Saved. Note: ${sameMob.name} uses the same mobile number.` : 'User saved', sameMob ? 'info' : 'ok');
+  }, 'Save');
+}
+function toggleUser(id){
+  const u = ST().users.find(x => x.id === id);
+  if(u.active !== false && u.role === 'owner' && !ST().users.some(o => o.id !== id && o.role === 'owner' && o.active !== false)) return toast('Keep at least one active owner', 'bad');
+  ask(`${u.active === false ? 'Activate' : 'Deactivate'} ${u.name}?${u.active === false ? '' : ' They will not be able to sign in. Their past work stays on record.'}`, () => { const before = clone(u); u.active = u.active === false; logChange(u, u.active ? 'User activated' : 'User deactivated', before, clone(u)); actLog(u.active ? 'User activated' : 'User deactivated', u.name); save(); render(); }, u.active === false ? 'Activate' : 'Deactivate');
+}
+function viewHist(kind, id){ const u = ST().users.find(x => x.id === id); openModal(`<div class="mbar"><b>History · ${h(u.name)}</b><span class="sp"></span><button onclick="closeModal()">Close</button></div>${histHTML(u.history || [])}`); }
+
+/* ---------------- activity log: who did what (kept in state, newest first, last 2000) ---------------- */
+function actLog(action, detail){ try{ const L = (DB.state.activity = DB.state.activity || []); L.unshift({at: nowISO(), by: meName(), uid: ME?.id || '', action, detail: detail || ''}); if(L.length > 2000) L.length = 2000; }catch(e){} }
+VIEWS.activity = {perm: 'users', title: 'Activity log', fn: () => {
+  const q = (UI.aq || '').toLowerCase(), L = (DB.state.activity || []).filter(a => !q || `${a.by} ${a.action} ${a.detail}`.toLowerCase().includes(q));
+  return `<div class="row ac"><div><h1>Activity log</h1><div class="sub">Who did what, newest first. Each record also keeps its own change history.</div></div><span class="sp"></span><button onclick="saveCSV('activity-log.csv',[['When','Who','Action','Detail'],...(DB.state.activity||[]).map(a=>[fmtDT(a.at),a.by,a.action,a.detail])])">⬇ CSV</button></div>
+  <div class="card"><input placeholder="Filter by person, action or detail…" value="${v(UI.aq)}" oninput="UI.aq=this.value;clearTimeout(window._aqt);window._aqt=setTimeout(()=>{softRender();const i=document.querySelector('main input');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},250)" style="max-width:340px;margin-bottom:10px">
+  <table class="stack"><thead><tr><th>When</th><th>Who</th><th>Action</th><th>Detail</th></tr></thead><tbody>${L.slice(0, 300).map(a => `<tr><td style="white-space:nowrap">${fmtDT(a.at)}</td><td>${h(a.by)}</td><td><b>${h(a.action)}</b></td><td>${h(a.detail)}</td></tr>`).join('') || '<tr><td colspan="4" class="empty">Nothing recorded yet.</td></tr>'}</tbody></table>${L.length > 300 ? `<div class="hint">Showing the latest 300 of ${L.length}. Download the CSV for all.</div>` : ''}</div>`;
+}};
+
+/* =====================================================================
+   ui_dash4.js : v4 dashboard (Today / Work areas / Needs attention)
+                 and the three planners (delivery, blouse & suit allocation)
+                 Every number is counted from the same lists it opens.
+   ===================================================================== */
+const billJob = gs => jobSummary(gs);
+const billLive = o => activeG(o).filter(isLive);
+const billDue = o => { const L = billLive(o); return (L.length ? L : activeG(o)).map(g => g.deliveryDate || o.deliveryDate).filter(Boolean).sort()[0] || o.deliveryDate; };
+function billState(o){
+  const L = billLive(o); if(!L.length) return ['Delivered', 'c-mut', 'delivered'];
+  const P = L.map(gPhase);
+  if(P.every(p => p === 'packed')) return ['Ready', 'c-ok', 'ready'];
+  if(P.some(p => p === 'packed')) return ['Partly ready', 'c-ok', 'part'];
+  const order = ['allocate', 'production', 'rework', 'submitted', 'topack'], first = order.find(p => P.includes(p)) || P[0];
+  return [PHASES[first][0], PHASES[first][1], first];
+}
+const billLate = o => billLive(o).length && billDue(o) < todayISO() && billState(o)[2] !== 'ready';
+const openBills = () => coll('orders').filter(o => o.status !== 'cancelled' && billLive(o).length);
+const gRow = (g, what, det) => ({g, o: ord(g.orderId), what, det});
+
+/* the ten work areas: rows() feeds both the tile number and its list */
+const AREAS4 = {
+  mat: {name: 'Material prep', unit: 'items pending', go: 'materials', cols: ['Material', 'Status'], rows: () => liveG().flatMap(g => matPending(g).map(m => gRow(g, m.name, (MAT_ST.find(x => x[0] === m.status) || [, m.status])[1])))},
+  pre: {name: 'Pre-production', unit: 'before allocation', go: 'planners', cols: ['Task', 'Do by'], rows: () => liveG().filter(g => !masterOf(g)).flatMap(g => preSteps(g).map(s => gRow(g, stageNameSafe(s.stageId) + (isOut(s) ? ' (outside)' : ''), fmtD(allocDateOf(g)))))},
+  alloc: {name: 'Work allocation', unit: 'to allocate', go: 'planners', cols: ['Bill book', 'Allocate by'], rows: () => liveG().filter(g => gPhase(g) === 'allocate').map(g => gRow(g, BOOKS[gBook(g)], fmtD(allocDateOf(g)) + (allocDateOf(g) < todayISO() ? ' (late)' : allocDateOf(g) === todayISO() ? ' (today)' : '')))},
+  prod: {name: 'Production', unit: 'with masters', go: 'masters', cols: ['Master', 'Now'], rows: () => liveG().filter(g => gPhase(g) === 'production').map(g => gRow(g, worker(masterOf(g))?.name || '—', gStageLabel(g)))},
+  out: {name: 'Outside work', unit: 'jobs', go: 'outside', cols: ['Service · vendor', 'Status'], rows: () => [...outToSend().map(({g, s}) => gRow(g, stageNameSafe(s.stageId) + ' · ' + (vendor(s.vendorId)?.name || 'vendor not set'), 'To send')), ...outLines().filter(x => x.pending > 0 && gar(x.it.gid)).map(x => gRow(gar(x.it.gid), stageNameSafe(x.it.service) + ' · ' + (vendor(x.sl.vendorId)?.name || ''), (x.sl.expected < todayISO() ? 'Overdue' : x.sl.expected === todayISO() ? 'Back today' : 'At vendor') + ` (${x.pending} of ${x.it.qty})`))]},
+  comp: {name: 'Completion', unit: 'to check / pack', go: 'qc', cols: ['Step', 'Master'], rows: () => liveG().filter(g => ['submitted', 'rework', 'topack'].includes(gPhase(g))).map(g => gRow(g, PHASES[gPhase(g)][0], worker(masterOf(g))?.name || '—'))},
+  del: {name: 'Deliveries', unit: 'bills due today', go: 'tracker', bills: true, cols: ['Job', 'Status'], rows: () => openBills().filter(o => billDue(o) === todayISO()).map(o => ({o, what: billJob(activeG(o)), det: billState(o)[0]}))},
+  cust: {name: 'Customer service', unit: 'to contact', go: 'trials', cols: ['Task', 'Details'], rows: () => [...liveG().filter(g => gPhase(g) === 'packed' && !g.delivery?.notified).map(g => gRow(g, 'Inform ready', 'WhatsApp / call')), ...liveG().flatMap(g => (g.trials || []).filter(t => t.status === 'scheduled' && t.date === todayISO()).map(t => gRow(g, 'Trial today', t.time || ''))), ...liveG().filter(g => gPhase(g) === 'rework').map(g => gRow(g, 'Alteration / rework', (lastOf(g.rework) || {}).reason || ''))]},
+  pay: {name: 'Payments', unit: 'bills with balance', money: 1, go: 'custpay', bills: true, cols: ['Balance', 'Note'], rows: () => coll('orders').filter(o => o.status !== 'cancelled' && orderTotals(o).bal > 0.5).map(o => ({o, what: inr(orderTotals(o).bal), det: billLive(o).length ? billState(o)[0] : 'Delivered — collect'}))},
+  stock: {name: 'Materials stock', unit: 'below minimum', go: 'inventory', stock: 1, cols: ['Item', 'Stock'], rows: () => coll('inventory').filter(i => i.active !== false && num(i.reorder) > 0 && stockOf(i.id) < num(i.reorder)).map(i => ({i, what: i.name, det: `${r2(stockOf(i.id))} ${i.unit} (min ${i.reorder})`}))}};
+const tally4 = (R, f) => { const m = new Map(); R.forEach(r => m.set(f(r), (m.get(f(r)) || 0) + 1)); return [...m].map(([k, n]) => `${k} ${n}`).join(' · '); };
+function areaTile4(k){
+  const A = AREAS4[k], R = A.rows(), n = R.length; let sub = '', badge = '', bc = 'c-mut';
+  if(k === 'mat'){ sub = tally4(R, r => r.det); const t = R.filter(r => r.det === 'Required' || r.det === 'To buy').length; badge = t ? t + ' to arrange' : 'On track'; bc = t ? 'c-warn' : 'c-ok'; }
+  if(k === 'pre'){ sub = tally4(R, r => r.what.replace(' (outside)', '')); const l = R.filter(r => allocDateOf(r.g) <= todayISO()).length; badge = l ? l + ' due' : 'On track'; bc = l ? 'c-warn' : 'c-ok'; }
+  if(k === 'alloc'){ sub = tally4(R, r => r.what); const t = R.filter(r => allocDateOf(r.g) <= todayISO()).length; badge = t + ' due today'; bc = t ? 'c-warn' : 'c-ok'; }
+  if(k === 'prod'){ sub = tally4(R, r => r.what); const l = R.filter(r => r.g.deliveryDate < todayISO()).length; badge = l ? l + ' late' : 'On track'; bc = l ? 'c-bad' : 'c-ok'; }
+  if(k === 'out'){ sub = tally4(R, r => r.det.split(' (')[0]); const l = R.filter(r => r.det.startsWith('Overdue')).length; badge = l ? l + ' overdue' : 'On track'; bc = l ? 'c-bad' : 'c-ok'; }
+  if(k === 'comp'){ sub = tally4(R, r => r.what); badge = n ? 'Today' : 'Clear'; bc = n ? 'c-warn' : 'c-ok'; }
+  if(k === 'del'){ const rd = R.filter(r => billState(r.o)[2] === 'ready').length, t1 = openBills().filter(o => billDue(o) === dateAdd(todayISO(), 1)).length, w = openBills().filter(o => billDue(o) >= todayISO() && billDue(o) <= dateAdd(todayISO(), 6)).length; sub = `${rd} of ${n} ready · Tomorrow ${t1} · Next 7 days ${w}`; badge = rd + ' ready'; bc = 'c-ok'; }
+  if(k === 'cust'){ sub = tally4(R, r => r.what); const c = R.filter(r => r.what === 'Inform ready').length; badge = c + ' to inform'; bc = c ? 'c-warn' : 'c-ok'; }
+  if(k === 'pay'){ sub = inr(sum(R, r => orderTotals(r.o).bal)) + ' to collect · ' + R.filter(r => !billLive(r.o).length).length + ' delivered'; badge = R.filter(r => billState(r.o)[2] === 'ready').length + ' ready'; bc = 'c-warn'; }
+  if(k === 'stock'){ sub = R.map(r => r.what).slice(0, 4).join(' · ') || 'All above minimum'; badge = n ? 'Buy' : 'OK'; bc = n ? 'c-warn' : 'c-ok'; }
+  return {k, name: A.name, n, unit: A.unit, sub, badge, bc, money: A.money};
+}
+const GROUPS4 = [['Prepare', ['mat', 'pre']], ['Make', ['alloc', 'prod', 'out']], ['Finish', ['comp', 'del']], ['Customer & money', ['cust', 'pay', 'stock']]];
+
+function agenda4(){
+  const A = [], T = todayISO();
+  liveG().forEach(g => (g.trials || []).filter(t => t.status === 'scheduled' && t.date === T).forEach(t => A.push([t.time || '', 'Trial · ' + g.title, `${cust(g.customerId)?.name || ''} · ${g.no}`, 'Trial', 'c-info', `garment-${g.id}`])));
+  openBills().filter(o => billDue(o) === T).forEach(o => { const [l, c] = billState(o); A.push([o.deliveryTime || '', 'Delivery · ' + billJob(activeG(o)), `${cust(o.customerId)?.name || ''} · ${o.no}`, l, c, `order-${o.id}`]); });
+  const al = AREAS4.alloc.rows().filter(r => allocDateOf(r.g) <= T); if(al.length) A.push(['', `Allocate ${al.length} garment${al.length > 1 ? 's' : ''} (${sum(al, r => gq(r.g))} pcs)`, 'Allocation date today or earlier', 'Work', 'c-mut', '@alloc']);
+  const sw = coll('lining').filter(l => l.status === 'swatch'); if(sw.length) A.push(['', `Lining — ${sw.length} swatch${sw.length > 1 ? 'es' : ''} with supplier`, vendor(sw[0].vendorId)?.name || 'Lining supplier', 'Work', 'c-mut', 'lining']);
+  const back = outLines().filter(x => x.pending > 0 && x.sl.expected === T); if(back.length) A.push(['', `Receive ${sum(back, x => x.pending)} pcs from outside`, [...new Set(back.map(x => vendor(x.sl.vendorId)?.name))].join(', '), 'Work', 'c-mut', 'outside']);
+  coll('orders').forEach(o => (o.promises || []).filter(p => p.date === T && !p.done).forEach(p => A.push([p.time || '', 'Payment promised ' + inr(p.amount), `${cust(o.customerId)?.name || ''} · ${o.no}`, 'Pay', 'c-warn', `order-${o.id}`])));
+  return A.sort((a, b) => (a[0] || '99').localeCompare(b[0] || '99'));
+}
+function attention4(){
+  const X = [], late = openBills().filter(billLate), od = AREAS4.out.rows().filter(r => r.det.startsWith('Overdue'));
+  if(late.length) X.push([`${late.length} bill${late.length > 1 ? 's' : ''} running late`, late.slice(0, 3).map(o => o.no + ' ' + (cust(o.customerId)?.name || '')).join(' · '), '@late']);
+  if(od.length) X.push([`${od.length} outside job${od.length > 1 ? 's' : ''} overdue`, od.slice(0, 3).map(r => r.what).join(' · '), '@outod']);
+  const bel = BEL().filter(b => belPending(b) > 0 && ord(b.orderId) && !billLive(ord(b.orderId)).length); if(bel.length) X.push([`${bel.length} belonging${bel.length > 1 ? 's' : ''} not returned`, 'On bills already delivered', 'belongings']);
+  const st = AREAS4.stock.rows(); if(st.length) X.push([`${st.length} material${st.length > 1 ? 's' : ''} below minimum`, st.slice(0, 4).map(r => r.what).join(' · '), '@stock']);
+  const rm = coll('work').filter(w => w.missingRate && w.date >= dateAdd(todayISO(), -14)); if(rm.length && can('rates')) X.push([`${rm.length} completed job${rm.length > 1 ? 's' : ''} without a wage rate`, 'Set the rate in Rate master', 'rates']);
+  if(can('cashclose') && !dayClosed(dateAdd(todayISO(), -1))) X.push(['Yesterday\'s cash closing not done', 'Count the cash and close the day', 'cashbook']);
+  return X;
+}
+VIEWS.dashboard = {perm: 'dash', title: 'Dashboard', fn: () => {
+  syncWorkLog();
+  const d = new Date().toLocaleDateString('en-IN', {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'}), hr = new Date().getHours();
+  const greet = (hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening') + ', ' + ME.name.split(/[ (]/)[0];
+  const ag = agenda4(), money = can('prices') && can('accounts'), tday = dayCash(todayISO()), pay = AREAS4.pay.rows();
+  return `<div class="row ac"><div style="flex:1 1 240px"><div class="muted" style="font-size:13px">${h(d)}</div><h1 style="margin-top:2px">${h(greet)}</h1></div></div>
+  <div class="qa">${can('orders.edit') ? `<button class="pri" onclick="newOrder(null,'BL')">+ Blouse bill</button><button class="pri" onclick="newOrder(null,'ST')">+ Suit bill</button>` : ''}${can('billing') ? '<button onclick="go(\'custpay\')">Record payment</button>' : ''}${can('allocate') ? '<button onclick="go(\'planners\');UI.ptab=\'blouse\'">Allocate work</button>' : ''}${can('vendors') ? '<button onclick="go(\'outside\')">Outside work</button>' : ''}<button onclick="document.getElementById(\'gsearch\').focus()">Find customer</button></div>
+  <div class="dcols">
+    <section class="card"><h3 style="margin:0">Today</h3><div class="hint" style="margin:2px 0 6px">${ag.length ? 'In time order · tap for details' : 'Nothing booked for today.'}</div>
+      ${ag.map(a => `<button class="agi" onclick="${a[5].startsWith('@') ? `areaList('${a[5].slice(1)}')` : `go('${a[5]}')`}"><span class="t">${h(a[0] || '—')}</span><span style="flex:1;min-width:0"><b>${h(a[1])}</b><span>${h(a[2])}</span></span><span class="chip ${a[4]}">${h(a[3])}</span></button>`).join('')}</section>
+    <section class="card mid"><div class="row ac"><h3 style="margin:0">Work areas</h3><span class="sp"></span><span class="muted" style="font-size:12.5px">Tap a tile to open its list</span></div>
+      ${GROUPS4.map(([gname, ks]) => { const T = ks.map(areaTile4).filter(t => !t.money || can('prices')); return T.length ? `<div class="dgrp">${gname}</div><div class="dtiles">${T.map(t => `<button class="dtile" onclick="areaList('${t.k}')"><span class="a">${h(t.name)}<span class="chip ${t.bc}">${h(t.badge)}</span></span><span class="n">${t.n}<small>${h(t.unit)}</small></span><span class="d">${h(t.sub)}</span></button>`).join('')}</div>` : ''; }).join('')}</section>
+    <div class="dright">
+      <section class="card attn"><h3 style="margin:0 0 4px">Needs attention</h3>${attention4().map(x => `<button class="ali" onclick="${x[2].startsWith('@') ? `areaList('${x[2].slice(1)}')` : `go('${x[2]}')`}"><b>${h(x[0])}</b><span>${h(x[1])}</span></button>`).join('') || '<div class="muted" style="padding:8px 0">All clear.</div>'}</section>
+      ${money ? `<section class="card"><div class="row ac"><h3 style="margin:0">Money today</h3><span class="sp"></span><span class="chip c-mut">${h(roleName(ME.role))}</span></div><div class="mny">
+        <button onclick="go('cashbook')"><span>Received (${tday.rows.filter(r => r.dir === 'in').length})</span><b>${inr(sum(tday.rows.filter(r => r.dir === 'in'), r => r.amount))}</b></button>
+        <button onclick="go('cashbook')"><span>Paid out (${tday.rows.filter(r => r.dir === 'out' && r.kind !== 'deposit').length})</span><b>${inr(sum(tday.rows.filter(r => r.dir === 'out' && r.kind !== 'deposit'), r => r.amount))}</b></button>
+        <button onclick="areaList('pay')"><span>To collect (${pay.length})</span><b style="color:var(--bad)">${inr(sum(pay, r => orderTotals(r.o).bal))}</b></button>
+        <button onclick="go('cashbook')"><span>Cash in hand</span><b>${inr(tday.expected)}</b></button></div></section>` : ''}
+    </div></div>`;
+}};
+function areaList(k){
+  let title, R, cols;
+  if(k === 'late'){ title = 'Bills running late'; R = openBills().filter(billLate).map(o => ({o, what: 'Due ' + fmtD(billDue(o)), det: billState(o)[0]})); cols = ['Promised', 'Status']; }
+  else if(k === 'outod'){ title = 'Outside work overdue'; R = AREAS4.out.rows().filter(r => r.det.startsWith('Overdue')); cols = AREAS4.out.cols; }
+  else { const A = AREAS4[k]; title = A.name; R = A.rows(); cols = A.cols; }
+  const A = AREAS4[k] || {};
+  R = R.slice().sort(by(r => r.g ? r.g.deliveryDate : r.o ? billDue(r.o) : ''));
+  openModal(`<div class="mbar"><b>${h(title)}</b><span class="muted">${R.length} ${R.length === 1 ? 'entry' : 'entries'}${A.stock ? '' : ' · earliest delivery first'}</span><span class="sp"></span>${A.go && VIEWS[A.go] ? `<button onclick="closeModal();go('${A.go}')">Open full page</button>` : ''}<button onclick="closeModal()">Close</button></div>
+  <table class="stack"><thead><tr>${A.stock ? '' : `<th>${A.bills ? 'Bill' : 'Garment'}</th><th>Customer</th>`}${cols.map(c => `<th>${h(c)}</th>`).join('')}${A.stock ? '' : '<th>Delivery</th>'}</tr></thead><tbody>
+  ${R.map(r => r.i ? `<tr><td><b>${h(r.what)}</b></td><td>${h(r.det)}</td></tr>` : `<tr class="click" onclick="closeModal();go('${r.g ? 'garment-' + r.g.id : 'order-' + r.o.id}')"><td><b>${h(r.g ? r.g.no : r.o.no)}</b>${r.g ? `<div class="muted" style="font-size:12px">${h(r.g.title)}</div>` : ''}</td><td>${h(cust((r.g || r.o).customerId)?.name || '')}</td><td>${h(r.what)}</td><td>${h(r.det)}</td><td>${fmtDs(r.g ? r.g.deliveryDate : billDue(r.o))}${(r.g ? r.g.deliveryDate : billDue(r.o)) < todayISO() ? ' <span class="chip c-bad">Late</span>' : ''}</td></tr>`).join('') || '<tr><td colspan="5" class="empty">Nothing here right now.</td></tr>'}</tbody></table>`, true);
+}
+
+/* ---------------- planners ---------------- */
+VIEWS.planners = {perm: 'planner', title: 'Planners', fn: () => {
+  const tab = UI.ptab || 'delivery', wk = UI.pwk || 0, start = dateAdd(todayISO(), wk * 7), days = [...Array(7)].map((_, i) => dateAdd(start, i)), end = days[6];
+  const fM = UI.pm || '', fS = UI.ps || '', alloc = tab !== 'delivery', book = tab === 'blouse' ? 'BL' : tab === 'suit' ? 'ST' : (UI.pb || '');
+  const masters = coll('workers').filter(w => w.active !== false && ['stitching', 'cutting'].includes(wKind(w)));
+  let items, carried;
+  if(!alloc){
+    const B = openBills().filter(o => (!book || bookOf(o) === book) && (!fM || billLive(o).some(g => masterOf(g) === fM)) && (!fS || (fS === 'ready' ? billState(o)[2] === 'ready' : fS === 'late' ? billLate(o) : billState(o)[2] !== 'ready')));
+    items = B.map(o => ({date: billDue(o), o})); carried = items.filter(x => x.date < start && billState(x.o)[2] !== 'ready');
+  } else {
+    const G = liveG().filter(g => gBook(g) === book && !['packed'].includes(gPhase(g)) && (!fM || masterOf(g) === fM) && (!fS || (fS === 'open' ? !masterOf(g) : fS === 'done' ? !!masterOf(g) : fS === 'late' ? !masterOf(g) && allocDateOf(g) < todayISO() : true)));
+    items = G.map(g => ({date: allocDateOf(g), g})); carried = items.filter(x => x.date < start && !masterOf(x.g));
+  }
+  const card = x => x.o ? billCard(x.o) : allocCard(x.g);
+  const sel = UI.psel || (UI.psel = new Set());
+  return `<div class="row ac"><div style="flex:1 1 240px"><div class="muted" style="font-size:13px">Planners</div><h1 style="margin-top:2px">${{delivery: 'Delivery planner', blouse: 'Blouse work allocation', suit: 'Suit work allocation'}[tab]}</h1></div>
+    <div class="pills">${[['delivery', 'Delivery'], ['blouse', 'Blouse allocation'], ['suit', 'Suit allocation']].map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" onclick="UI.ptab='${k}';UI.psel=new Set();render()">${l}</button>`).join('')}</div></div>
+  <div class="row ac" style="gap:8px;margin:10px 0">
+    <button class="sm" onclick="UI.pwk=(UI.pwk||0)-1;render()" aria-label="Previous week">‹ Prev</button><button class="sm" onclick="UI.pwk=0;render()">This week</button><button class="sm" onclick="UI.pwk=(UI.pwk||0)+1;render()" aria-label="Next week">Next ›</button>
+    <b style="margin-left:4px">${fmtD(start)} – ${fmtD(end)}</b><span class="sp"></span>
+    ${!alloc ? `<select style="width:auto" onchange="UI.pb=this.value;render()">${opt('', 'BL + ST', book)}${opt('BL', 'Blouse bills', book)}${opt('ST', 'Suit bills', book)}</select>` : ''}
+    <select style="width:auto" onchange="UI.pm=this.value;render()"><option value="">All masters</option>${masters.map(w => opt(w.id, w.name, fM)).join('')}</select>
+    <select style="width:auto" onchange="UI.ps=this.value;render()">${alloc ? opt('', 'All', fS) + opt('open', 'Not allocated', fS) + opt('done', 'Allocated', fS) + opt('late', 'Late', fS) : opt('', 'All status', fS) + opt('open', 'Not ready', fS) + opt('ready', 'Ready', fS) + opt('late', 'Late', fS)}</select>
+    <button class="sm" onclick="plannerPDF()">⬇ Print week</button></div>
+  <div class="legend"><span><i style="background:#e6f5bd"></i>Ready to deliver</span><span><i style="background:var(--bad)"></i>Late</span><span>${alloc ? `Allocation date = delivery − ${allocLead()} days (change it per garment). Tick cards to allocate several at once.` : 'Earliest delivery first · tap a card for the bill'}</span></div>
+  ${alloc && sel.size ? `<div class="card" style="padding:10px 14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>${sel.size} selected</b><select id="bulkM" style="width:auto">${masters.filter(w => wKind(w) === 'stitching').map(w => opt(w.id, w.name)).join('')}</select><button class="pri sm" onclick="bulkAllocate()">Allocate to master</button><button class="sm ghost" onclick="UI.psel=new Set();render()">Clear</button></div>` : ''}
+  ${carried.length ? `<div class="card attn" style="padding:10px 14px"><b class="danger">${alloc ? 'Allocation overdue' : 'Carried over — overdue'} (${carried.length})</b><div class="pcarry">${carried.map(card).join('')}</div></div>` : ''}
+  <div class="scroll"><div class="pweek">${days.map(d => { const its = items.filter(x => x.date === d), t = d === todayISO(), off = shopOff(parseD(d));
+    return `<div class="pday ${t ? 'today' : ''}"><h4>${t ? 'Today · ' : ''}${parseD(d).toLocaleDateString('en-IN', {weekday: 'short'})} ${fmtDs(d)}</h4><div class="c">${its.length ? `${its.length} ${alloc ? 'garment' : 'bill'}${its.length > 1 ? 's' : ''} · ${sum(its, x => x.o ? sum(activeG(x.o), gq) : gq(x.g))} pcs` : off ? 'Studio closed' : 'Nothing due'}</div>${its.map(card).join('')}</div>`; }).join('')}</div></div>`;
+}};
+function billCard(o){
+  const [l, c, k] = billState(o), gs = activeG(o), late = billLate(o), moved = billLive(o).some(g => promisedOf(g) !== g.deliveryDate);
+  return `<button class="pcard ${k === 'ready' ? 'rdy' : ''} ${late ? 'late' : ''}" onclick="go('order-${o.id}')"><b>${h(o.no)}</b> · ${sum(gs, gq)} pcs<span class="nm">${h(cust(o.customerId)?.name || '')}</span><span class="jb">${h(billJob(gs))}</span><span class="ms"><span class="chip ${c}">${h(l)}</span>${moved ? ' <span class="chip c-warn">Date moved</span>' : ''}</span></button>`;
+}
+function allocCard(g){
+  const m = worker(masterOf(g)), sel = (UI.psel || new Set()).has(g.id), late = !m && allocDateOf(g) < todayISO();
+  return `<div class="pcard ${late ? 'late' : ''} ${sel ? 'sel' : ''}">${!m ? `<label class="pchk"><input type="checkbox" ${sel ? 'checked' : ''} onchange="UI.psel[this.checked?'add':'delete']('${g.id}');render()" aria-label="Select ${h(g.no)}"></label>` : ''}<button class="plink" onclick="allocModal('${g.id}')"><b>${h(g.no)}</b> · ${gq(g)} pcs<span class="nm">${h(cust(g.customerId)?.name || '')}</span><span class="jb">${h(g.title)}</span>
+    <span class="ms">${m ? 'Master: ' + h(m.name) : '<span class="chip c-warn">Not allocated</span>'} · delivers ${fmtDs(g.deliveryDate)}${matPending(g).length ? ` · <span class="danger">${matPending(g).length} material${matPending(g).length > 1 ? 's' : ''} pending</span>` : ''}</span></button></div>`;
+}
+function allocModal(gid){
+  const g = gar(gid), W = coll('workers').filter(w => w.active !== false);
+  prompt2(`Allocate ${g.no} · ${g.title}`, [
+    {k: 'masterId', label: 'Stitching master', type: 'select', options: [['', '— not allocated —'], ...W.filter(w => wKind(w) === 'stitching').map(w => [w.id, w.name])], value: masterOf(g)},
+    {k: 'cutterId', label: 'Cutting master', type: 'select', options: [['', '—'], ...W.filter(w => wKind(w) === 'cutting').map(w => [w.id, w.name])], value: cutterOf(g)},
+    {k: 'allocDate', label: `Allocation date (default ${fmtD(allocDefault(g))})`, type: 'date', value: allocDateOf(g)},
+    {k: 'deliveryDate', label: `Delivery date (promised ${fmtD(promisedOf(g))})`, type: 'date', value: g.deliveryDate},
+    {k: 'reason', label: 'Reason if a date changes', full: true}], x => {
+    if(x.deliveryDate !== g.deliveryDate && !x.reason.trim()) return toast('Give a reason for moving the delivery date', 'bad');
+    const before = clone(g); setMaster(g, x.masterId, x.cutterId);
+    g.allocDate = x.allocDate && x.allocDate !== allocDefault(g) ? x.allocDate : '';
+    if(x.deliveryDate !== g.deliveryDate){ g.dateMoves = g.dateMoves || []; g.dateMoves.push({at: nowISO(), by: meName(), from: g.deliveryDate, to: x.deliveryDate, reason: x.reason}); g.deliveryDate = x.deliveryDate; }
+    gLog(g, 'Allocation / dates updated' + (x.reason ? ': ' + x.reason : ''), before); actLog('Allocation', `${g.no} → ${worker(x.masterId)?.name || 'not allocated'}`); save(); render(); toast('Saved', 'ok');
+  }, 'Save');
+}
+function setMaster(g, mid, cid){
+  g.masterId = mid || ''; if(cid !== undefined) g.cutterId = cid || '';
+  g.steps.forEach(s => { if(s.status === 'done') return; if(s.stageId === 'stitch' || s.stageId === 'finish') s.workerId = mid || ''; if(s.stageId === 'cut' && cid !== undefined) s.workerId = cid || ''; });
+  if(mid && g.location === 'Front desk') g.location = 'With master';
+}
+function bulkAllocate(){
+  const mid = document.getElementById('bulkM').value, ids = [...UI.psel];
+  ids.forEach(id => { const g = gar(id), before = clone(g); setMaster(g, mid); gLog(g, 'Allocated to ' + (worker(mid)?.name || ''), before); });
+  actLog('Bulk allocation', `${ids.length} garments → ${worker(mid)?.name}`); UI.psel = new Set(); save(); render(); toast(`${ids.length} garment${ids.length > 1 ? 's' : ''} allocated to ${worker(mid)?.name}`, 'ok');
+}
+async function plannerPDF(){
+  const tab = UI.ptab || 'delivery', start = dateAdd(todayISO(), (UI.pwk || 0) * 7), end = dateAdd(start, 6), doc = new PDFDoc({landscape: true});
+  await pdfHeader(doc, {delivery: 'DELIVERY PLANNER', blouse: 'BLOUSE WORK ALLOCATION', suit: 'SUIT WORK ALLOCATION'}[tab], [`${fmtD(start)} – ${fmtD(end)}`, `Printed ${fmtDT(nowISO())}`]);
+  const rows = [];
+  for(let i = 0; i < 7; i++){ const d = dateAdd(start, i);
+    const its = tab === 'delivery' ? openBills().filter(o => billDue(o) === d).map(o => [o.no, cust(o.customerId)?.name || '', cust(o.customerId)?.phone || '', billJob(activeG(o)), String(sum(activeG(o), gq)), [...new Set(billLive(o).map(g => worker(masterOf(g))?.name).filter(Boolean))].join(', '), billState(o)[0]])
+      : liveG().filter(g => gBook(g) === (tab === 'blouse' ? 'BL' : 'ST') && allocDateOf(g) === d && gPhase(g) !== 'packed').map(g => [g.no, cust(g.customerId)?.name || '', cust(g.customerId)?.phone || '', g.title, String(gq(g)), worker(masterOf(g))?.name || '—', 'Delivers ' + fmtDs(g.deliveryDate) + (matPending(g).length ? ' · materials pending' : '')]);
+    if(its.length){ rows.push({_section: `${fmtD(d)} · ${parseD(d).toLocaleDateString('en-IN', {weekday: 'long'})}`}); its.forEach(r => rows.push(r)); } }
+  doc.table([{t: 'Bill / garment', w: 1.1}, {t: 'Customer', w: 1.6}, {t: 'Mobile', w: 1.2}, {t: 'Job', w: 2.2}, {t: 'Qty', w: 0.5, align: 'right'}, {t: 'Master', w: 1.2}, {t: 'Status', w: 1.6}], rows, {size: 9});
+  await openPDF(doc, `${tab}-planner-${start}.pdf`);
 }
 
 /* =====================================================================

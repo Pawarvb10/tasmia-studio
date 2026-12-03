@@ -51,6 +51,10 @@ function garmentCost(g){
   return {heads, mat: r2(mat), lab: r2(lab), ext: r2(ext), total: r2(mat + lab + ext)};
 }
 function garmentBill(g, o){
+  if(Array.isArray(g.charges)){   // v4: bill = editable charge lines (rate-master presets + Other)
+    const c = garmentCost(g), lines = g.charges.filter(x => num(x.qty) * num(x.rate) || x.keep).map(x => ({head: x.head || 'other', name: x.desc || headName(x.head), qty: num(x.qty), rate: num(x.rate), price: r2(num(x.qty) * num(x.rate)), id: x.id, work: x.work}));
+    return {lines, total: r2(sum(lines, l => l.price)), cost: c.total, costParts: c};
+  }
   o = o || ord(g.orderId) || {markup: ST().markupPct};
   const c = garmentCost(g), mk = 1 + num(o.markup ?? ST().markupPct) / 100, lines = [];
   const hp = g.headPrice || {};
