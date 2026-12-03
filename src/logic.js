@@ -122,7 +122,7 @@ function gStatus(g){
   return 'planned';
 }
 const G_STATUS = {planned: ['Planned', 'c-mut'], production: ['In production', 'c-acc'], qc: ['Awaiting QC', 'c-warn'], ready: ['Ready', 'c-ok'], delivered: ['Delivered', 'c-mut'], cancelled: ['Cancelled', 'c-bad'], hold: ['On hold', 'c-warn']};
-const gChip = g => { const [l, c] = G_STATUS[gStatus(g)]; return `<span class="chip ${c}">${l}</span>`; };
+const gChip = g => { if(g.status !== 'hold' && typeof phaseChip === 'function') return phaseChip(g); const [l, c] = G_STATUS[gStatus(g)]; return `<span class="chip ${c}">${l}</span>`; };
 const gLive = g => !['delivered', 'cancelled'].includes(gStatus(g));
 function gStageLabel(g){
   const st = gStatus(g);

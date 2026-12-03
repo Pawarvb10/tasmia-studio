@@ -141,6 +141,16 @@ function seedV4(d){
   });
   // every earlier day closed with the counted cash equal to the book, so the demo carries a clean balance into today
   [-3, -2, -1].forEach(dd => { const dt = dateAdd(todayISO(), dd), D = dayCash(dt); d.closings.push({id: uid('cl'), date: dt, opening: D.opening, expected: D.expected, counted: D.expected, diff: 0, by: 'Reshma Shaikh', at: dt + 'T13:30:00Z'}); });
+  // measurement history: an older set for regular customers, so before / after comparison has something to show
+  d.profiles.filter(p => (p.versions || []).length === 1).slice(0, 6).forEach((p, i) => { const old = clone(p.versions[0]), ks = Object.keys(old.values || {}).filter(k => num(old.values[k]) > 0);
+    ks.slice(0, 4).forEach((k, j) => old.values[k] = r2(num(old.values[k]) - [1, 0.5, 0.5, 0.25][j]));
+    old.at = dateAdd(todayISO(), -170 - i * 9) + 'T11:00:00Z'; old.by = i % 2 ? 'Reshma Shaikh' : 'Tasmia (Owner)'; old.note = 'Earlier order';
+    p.versions[0].by = p.versions[0].by && p.versions[0].by !== 'Owner' ? p.versions[0].by : 'Reshma Shaikh'; if(/first/i.test(p.versions[0].note || '')) p.versions[0].note = 'Re-measured'; p.versions.unshift(old); });
+  // instructions by category on a few live garments
+  const ig = d.garments.filter(g => g.status !== 'cancelled' && gStatus(g) !== 'delivered');
+  if(ig[0]){ Object.assign(ig[0].instr = ig[0].instr || {}, {cutting: 'Cut the border pieces first — only 1.2 m of border, no spare.', stitching: 'Princess cut, keep 1" margin at side seams.', packing: 'Pack flat with tissue; latkans in a separate pouch.'}); ig[0].instrCrit = {cutting: true}; }
+  if(ig[1]){ Object.assign(ig[1].instr = ig[1].instr || {}, {embroidery: 'Zari only on the front yoke, not on the sleeves.', delivery: 'Customer will collect after 6 pm.'}); }
+  ig.slice(0, 6).forEach(g => { if(g.location && g.location !== 'Front desk') g.locLog = [{at: dateAdd(todayISO(), -2) + 'T12:00:00Z', by: 'Pooja Kale', from: 'Front desk', to: g.location}]; });
   // lining book
   const lin = d.vendors.find(v => v.id === 'v_lining');
   [[-12, 'lt_a', 'Red', 2.5], [-11, 'lt_b', 'Green', 1.5], [-10, 'lt_c', 'Black', 2], [-4, 'lt_a', 'Peach', 1]].forEach(([dd, t, col, m]) => { const lt = d.settings.liningTypes.find(x => x.id === t); d.lining.push({id: uid('ln'), date: dateAdd(todayISO(), dd), vendorId: lin.id, typeId: t, colour: col, metres: m, rate: lt.rate, amount: r2(m * lt.rate), gid: '', status: 'received', swatchDate: dateAdd(todayISO(), dd - 1)}); });
