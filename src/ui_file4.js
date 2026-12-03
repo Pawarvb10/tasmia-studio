@@ -40,7 +40,7 @@ function gKey(g, o, c){
   ${moves.length ? `<div class="hint">Delivery date changes: ${moves.map(d => `${fmtDs(d.from)} → ${fmtDs(d.to)} (${h(d.reason)}, ${h(d.by)})`).join(' · ')}</div>` : ''}
   </div>`;
 }
-function setLoc(gid, loc){ const g = gar(gid); if(g.location === loc) return; (g.locLog = g.locLog || []).push({at: nowISO(), by: meName(), from: g.location || '', to: loc}); g.location = loc; gLog(g, 'Moved to ' + loc); save(); toast('Location updated', 'ok'); }
+function setLoc(gid, loc, quiet){ const g = gar(gid); if(g.location === loc) return; (g.locLog = g.locLog || []).push({at: nowISO(), by: meName(), from: g.location || '', to: loc}); g.location = loc; gLog(g, 'Moved to ' + loc); save(); if(!quiet) toast('Location updated', 'ok'); }
 
 /* ---------------- fabric per part & location ---------------- */
 function gFabric(g){

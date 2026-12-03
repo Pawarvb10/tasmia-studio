@@ -34,7 +34,7 @@ function v4Convert(){
   });
   coll('customers').forEach(c => { c.credits = c.credits || []; c.whatsapp = c.whatsapp ?? c.phone; c.comms = c.comms || []; });
   // demo data only: no bill shows more paid than billed once charges are frozen
-  if(ST().demoFix === 1){ coll('orders').forEach(o => { const t = orderTotals(o); if(t.bal < -0.5 && o.payments.length){ const p = o.payments[o.payments.length - 1]; p.amount = Math.max(0, r2(num(p.amount) + t.bal)); } }); ST().demoFix = 2; }
+  if(ST().demoFix === 1){ coll('orders').forEach(o => { const t = orderTotals(o); if(t.bal < -0.5 && o.payments.length){ const p = o.payments[o.payments.length - 1]; p.amount = Math.max(0, r2(num(p.amount) + t.bal)); } }); let pk = 101; coll('garments').filter(g => g.packing && g.packing.location !== 'Delivered').sort(by(g => g.packing.at)).forEach(g => g.packing.packageNo = 'P-' + String(pk++).padStart(4, '0')); DB.counters.pkg = pk; ST().demoFix = 2; }
   syncWorkLog();
 }
 
@@ -48,8 +48,7 @@ function seedV4(d){
   const bl = os.filter(isBL), st = os.filter(o => !isBL(o));
   const ren = (list, book, last) => list.forEach((o, i) => { const old = o.no; o.book = book; o.kind = 'order'; o.no = book + '-' + (last - list.length + 1 + i); d.garments.filter(g => g.orderId === o.id).forEach(g => g.no = o.no + '/' + g.idx); d.invoices.filter(x => x.orderId === o.id).forEach(x => x.blocks.forEach(b => b.no = b.no.replace(old, o.no))); d.msgLog.forEach(m => { m.text = m.text.replace(old, o.no); }); });
   ren(bl, 'BL', 2025); ren(st, 'ST', 1200);
-  d.counters.BL = 2026; d.counters.ST = 1201;
-  d.settings.demoFix = 1;
+  d.counters.BL = 2026; d.counters.ST = 1201; d.counters.out = 2;
   // payroll people: masters & karigars weekly on work done; office staff monthly
   const K = {w_ramesh: 'cutting', w_suresh: 'stitching', w_anita: 'stitching', w_farid: 'karigar', w_salma: 'karigar', w_meena: 'finishing'};
   d.workers.forEach(w => { w.kind = K[w.id] || 'stitching'; w.payCycle = 'weekly'; w.payBasis = 'work'; });
@@ -108,7 +107,7 @@ function seedV4(d){
   // demo bills all sit below the real next numbers, so a new bill starts at BL-2026 / ST-1201
   const all = d.orders.slice().sort(by(o => o.created));
   ren(all.filter(o => o.book === 'BL'), 'BL', 2025); ren(all.filter(o => o.book === 'ST'), 'ST', 1200);
-  d.counters.BL = 2026; d.counters.ST = 1201;
+  d.counters.BL = 2026; d.counters.ST = 1201; d.counters.out = 2;
   // outside work: one dyeing slip and a fall & picco slip with partial return
   const fp = d.garments.filter(g => g.tplId === 't_saree' && g.orderId.startsWith('o_q')).slice(0, 2);
   if(fp.length){ const it = fp.map(g => { const s = g.steps.find(x => x.stageId === 'hem') || {}; return {gid: g.id, stepId: s.id, service: 'hem', qty: gq(g), recv: 0, rate: 60}; }); it[0].recv = Math.max(0, it[0].qty - 2);
@@ -155,5 +154,6 @@ function seedV4(d){
   const lin = d.vendors.find(v => v.id === 'v_lining');
   [[-12, 'lt_a', 'Red', 2.5], [-11, 'lt_b', 'Green', 1.5], [-10, 'lt_c', 'Black', 2], [-4, 'lt_a', 'Peach', 1]].forEach(([dd, t, col, m]) => { const lt = d.settings.liningTypes.find(x => x.id === t); d.lining.push({id: uid('ln'), date: dateAdd(todayISO(), dd), vendorId: lin.id, typeId: t, colour: col, metres: m, rate: lt.rate, amount: r2(m * lt.rate), gid: '', status: 'received', swatchDate: dateAdd(todayISO(), dd - 1)}); });
   d.lining.push({id: uid('ln'), date: '', vendorId: lin.id, typeId: 'lt_b', colour: 'Mustard', metres: 0, rate: 120, amount: 0, gid: '', status: 'swatch', swatchDate: dateAdd(todayISO(), -1), estMetres: 1.5});
+  d.settings.demoFix = 1;   // tidy-ups applied once on first start (v4Convert)
   DB = prevDB;
 }

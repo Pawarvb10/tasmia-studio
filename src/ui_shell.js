@@ -7,7 +7,7 @@ const NAV = [
   ['orders', 'Orders & Billing', [['orders', 'Bills & orders', 'orders'], ['tracker', 'Delivery tracker', 'orders'], ['billing', 'Invoices & receipts', 'billing']]],
   ['customers', 'Customers', [['customers', 'Customers & family', 'customers'], ['belongings', 'Belongings register', 'belongings']]],
   ['planners', 'Planners', [['planners', 'Delivery & allocation', 'planner']]],
-  ['production', 'Production', [['masters', 'Master register', 'workers'], ['board', 'Production board', 'production'], ['embroidery', 'Embroidery & handwork', 'embroidery'], ['trials', 'Trials & alterations', 'trials'], ['qc', 'Submission, QC & packing', 'qc'], ['workers', 'Masters & workers', 'workers'], ['mytasks', 'My tasks', 'mytasks']]],
+  ['production', 'Production', [['masters', 'Master register', 'workers'], ['board', 'Production board', 'production'], ['embroidery', 'Embroidery & handwork', 'embroidery'], ['trials', 'Trials & alterations', 'trials'], ['qc', 'Submission, QC & packing', 'qc'], ['mytasks', 'My tasks', 'mytasks']]],
   ['outside', 'Outside Work', [['outside', 'Outward & inward', 'vendors'], ['vendors', 'Vendors & registers', 'vendors']]],
   ['materials', 'Materials', [['inventory', 'Materials & stock', 'inventory'], ['lining', 'Lining book', 'inventory']]],
   ['accounts', 'Accounts', [['custpay', 'Customer accounts', 'accounts'], ['cashbook', 'Cashbook & closing', 'accounts'], ['payroll', 'Salaries & wages', 'payroll']]],
