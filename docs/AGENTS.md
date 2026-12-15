@@ -45,6 +45,7 @@ python3 build.py          # writes index.html from src/
 python3 test/t11.py       # every screen renders without errors
 python3 test/t12.py       # bills, payments, dedup, search, belongings
 python3 test/t14.py       # QC → rework → packing, outside work
+python3 test/capture_mockups.py   # re-capture docs/modules/*/mockups after a build
 ```
 
 Tests use Playwright with a system Chrome. See `test/common.py`.

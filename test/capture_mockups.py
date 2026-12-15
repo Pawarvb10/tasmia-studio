@@ -1,8 +1,10 @@
+"""Re-captures the mock-ups in docs/modules/*/mockups from the current build (demo data).
+Run: python3 build.py && python3 test/capture_mockups.py"""
 import asyncio, sys, os
-sys.path.insert(0,'/home/claude/v4/test')
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from common import *
 from playwright.async_api import async_playwright
-OUT='/home/claude/tasmia-studio/docs/modules'
+OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','docs','modules')
 # (module, file, hash, js-before, fullpage)
 SH=[
  ('01-dashboard','dashboard','dashboard',None,True),
