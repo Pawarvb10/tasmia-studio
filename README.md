@@ -1,8 +1,16 @@
-# Tasmia Designers · Studio — Boutique Order-to-Billing (v3.1)
+# Tasmia Designers · Studio — Boutique Order-to-Billing (v4)
 
 A single-file web app for a tailoring boutique. It covers the whole flow from a client's first visit to the final invoice: family CRM, article-wise measurements on diagrams, design approval, production planning by worker bandwidth, trials and alterations, QC, delivery, payments and invoices.
 
 No install and no server. Open `index.html` in Chrome or Edge, choose **Load demo studio**, and sign in as Owner with PIN **1111**.
+
+## Product docs: mock-ups and PRDs
+
+What the app does is written down module by module in **[docs/](docs/README.md)**: mock-ups first, then one short PRD per workflow. Agents draft the PRDs and build from approved ones; the owner shapes the mock-ups, reviews each PRD and is accountable for it. Start at the **[index](docs/INDEX.md)**. Agents: read **[docs/AGENTS.md](docs/AGENTS.md)** before changing code.
+
+## What's new in v4
+
+Blouse (BL) and suit (ST) bill books, a rate master that drives both charges and wages, roles with module-wise permissions, customer duplicate checks and one search box, a belongings register, a garment file with key details on top, three planners, a master register, QC → rework → packing, outside-work slips, customer accounts with split payments, weekly wages and monthly salaries, and a daily cashbook with closing. Each is described in its PRD under [docs/modules](docs/INDEX.md).
 
 ## What's new in v3.1
 
