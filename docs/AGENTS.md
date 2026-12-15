@@ -2,6 +2,10 @@
 
 These are for any AI agent (Claude Code or similar) working in this repo.
 
+## Source of truth
+
+The client's [requirements document of 28-11-2026](requirements/client-requirements-2026-11-28.md) ([PDF](requirements/TASMIA_DESIGNER_new_software_requirements_28-11-26.pdf)) is what every PRD is built from. Each of its points has an ID and a status in the [requirements register](requirements/REQUIREMENTS-REGISTER.md). A PRD rule must cite the point IDs it covers (e.g. `R3 [§20.8]`). A client point with no PRD rule is a gap; raise it. Never drop a client point silently. If a PRD has to differ from the document, record it as an open question for the client.
+
 ## Before you build anything
 
 1. Find the workflow in [INDEX.md](INDEX.md) and open its PRD.
@@ -26,6 +30,7 @@ These are for any AI agent (Claude Code or similar) working in this repo.
 - Turn each **Acceptance check** into a test under `test/` where practical.
 - Keep demo data consistent with the rules. Counts on tiles must match their lists, totals must reconcile, and no bill may show more paid than billed.
 - When done: set `Status: Built`, add a Change log line with the commit, and update `Code:` at the top.
+- Update the point statuses in `requirements/register.py` and regenerate the register and the client tracker (`make_register.py`, `make_tracker.py`).
 
 ## Changing behaviour later
 

@@ -4,13 +4,19 @@ This folder is the source of truth for **what** the app does. The code in `src/`
 
 Every module has **mock-ups** (what it looks like) and **one short PRD per workflow** (what it must do). Agents draft the PRDs and build from them. A person stays accountable for each one.
 
-→ **[Index of all modules and workflows](INDEX.md)**
+→ **[Client requirements, 28-11-2026](requirements/client-requirements-2026-11-28.md)**: the source of truth ([PDF](requirements/TASMIA_DESIGNER_new_software_requirements_28-11-26.pdf))
+→ **[Requirements register](requirements/REQUIREMENTS-REGISTER.md)**: every client point, built / partly built / not built / needs clarification
+→ **[End-to-end workflow](WORKFLOW.md)**: how the modules fit together, with the process-flow diagram
+→ **[Index of all modules and workflows](INDEX.md)**: mock-ups and PRDs
+→ **[Client project tracker (Excel)](requirements/Tasmia-Studio-Project-Tracker.xlsx)**: module-wise completeness, pending work, clarifications, client feedback
 
 ---
 
 ## How a workflow goes from idea to code
 
 ```
+0. Client requirements document (28-11-2026) → requirements register (every point has an ID)
+
 1. Mock-up        2. PRD draft        3. PRD review        4. Build           5. Own
    (shape it)        (agent)             (owner)              (agent)            (owner)
    ───────────►      ───────────►        ───────────►         ───────────►       ───────────►

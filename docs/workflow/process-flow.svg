@@ -1,0 +1,230 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1770 1164" width="1770" height="1164" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">
+<defs>
+<marker id="a-flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5b2a3c"/></marker>
+<marker id="a-money" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2c6e8f"/></marker>
+<marker id="a-back" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b3261e"/></marker>
+<marker id="a-data" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7a7a7a"/></marker>
+</defs>
+<rect width="1770" height="1164" fill="#fbf9f7"/>
+<text x="24" y="38" font-size="24" font-weight="700" fill="#5b2a3c">Tasmia Designers — end-to-end studio process</text>
+<text x="24" y="62" font-size="13.5" fill="#555">From the client requirements of 28-11-2026 (§4–§24). Numbered steps are the main path of one garment; colours show what the v4 build covers today.</text>
+<rect x="190" y="76" width="1560" height="30" rx="6" fill="#5b2a3c"/>
+<text x="970.0" y="96" font-size="13" fill="#fff" text-anchor="middle" font-weight="600">Dashboard (§4): today's deliveries, allocations, material prep, outside work, submissions, QC, customers to inform, payments, low stock — every tile opens its list</text>
+<rect x="0" y="118" width="1770" height="128" fill="#f8f4f6" stroke="#e5dde1"/>
+<rect x="0" y="118" width="180" height="128" fill="#efe6ea"/>
+<text x="16" y="174.0" font-size="14" font-weight="700" fill="#5b2a3c">Customer &amp; front</text>
+<text x="16" y="192.0" font-size="14" font-weight="700" fill="#5b2a3c">desk</text>
+<rect x="0" y="246" width="1770" height="128" fill="#ffffff" stroke="#e5dde1"/>
+<rect x="0" y="246" width="180" height="128" fill="#efe6ea"/>
+<text x="16" y="302.0" font-size="14" font-weight="700" fill="#5b2a3c">Orders &amp; billing</text>
+<rect x="0" y="374" width="1770" height="128" fill="#f8f4f6" stroke="#e5dde1"/>
+<rect x="0" y="374" width="180" height="128" fill="#efe6ea"/>
+<text x="16" y="430.0" font-size="14" font-weight="700" fill="#5b2a3c">Material prep &amp;</text>
+<text x="16" y="448.0" font-size="14" font-weight="700" fill="#5b2a3c">pre-production</text>
+<rect x="0" y="502" width="1770" height="128" fill="#ffffff" stroke="#e5dde1"/>
+<rect x="0" y="502" width="180" height="128" fill="#efe6ea"/>
+<text x="16" y="558.0" font-size="14" font-weight="700" fill="#5b2a3c">Outside work</text>
+<rect x="0" y="630" width="1770" height="128" fill="#f8f4f6" stroke="#e5dde1"/>
+<rect x="0" y="630" width="180" height="128" fill="#efe6ea"/>
+<text x="16" y="686.0" font-size="14" font-weight="700" fill="#5b2a3c">Planners &amp;</text>
+<text x="16" y="704.0" font-size="14" font-weight="700" fill="#5b2a3c">production</text>
+<rect x="0" y="758" width="1770" height="128" fill="#ffffff" stroke="#e5dde1"/>
+<rect x="0" y="758" width="180" height="128" fill="#efe6ea"/>
+<text x="16" y="814.0" font-size="14" font-weight="700" fill="#5b2a3c">QC, packing &amp;</text>
+<text x="16" y="832.0" font-size="14" font-weight="700" fill="#5b2a3c">delivery</text>
+<rect x="0" y="886" width="1770" height="128" fill="#f8f4f6" stroke="#e5dde1"/>
+<rect x="0" y="886" width="180" height="128" fill="#efe6ea"/>
+<text x="16" y="942.0" font-size="14" font-weight="700" fill="#5b2a3c">Accounts</text>
+<path d="M268.0,231.0 L268.0,310.0 L355.0,310.0" fill="none" stroke="#5b2a3c" stroke-width="2" marker-end="url(#a-flow)"/>
+<path d="M493.0,310.0 L511.0,310.0" fill="none" stroke="#5b2a3c" stroke-width="2" marker-end="url(#a-flow)"/>
+<path d="M649.0,310.0 L667.0,310.0" fill="none" stroke="#5b2a3c" stroke-width="2" marker-end="url(#a-flow)"/>
+<path d="M424.0,359.0 L424.0,901.0" fill="none" stroke="#2c6e8f" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#a-money)"/>
+<text x="430.0" y="630.0" font-size="11" fill="#2c6e8f" font-style="italic" text-anchor="start">advance</text>
+<path d="M580.0,359.0 L580.0,645.0" fill="none" stroke="#7a7a7a" stroke-width="1.6" stroke-dasharray="2 3" marker-end="url(#a-data)"/>
+<text x="586.0" y="502.0" font-size="11" fill="#7a7a7a" font-style="italic" text-anchor="start">auto</text>
+<path d="M580.0,359.0 L580.0,438.0 L667.0,438.0" fill="none" stroke="#7a7a7a" stroke-width="1.6" stroke-dasharray="2 3" marker-end="url(#a-data)"/>
+<text x="586.0" y="432.0" font-size="11" fill="#7a7a7a" font-style="italic" text-anchor="start">auto</text>
+<path d="M649.0,694.0 L667.0,694.0" fill="none" stroke="#5b2a3c" stroke-width="2" marker-end="url(#a-flow)"/>
+<path d="M805.0,438.0 L823.0,438.0" fill="none" stroke="#5b2a3c" stroke-width="2" marker-end="url(#a-flow)"/>
+<path d="M961.0,438.0 L979.0,438.0" fill="none" stroke="#5b2a3c" stroke-width="2" marker-end="url(#a-flow)"/>
+<path d="M892.0,487.0 L892.0,517.0" fill="none" stroke="#5b2a3c" stroke-width="2" marker-end="url(#a-flow)"/>
+<text x="898.0" y="502.0" font-size="11" fill="#5b2a3c" font-style="italic" text-anchor="start">send</text>
+<path d="M961.0,566.0 L979.0,566.0" fill="none" stroke="#5b2a3c" stroke-width="2" marker-end="url(#a-flow)"/>
+<path d="M805.0,694.0 L823.0,694.0" fill="none" stroke="#5b2a3c" stroke-width="2" marker-end="url(#a-flow)"/>
+<path d="M961.0,694.0 L979.0,694.0" fill="none" stroke="#5b2a3c" stroke-width="2" marker-end="url(#a-flow)"/>
+<path d="M1048.0,743.0 L1048.0,822.0 L1135.0,822.0" fill="none" stroke="#5b2a3c" stroke-width="2" marker-end="url(#a-flow)"/>
+<path d="M1273.0,822.0 L1291.0,822.0" fill="none" stroke="#5b2a3c" stroke-width="2" marker-end="url(#a-flow)"/>
+<path d="M1174.0,773.0 L1174.0,764 L912.0,764 L912.0,743.0" fill="none" stroke="#b3261e" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#a-back)"/>
+<text x="1048.0" y="760" font-size="11" fill="#b3261e" font-style="italic" text-anchor="start">fail → rework</text>
+<path d="M1360.0,773.0 L1360.0,182.0 L1447.0,182.0" fill="none" stroke="#5b2a3c" stroke-width="2" marker-end="url(#a-flow)"/>
+<path d="M1585.0,182.0 L1603.0,182.0" fill="none" stroke="#5b2a3c" stroke-width="2" marker-end="url(#a-flow)"/>
+<path d="M1672.0,231.0 L1672.0,773.0" fill="none" stroke="#5b2a3c" stroke-width="2" marker-end="url(#a-flow)"/>
+<text x="1678.0" y="502.0" font-size="11" fill="#5b2a3c" font-style="italic" text-anchor="start">fits</text>
+<path d="M892.0,743.0 L892.0,950.0 L979.0,950.0" fill="none" stroke="#2c6e8f" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#a-money)"/>
+<text x="898.0" y="944.0" font-size="11" fill="#2c6e8f" font-style="italic" text-anchor="start">wages</text>
+<path d="M424.0,999.0 L424.0,1006 L1516.0,1006 L1516.0,999.0" fill="none" stroke="#2c6e8f" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#a-money)"/>
+<path d="M1048.0,999.0 L1048.0,1006 L1516.0,1006 L1516.0,999.0" fill="none" stroke="#2c6e8f" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#a-money)"/>
+<path d="M1204.0,999.0 L1204.0,1006 L1516.0,1006 L1516.0,999.0" fill="none" stroke="#2c6e8f" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#a-money)"/>
+<path d="M1672.0,871.0 L1672.0,950.0 L1585.0,950.0" fill="none" stroke="#2c6e8f" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#a-money)"/>
+<text x="1666.0" y="944.0" font-size="11" fill="#2c6e8f" font-style="italic" text-anchor="end">balance</text>
+<path d="M805.0,310.0 L979.0,310.0" fill="none" stroke="#5b2a3c" stroke-width="2" marker-end="url(#a-flow)"/>
+<text x="892.0" y="304.0" font-size="11" fill="#5b2a3c" font-style="italic" text-anchor="start">changes</text>
+<rect x="199.0" y="133.0" width="138" height="98" rx="9" fill="#e6f3eb" stroke="#2e7d4f" stroke-width="1.8"/>
+<circle cx="201.0" cy="135.0" r="11" fill="#5b2a3c"/><text x="201.0" y="139.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="700">1</text>
+<text x="209.0" y="153.0" font-size="12.5" font-weight="700" fill="#2a1a20">Customer visits /</text>
+<text x="209.0" y="168.0" font-size="12.5" font-weight="700" fill="#2a1a20">calls</text>
+<text x="209.0" y="185.0" font-size="10.3" fill="#555">Search by name, mobile,</text>
+<text x="209.0" y="197.5" font-size="10.3" fill="#555">family, bill no. · no</text>
+<text x="209.0" y="210.0" font-size="10.3" fill="#555">duplicates</text>
+<text x="329.0" y="224.0" font-size="10" fill="#2e7d4f" text-anchor="end" font-weight="600">§5</text>
+<rect x="355.0" y="261.0" width="138" height="98" rx="9" fill="#e6f3eb" stroke="#2e7d4f" stroke-width="1.8"/>
+<circle cx="357.0" cy="263.0" r="11" fill="#5b2a3c"/><text x="357.0" y="267.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="700">2</text>
+<text x="365.0" y="281.0" font-size="12.5" font-weight="700" fill="#2a1a20">Blouse / suit /</text>
+<text x="365.0" y="296.0" font-size="12.5" font-weight="700" fill="#2a1a20">service bill</text>
+<text x="365.0" y="313.0" font-size="10.3" fill="#555">BL &amp; ST books · articles</text>
+<text x="365.0" y="325.5" font-size="10.3" fill="#555">· charges from presets</text>
+<text x="485.0" y="352.0" font-size="10" fill="#2e7d4f" text-anchor="end" font-weight="600">§6</text>
+<rect x="511.0" y="261.0" width="138" height="98" rx="9" fill="#e6f3eb" stroke="#2e7d4f" stroke-width="1.8"/>
+<circle cx="513.0" cy="263.0" r="11" fill="#5b2a3c"/><text x="513.0" y="267.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="700">3</text>
+<text x="521.0" y="281.0" font-size="12.5" font-weight="700" fill="#2a1a20">Garment file</text>
+<text x="521.0" y="298.0" font-size="10.3" fill="#555">Measurements (chart /</text>
+<text x="521.0" y="310.5" font-size="10.3" fill="#555">diagram) · design ·</text>
+<text x="521.0" y="323.0" font-size="10.3" fill="#555">fabric · instructions ·</text>
+<text x="521.0" y="335.5" font-size="10.3" fill="#555">belongings</text>
+<text x="641.0" y="352.0" font-size="10" fill="#2e7d4f" text-anchor="end" font-weight="600">§8–11</text>
+<rect x="667.0" y="261.0" width="138" height="98" rx="9" fill="#fdf2dc" stroke="#b7791f" stroke-width="1.8"/>
+<circle cx="669.0" cy="263.0" r="11" fill="#5b2a3c"/><text x="669.0" y="267.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="700">4</text>
+<text x="677.0" y="281.0" font-size="12.5" font-weight="700" fill="#2a1a20">Preview → issue</text>
+<text x="677.0" y="296.0" font-size="12.5" font-weight="700" fill="#2a1a20">e-bill</text>
+<text x="677.0" y="313.0" font-size="10.3" fill="#555">PDF · print · WhatsApp ·</text>
+<text x="677.0" y="325.5" font-size="10.3" fill="#555">versions</text>
+<text x="797.0" y="352.0" font-size="10" fill="#b7791f" text-anchor="end" font-weight="600">§7</text>
+<rect x="979.0" y="261.0" width="138" height="98" rx="9" fill="#e6f3eb" stroke="#2e7d4f" stroke-width="1.8"/>
+<text x="989.0" y="281.0" font-size="12.5" font-weight="700" fill="#2a1a20">Amend the bill</text>
+<text x="989.0" y="298.0" font-size="10.3" fill="#555">Add garments · charges ·</text>
+<text x="989.0" y="310.5" font-size="10.3" fill="#555">cancel item → revised</text>
+<text x="989.0" y="323.0" font-size="10.3" fill="#555">bill</text>
+<text x="1109.0" y="352.0" font-size="10" fill="#2e7d4f" text-anchor="end" font-weight="600">§6</text>
+<rect x="667.0" y="389.0" width="138" height="98" rx="9" fill="#e6f3eb" stroke="#2e7d4f" stroke-width="1.8"/>
+<circle cx="669.0" cy="391.0" r="11" fill="#5b2a3c"/><text x="669.0" y="395.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="700">5</text>
+<text x="677.0" y="409.0" font-size="12.5" font-weight="700" fill="#2a1a20">Material checklist</text>
+<text x="677.0" y="424.0" font-size="12.5" font-weight="700" fill="#2a1a20">→ bundle</text>
+<text x="677.0" y="441.0" font-size="10.3" fill="#555">Required → swatch →</text>
+<text x="677.0" y="453.5" font-size="10.3" fill="#555">received → in bundle ·</text>
+<text x="677.0" y="466.0" font-size="10.3" fill="#555">labels · from stock</text>
+<text x="797.0" y="480.0" font-size="10" fill="#2e7d4f" text-anchor="end" font-weight="600">§13, §18</text>
+<rect x="823.0" y="389.0" width="138" height="98" rx="9" fill="#fdf2dc" stroke="#b7791f" stroke-width="1.8"/>
+<circle cx="825.0" cy="391.0" r="11" fill="#5b2a3c"/><text x="825.0" y="395.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="700">6</text>
+<text x="833.0" y="409.0" font-size="12.5" font-weight="700" fill="#2a1a20">Pre-stitching</text>
+<text x="833.0" y="426.0" font-size="10.3" fill="#555">Paper / khaka ·</text>
+<text x="833.0" y="438.5" font-size="10.3" fill="#555">embroidery · dyeing ·</text>
+<text x="833.0" y="451.0" font-size="10.3" fill="#555">fabric purchase</text>
+<text x="953.0" y="480.0" font-size="10" fill="#b7791f" text-anchor="end" font-weight="600">§13</text>
+<rect x="979.0" y="389.0" width="138" height="98" rx="9" fill="#fdf2dc" stroke="#b7791f" stroke-width="1.8"/>
+<text x="989.0" y="409.0" font-size="12.5" font-weight="700" fill="#2a1a20">Lining book</text>
+<text x="989.0" y="426.0" font-size="10.3" fill="#555">Swatch → lining received</text>
+<text x="989.0" y="438.5" font-size="10.3" fill="#555">· metres × rate</text>
+<text x="1109.0" y="480.0" font-size="10" fill="#b7791f" text-anchor="end" font-weight="600">§19</text>
+<rect x="511.0" y="645.0" width="138" height="98" rx="9" fill="#e6f3eb" stroke="#2e7d4f" stroke-width="1.8"/>
+<circle cx="513.0" cy="647.0" r="11" fill="#5b2a3c"/><text x="513.0" y="651.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="700">7</text>
+<text x="521.0" y="665.0" font-size="12.5" font-weight="700" fill="#2a1a20">Delivery planner</text>
+<text x="521.0" y="682.0" font-size="10.3" fill="#555">Created from the delivery</text>
+<text x="521.0" y="694.5" font-size="10.3" fill="#555">date · promised date kept</text>
+<text x="641.0" y="736.0" font-size="10" fill="#2e7d4f" text-anchor="end" font-weight="600">§12</text>
+<rect x="667.0" y="645.0" width="138" height="98" rx="9" fill="#fdf2dc" stroke="#b7791f" stroke-width="1.8"/>
+<circle cx="669.0" cy="647.0" r="11" fill="#5b2a3c"/><text x="669.0" y="651.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="700">8</text>
+<text x="677.0" y="665.0" font-size="12.5" font-weight="700" fill="#2a1a20">Blouse / suit</text>
+<text x="677.0" y="680.0" font-size="12.5" font-weight="700" fill="#2a1a20">allocation</text>
+<text x="677.0" y="697.0" font-size="10.3" fill="#555">Delivery − 6 days · bulk</text>
+<text x="677.0" y="709.5" font-size="10.3" fill="#555">allocate · masters</text>
+<text x="797.0" y="736.0" font-size="10" fill="#b7791f" text-anchor="end" font-weight="600">§12, §14</text>
+<rect x="823.0" y="645.0" width="138" height="98" rx="9" fill="#e6f3eb" stroke="#2e7d4f" stroke-width="1.8"/>
+<circle cx="825.0" cy="647.0" r="11" fill="#5b2a3c"/><text x="825.0" y="651.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="700">9</text>
+<text x="833.0" y="665.0" font-size="12.5" font-weight="700" fill="#2a1a20">Master register</text>
+<text x="833.0" y="682.0" font-size="10.3" fill="#555">Cutting → stitching →</text>
+<text x="833.0" y="694.5" font-size="10.3" fill="#555">finishing → pressing</text>
+<text x="953.0" y="736.0" font-size="10" fill="#2e7d4f" text-anchor="end" font-weight="600">§14</text>
+<rect x="979.0" y="645.0" width="138" height="98" rx="9" fill="#e6f3eb" stroke="#2e7d4f" stroke-width="1.8"/>
+<circle cx="981.0" cy="647.0" r="11" fill="#5b2a3c"/><text x="981.0" y="651.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="700">10</text>
+<text x="989.0" y="665.0" font-size="12.5" font-weight="700" fill="#2a1a20">Master submission</text>
+<text x="989.0" y="682.0" font-size="10.3" fill="#555">Received back · condition</text>
+<text x="989.0" y="694.5" font-size="10.3" fill="#555">· not yet ready</text>
+<text x="1109.0" y="736.0" font-size="10" fill="#2e7d4f" text-anchor="end" font-weight="600">§16</text>
+<rect x="823.0" y="517.0" width="138" height="98" rx="9" fill="#fdf2dc" stroke="#b7791f" stroke-width="1.8"/>
+<text x="833.0" y="537.0" font-size="12.5" font-weight="700" fill="#2a1a20">Outward slip</text>
+<text x="833.0" y="554.0" font-size="10.3" fill="#555">Bulk · embroidery,</text>
+<text x="833.0" y="566.5" font-size="10.3" fill="#555">dyeing, hemming, fall &amp;</text>
+<text x="833.0" y="579.0" font-size="10.3" fill="#555">pico, outside alterations</text>
+<text x="953.0" y="608.0" font-size="10" fill="#b7791f" text-anchor="end" font-weight="600">§15</text>
+<rect x="979.0" y="517.0" width="138" height="98" rx="9" fill="#fdf2dc" stroke="#b7791f" stroke-width="1.8"/>
+<text x="989.0" y="537.0" font-size="12.5" font-weight="700" fill="#2a1a20">Inward</text>
+<text x="989.0" y="554.0" font-size="10.3" fill="#555">Partial receipt · rest</text>
+<text x="989.0" y="566.5" font-size="10.3" fill="#555">stays pending · actual</text>
+<text x="989.0" y="579.0" font-size="10.3" fill="#555">charge</text>
+<text x="1109.0" y="608.0" font-size="10" fill="#b7791f" text-anchor="end" font-weight="600">§15</text>
+<rect x="1135.0" y="773.0" width="138" height="98" rx="9" fill="#fdf2dc" stroke="#b7791f" stroke-width="1.8"/>
+<circle cx="1137.0" cy="775.0" r="11" fill="#5b2a3c"/><text x="1137.0" y="779.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="700">11</text>
+<text x="1145.0" y="793.0" font-size="12.5" font-weight="700" fill="#2a1a20">Quality check</text>
+<text x="1145.0" y="810.0" font-size="10.3" fill="#555">Checklist · fail → master</text>
+<text x="1145.0" y="822.5" font-size="10.3" fill="#555">with new deadline</text>
+<text x="1265.0" y="864.0" font-size="10" fill="#b7791f" text-anchor="end" font-weight="600">§16</text>
+<rect x="1291.0" y="773.0" width="138" height="98" rx="9" fill="#fdf2dc" stroke="#b7791f" stroke-width="1.8"/>
+<circle cx="1293.0" cy="775.0" r="11" fill="#5b2a3c"/><text x="1293.0" y="779.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="700">12</text>
+<text x="1301.0" y="793.0" font-size="12.5" font-weight="700" fill="#2a1a20">Packing</text>
+<text x="1301.0" y="810.0" font-size="10.3" fill="#555">Package no. · shelf ·</text>
+<text x="1301.0" y="822.5" font-size="10.3" fill="#555">belongings · bill copy</text>
+<text x="1421.0" y="864.0" font-size="10" fill="#b7791f" text-anchor="end" font-weight="600">§16</text>
+<rect x="1447.0" y="133.0" width="138" height="98" rx="9" fill="#fdf2dc" stroke="#b7791f" stroke-width="1.8"/>
+<circle cx="1449.0" cy="135.0" r="11" fill="#5b2a3c"/><text x="1449.0" y="139.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="700">13</text>
+<text x="1457.0" y="153.0" font-size="12.5" font-weight="700" fill="#2a1a20">Notify customer</text>
+<text x="1457.0" y="170.0" font-size="10.3" fill="#555">WhatsApp templates · call</text>
+<text x="1457.0" y="182.5" font-size="10.3" fill="#555">log</text>
+<text x="1577.0" y="224.0" font-size="10" fill="#b7791f" text-anchor="end" font-weight="600">§17</text>
+<rect x="1603.0" y="133.0" width="138" height="98" rx="9" fill="#fdf2dc" stroke="#b7791f" stroke-width="1.8"/>
+<circle cx="1605.0" cy="135.0" r="11" fill="#5b2a3c"/><text x="1605.0" y="139.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="700">14</text>
+<text x="1613.0" y="153.0" font-size="12.5" font-weight="700" fill="#2a1a20">Trial &amp; alterations</text>
+<text x="1613.0" y="170.0" font-size="10.3" fill="#555">Minor / major / repeat ·</text>
+<text x="1613.0" y="182.5" font-size="10.3" fill="#555">free or paid</text>
+<text x="1733.0" y="224.0" font-size="10" fill="#b7791f" text-anchor="end" font-weight="600">§17</text>
+<rect x="1603.0" y="773.0" width="138" height="98" rx="9" fill="#fdf2dc" stroke="#b7791f" stroke-width="1.8"/>
+<circle cx="1605.0" cy="775.0" r="11" fill="#5b2a3c"/><text x="1605.0" y="779.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="700">15</text>
+<text x="1613.0" y="793.0" font-size="12.5" font-weight="700" fill="#2a1a20">Delivery</text>
+<text x="1613.0" y="810.0" font-size="10.3" fill="#555">Collection or home</text>
+<text x="1613.0" y="822.5" font-size="10.3" fill="#555">(Porter) · full / partial</text>
+<text x="1733.0" y="864.0" font-size="10" fill="#b7791f" text-anchor="end" font-weight="600">§17</text>
+<rect x="355.0" y="901.0" width="138" height="98" rx="9" fill="#e6f3eb" stroke="#2e7d4f" stroke-width="1.8"/>
+<text x="365.0" y="921.0" font-size="12.5" font-weight="700" fill="#2a1a20">Customer payments</text>
+<text x="365.0" y="938.0" font-size="10.3" fill="#555">Advance · instalments</text>
+<text x="365.0" y="950.5" font-size="10.3" fill="#555">split across BL / ST ·</text>
+<text x="365.0" y="963.0" font-size="10.3" fill="#555">credit · refund</text>
+<text x="485.0" y="992.0" font-size="10" fill="#2e7d4f" text-anchor="end" font-weight="600">§20</text>
+<rect x="979.0" y="901.0" width="138" height="98" rx="9" fill="#fdf2dc" stroke="#b7791f" stroke-width="1.8"/>
+<text x="989.0" y="921.0" font-size="12.5" font-weight="700" fill="#2a1a20">Wages &amp; salaries</text>
+<text x="989.0" y="938.0" font-size="10.3" fill="#555">Masters weekly (work</text>
+<text x="989.0" y="950.5" font-size="10.3" fill="#555">done) · staff monthly ·</text>
+<text x="989.0" y="963.0" font-size="10.3" fill="#555">advances</text>
+<text x="1109.0" y="992.0" font-size="10" fill="#b7791f" text-anchor="end" font-weight="600">§21</text>
+<rect x="1135.0" y="901.0" width="138" height="98" rx="9" fill="#f2f2f2" stroke="#8a8a8a" stroke-width="1.8" stroke-dasharray="5 3"/>
+<text x="1145.0" y="921.0" font-size="12.5" font-weight="700" fill="#2a1a20">Artisan &amp; supplier</text>
+<text x="1145.0" y="936.0" font-size="12.5" font-weight="700" fill="#2a1a20">payments</text>
+<text x="1145.0" y="953.0" font-size="10.3" fill="#555">Artisan ledger · lining</text>
+<text x="1145.0" y="965.5" font-size="10.3" fill="#555">monthly · material</text>
+<text x="1145.0" y="978.0" font-size="10.3" fill="#555">purchases</text>
+<text x="1265.0" y="992.0" font-size="10" fill="#8a8a8a" text-anchor="end" font-weight="600">§19, §21</text>
+<rect x="1447.0" y="901.0" width="138" height="98" rx="9" fill="#fdf2dc" stroke="#b7791f" stroke-width="1.8"/>
+<circle cx="1449.0" cy="903.0" r="11" fill="#5b2a3c"/><text x="1449.0" y="907.0" font-size="11" fill="#fff" text-anchor="middle" font-weight="700">16</text>
+<text x="1457.0" y="921.0" font-size="12.5" font-weight="700" fill="#2a1a20">Daily cashbook</text>
+<text x="1457.0" y="938.0" font-size="10.3" fill="#555">Cash · UPI · card · bank</text>
+<text x="1457.0" y="950.5" font-size="10.3" fill="#555">· cheque → count → close</text>
+<text x="1577.0" y="992.0" font-size="10" fill="#b7791f" text-anchor="end" font-weight="600">§22</text>
+<rect x="190" y="1028" width="1560" height="30" rx="6" fill="#efe6ea"/>
+<text x="970.0" y="1048" font-size="12.5" fill="#5b2a3c" text-anchor="middle" font-weight="600">Common records (§24): customer · order · garment · material · transaction — entered once · every register printable (§23) · central database &amp; backups (§25)</text>
+<rect x="24" y="1080" width="28" height="18" rx="4" fill="#e6f3eb" stroke="#2e7d4f" stroke-width="1.6"/><text x="60" y="1094" font-size="12.5" fill="#333">Built</text>
+<rect x="164" y="1080" width="28" height="18" rx="4" fill="#fdf2dc" stroke="#b7791f" stroke-width="1.6"/><text x="200" y="1094" font-size="12.5" fill="#333">Partly built</text>
+<rect x="304" y="1080" width="28" height="18" rx="4" fill="#f2f2f2" stroke="#8a8a8a" stroke-width="1.6" stroke-dasharray="5 3"/><text x="340" y="1094" font-size="12.5" fill="#333">Not built</text>
+<path d="M444,1089 L484,1089" stroke="#5b2a3c" stroke-width="2" marker-end="url(#a-flow)"/><text x="494" y="1094" font-size="12.5" fill="#333">Garment moves</text>
+<path d="M644,1089 L684,1089" stroke="#b3261e" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#a-back)"/><text x="694" y="1094" font-size="12.5" fill="#333">Sent back (rework)</text>
+<path d="M844,1089 L884,1089" stroke="#2c6e8f" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#a-money)"/><text x="894" y="1094" font-size="12.5" fill="#333">Money / ledger entry</text>
+<path d="M1044,1089 L1084,1089" stroke="#7a7a7a" stroke-width="2" stroke-dasharray="2 3" marker-end="url(#a-data)"/><text x="1094" y="1094" font-size="12.5" fill="#333">Created automatically</text>
+<text x="24" y="1124" font-size="12" fill="#666">Status checked against the v4 build on 15-12-2026. Details per point: docs/requirements/REQUIREMENTS-REGISTER.md</text>
+</svg>
