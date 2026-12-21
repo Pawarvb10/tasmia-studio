@@ -402,5 +402,29 @@ cr(36, RPT, 'Analytics: salary outflow by role and payments by vendor, 2–3 mon
 cr(37, RPT, 'Owner payment report: weekly and monthly outflow (salaries, vendors, expenses)', 'N', 'new 10.2')
 cr(38, AU, 'Removed modules switched off in settings (code kept)', 'N', '11.3')
 
+# ---------------------------------------------------------------------------------------------
+# CR-1 build (branch build/cr1, 22-12-2026): statuses after the build. PRDs approved by Vishal Pawar in chat.
+# ---------------------------------------------------------------------------------------------
+CR_BUILT = {
+ 1: ('B', 'Built: dashboard buttons; Allocate work hidden.'), 2: ('B', 'Built.'), 3: ('B', 'Built: each article gets its own BL / ST number on save.'),
+ 4: ('B', 'Built: type-ahead for customer and article.'), 5: ('B', 'Built with a demo work-item list (Settings → Work items) until the client sends theirs.'),
+ 6: ('B', 'Built: Customer / Studio / Mixed; studio fabric as a "Fabric" work item.'), 7: ('B', 'Built: printed in the bill notes.'), 8: ('B', 'Built.'),
+ 9: ('B', 'Built.'), 10: ('B', 'Built: approval tick on the job card; sketch / photos / khaka stay on the job card page as in v4.'), 11: ('B', 'Built: not asked on the job card.'),
+ 12: ('B', 'Built.'), 13: ('B', 'Built: TD-0001 onwards, prefix in Settings (owner).'), 14: ('B', 'Built: generate panel on the bill.'),
+ 15: ('B', 'Built: (U) on the line, own date in notes, "Urgent order" when all urgent.'), 16: ('B', 'Built: old bill cancelled and kept, next number issued, payments carried over.'),
+ 17: ('B', 'Built.'), 18: ('B', 'Built.'), 19: ('B', 'Built: Women Top 34 fields; Men chart split at Ready Waist.'), 20: ('B', 'Built for new customers; existing customers defaulted from their primary member.'),
+ 21: ('B', 'Built: saved per customer with versions; existing article-wise sets merged by name.'),
+ 22: ('P', 'Built for new customers (linked by relation). Existing family members kept inside their customer; a one-time split can be done on request.'),
+ 23: ('B', 'Built.'), 24: ('P', 'Split works across one customer\'s bills; splitting across relatives\' bills still to build.'),
+ 25: ('B', 'Built: week board by internal date, by-article and by-bill views.'), 26: ('B', 'Built.'), 27: ('B', 'Built.'), 28: ('B', 'Built: Mark delivered on the bill.'),
+ 29: ('B', 'Built: owner-only uploads on the Salary master tab.'), 30: ('B', 'Built.'), 31: ('B', 'Built.'), 32: ('B', 'Built: Vendor payments tab.'), 33: ('B', 'Built: advance filled in automatically.'),
+ 34: ('B', 'Built; uses the logo in Settings — the Tasmia logo file is still awaited.'), 35: ('B', 'Built: shown on the dashboard and the wages page.'),
+ 36: ('B', 'Built: added below the v4 owner reports.'), 37: ('B', 'Built.'), 38: ('B', 'Built: Settings → Work items & bill no.'),
+}
+for x in R:
+    if x['id'].startswith('CR1.'):
+        n = int(x['id'].split('.')[1])
+        if n in CR_BUILT: x['st'], x['note'] = CR_BUILT[n]
+
 def sortkey(i):
     a = i.replace('CR1.', '100.').split('.'); return [int(p) for p in a]

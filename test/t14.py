@@ -8,6 +8,7 @@ async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
     pg,errs=await start(b)
+    await pg.evaluate("ST().cr1Off=false;render()")  # v4 regression: removed modules switched back on (PRD 11.3)
     for v in ['masters','qc','outside','lining']:
       await pg.goto(F+'#'+v); await pg.wait_for_timeout(300); await pg.screenshot(path=S+'p_'+v+'.png',full_page=True)
       print(v, await ev(pg,"/undefined|NaN/.test(document.querySelector('main').innerText)"))

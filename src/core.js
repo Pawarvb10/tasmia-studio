@@ -4,7 +4,7 @@
    core.js : utilities, permissions, storage (local + central), change
              history, media files, downloads, PDF engine
    ===================================================================== */
-const APP_VERSION = '4.0';
+const APP_VERSION = '4.1';
 const STORE = 'boutique_o2b_v3';
 const CPLX = {Simple: 1, Medium: 1.5, Heavy: 2, Couture: 3};
 let DB = null;            // in-memory data
