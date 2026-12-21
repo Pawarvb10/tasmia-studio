@@ -2,7 +2,7 @@
 # Run: python3 docs/requirements/make_tracker.py  → docs/requirements/Tasmia-Studio-Project-Tracker.xlsx
 import sys, os
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
-from register import R, MODULES, ACCEPT, LABEL
+from register import R, MODULES, ACCEPT, LABEL, sortkey
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.formatting.rule import CellIsRule, FormulaRule
@@ -18,8 +18,8 @@ def font(**k): return Font(name=F, **k)
 HEAD = PatternFill('solid', fgColor=PLUM); INPUT = PatternFill('solid', fgColor='FFF2CC'); LIGHT = PatternFill('solid', fgColor='F4EEF1')
 thin = Side(style='thin', color='D9CFD4'); BOX = Border(left=thin, right=thin, top=thin, bottom=thin)
 WRAP = Alignment(wrap_text=True, vertical='top'); CENTER = Alignment(horizontal='center', vertical='top', wrap_text=True)
-STATUS = ['Built', 'Partly built', 'Not built', 'Needs clarification']
-SCOL = {'Built': 'D8EFE0', 'Partly built': 'FCEBC8', 'Not built': 'EDEDED', 'Needs clarification': 'F9D6D3'}
+STATUS = ['Built', 'Partly built', 'Not built', 'Needs clarification', 'Removed by client (CR-1)']
+SCOL = {'Built': 'D8EFE0', 'Partly built': 'FCEBC8', 'Not built': 'EDEDED', 'Needs clarification': 'F9D6D3', 'Removed by client (CR-1)': 'DDD5DA'}
 PRIORITY = {  # client §26
  'Data security': 'Critical', 'Orders & billing': 'Critical', 'Customers & CRM': 'Critical', 'Access & users': 'Critical',
  'Measurements': 'High', 'Garment file & design': 'High', 'Printing & export': 'High', 'Planners': 'High', 'Production & QC': 'High',
@@ -41,7 +41,7 @@ wb = Workbook()
 ws = wb.active; ws.title = 'Read me'
 ws.column_dimensions['A'].width = 3; ws.column_dimensions['B'].width = 28; ws.column_dimensions['C'].width = 96
 ws['B2'] = 'Tasmia Designers · Studio software — project tracker'; ws['B2'].font = font(bold=True, size=16, color=PLUM)
-ws['B3'] = 'Status of every point in the requirements document of 28-11-2026, module by module. Checked against software version 4 on 15-12-2026.'; ws['B3'].font = font(size=10, color='555555')
+ws['B3'] = 'Status of every point in the requirements document of 28-11-2026 and Change request 1 (22-12-2026), module by module. Checked against software version 4.'; ws['B3'].font = font(size=10, color='555555')
 rows = [
  ('How to use', ''),
  ('Dashboard', 'Module-wise completeness, pending work and points waiting for your clarification, with charts. Updates automatically.'),
@@ -56,7 +56,9 @@ rows = [
  ('Partly built', 'Works, but something the document asks for is missing (see Notes).'),
  ('Not built', 'Not started yet.'),
  ('Needs clarification', 'We need your answer (see Clarifications) before building it.'),
- ('% complete', '(Built + half of Partly built) ÷ number of points. It shows how much of the document is covered, not days of work left.'),
+ ('Removed by client (CR-1)', 'Taken out in your feedback of 22-12-2026. Hidden in the software (not deleted) and left out of % complete.'),
+ ('CR1.n points', 'New points from your feedback of 22-12-2026 (job card, invoice, gender-wise measurements, manual pay, reports).'),
+ ('% complete', '(Built + half of Partly built) ÷ active points (removed points not counted). It shows how much of the document is covered, not days of work left.'),
  ('', ''),
  ('Example of feedback', 'Requirements sheet, row 6.5 → Your decision: "Change needed"; Your feedback: "Alterations should have their own AL book starting at AL-101."'),
  ('Demo', 'Open the demo link, click "Load demo studio", sign in as Owner with PIN 1111.'),
@@ -74,9 +76,9 @@ wr = wb.create_sheet('Requirements')
 cols = ['ID', 'Module', 'Client section', 'Requirement (from the document)', 'Status', 'Priority (§26)', 'PRD', 'Notes from development team', 'Question for Tasmia',
         'Your decision', 'Your feedback', 'Feedback date', 'Team response']
 header(wr, 1, cols, [7, 22, 9, 58, 15, 11, 10, 46, 40, 16, 40, 13, 34])
-RR = sorted(R, key=lambda x: [int(p) for p in x['id'].split('.')])
+RR = sorted(R, key=lambda x: sortkey(x['id']))
 for i, x in enumerate(RR, 2):
-    vals = [x['id'], x['mod'], '§' + x['id'].split('.')[0], x['req'], LABEL[x['st']], PRIORITY[x['mod']], x['prd'], x['note'], x['q'], None, None, None, None]
+    vals = [x['id'], x['mod'], ('CR-1' if x['id'].startswith('CR') else '§' + x['id'].split('.')[0]), x['req'], LABEL[x['st']], PRIORITY[x['mod']], x['prd'], x['note'], x['q'], None, None, None, None]
     for j, v in enumerate(vals, 1):
         c = wr.cell(i, j, v); c.font = font(size=9.5); c.alignment = WRAP; c.border = BOX
         if j >= 10 and j <= 12: c.fill = INPUT
@@ -93,31 +95,31 @@ wd = wb.create_sheet('Dashboard', 1)
 wd.sheet_view.showGridLines = False
 wd['A1'] = 'Module-wise completeness'; wd['A1'].font = font(bold=True, size=15, color=PLUM)
 wd['A2'] = 'Counts come from the Requirements sheet and update when a status changes.'; wd['A2'].font = font(size=9.5, color='666666')
-dcols = ['Module', 'Client section', 'Priority (§26)', 'Points', 'Built', 'Partly built', 'Not built', 'Needs clarification', '% complete', 'Pending (not fully built)', 'Questions open', 'Your feedback received']
-header(wd, 4, dcols, [34, 12, 12, 8, 8, 10, 9, 13, 11, 12, 11, 12])
+dcols = ['Module', 'Client section', 'Priority (§26)', 'Active points', 'Built', 'Partly built', 'Not built', 'Needs clarification', 'Removed by client (CR-1)', '% complete', 'Pending (not fully built)', 'Questions open', 'Your feedback received']
+header(wd, 4, dcols, [34, 12, 12, 9, 8, 10, 9, 13, 12, 11, 12, 11, 12])
 for i, (m, sec) in enumerate(MODULES, 5):
     q = f'Requirements!$B$2:$B${nR},$A{i}'
-    vals = [m, sec, PRIORITY[m], f'=COUNTIFS(Requirements!$B$2:$B${nR},$A{i})']
+    vals = [m, sec, PRIORITY[m], f'=COUNTIFS(Requirements!$B$2:$B${nR},$A{i})-I{i}']
     for k, s in enumerate(STATUS): vals.append(f'=COUNTIFS({q},Requirements!$E$2:$E${nR},"{s}")')
-    vals += [f'=IF(D{i}=0,0,(E{i}+0.5*F{i})/D{i})', f'=F{i}+G{i}+H{i}', f'=COUNTIFS({q},Requirements!$I$2:$I${nR},"?*")', f'=COUNTIFS({q},Requirements!$K$2:$K${nR},"?*")']
+    vals += [f'=IF(D{i}=0,"removed",(E{i}+0.5*F{i})/D{i})', f'=F{i}+G{i}+H{i}', f'=COUNTIFS({q},Requirements!$I$2:$I${nR},"?*")', f'=COUNTIFS({q},Requirements!$K$2:$K${nR},"?*")']
     for j, v in enumerate(vals, 1):
         c = wd.cell(i, j, v); c.font = font(size=10); c.border = BOX; c.alignment = Alignment(vertical='center', wrap_text=j <= 2)
         if j >= 4: c.alignment = Alignment(horizontal='center', vertical='center')
-    wd.cell(i, 9).number_format = '0%'
+    wd.cell(i, 10).number_format = '0%'
 last = 4 + len(MODULES); t = last + 1
 wd.cell(t, 1, 'Total').font = font(bold=True, size=10)
-for j, L in zip(range(4, 13), 'DEFGHIJKL'):
-    c = wd.cell(t, j, f'=SUM({L}5:{L}{last})' if L != 'I' else f'=IF(D{t}=0,0,(E{t}+0.5*F{t})/D{t})')
+for j, L in zip(range(4, 14), 'DEFGHIJKLM'):
+    c = wd.cell(t, j, f'=SUM({L}5:{L}{last})' if L != 'J' else f'=IF(D{t}=0,0,(E{t}+0.5*F{t})/D{t})')
     c.font = font(bold=True, size=10); c.alignment = Alignment(horizontal='center'); c.border = BOX; c.fill = LIGHT
-wd.cell(t, 1).fill = LIGHT; wd.cell(t, 9).number_format = '0%'
-for col, s in zip('EFGH', STATUS):
-    wd[f'{col}4'].fill = PatternFill('solid', fgColor={'Built': '2E7D4F', 'Partly built': 'B7791F', 'Not built': '7A7A7A', 'Needs clarification': 'B3261E'}[s])
-wd.conditional_formatting.add(f'I5:I{last}', CellIsRule(operator='greaterThanOrEqual', formula=['0.85'], fill=PatternFill('solid', fgColor='D8EFE0')))
-wd.conditional_formatting.add(f'I5:I{last}', CellIsRule(operator='lessThan', formula=['0.6'], fill=PatternFill('solid', fgColor='F9D6D3')))
-wd.conditional_formatting.add(f'I5:I{last}', CellIsRule(operator='between', formula=['0.6', '0.8499'], fill=PatternFill('solid', fgColor='FCEBC8')))
+wd.cell(t, 1).fill = LIGHT; wd.cell(t, 10).number_format = '0%'
+for col, s in zip('EFGHI', STATUS):
+    wd[f'{col}4'].fill = PatternFill('solid', fgColor={'Built': '2E7D4F', 'Partly built': 'B7791F', 'Not built': '7A7A7A', 'Needs clarification': 'B3261E', 'Removed by client (CR-1)': '8C6A78'}[s])
+wd.conditional_formatting.add(f'J5:J{last}', CellIsRule(operator='greaterThanOrEqual', formula=['0.85'], fill=PatternFill('solid', fgColor='D8EFE0')))
+wd.conditional_formatting.add(f'J5:J{last}', CellIsRule(operator='lessThan', formula=['0.6'], fill=PatternFill('solid', fgColor='F9D6D3')))
+wd.conditional_formatting.add(f'J5:J{last}', CellIsRule(operator='between', formula=['0.6', '0.8499'], fill=PatternFill('solid', fgColor='FCEBC8')))
 # headline KPIs
 k = t + 2
-for j, (lab, f, fmt) in enumerate([('Overall complete', f'=I{t}', '0%'), ('Points', f'=D{t}', '0'), ('Built', f'=E{t}', '0'), ('Pending', f'=J{t}', '0'), ('Waiting for Tasmia', f'=K{t}', '0')]):
+for j, (lab, f, fmt) in enumerate([('Overall complete', f'=J{t}', '0%'), ('Active points', f'=D{t}', '0'), ('Built', f'=E{t}', '0'), ('Pending', f'=K{t}', '0'), ('Removed (CR-1)', f'=I{t}', '0')]):
     a = wd.cell(k, 1 + j * 2, lab); a.font = font(size=9, color='666666')
     b = wd.cell(k + 1, 1 + j * 2, f); b.font = font(bold=True, size=16, color=PLUM); b.number_format = fmt
 # charts
@@ -130,7 +132,7 @@ ch.y_axis.title = 'Points'; ch.x_axis.scaling.orientation = 'maxMin'; ch.x_axis.
 ch.roundedCorners = False; ch.legend.position = 'b'; ch.legend.overlay = False; ch.title.overlay = False; ch.x_axis.delete = False; ch.y_axis.delete = False; ch.y_axis.title.overlay = False
 wd.add_chart(ch, f'A{k + 4}')
 c2 = BarChart(); c2.type = 'bar'; c2.title = '% complete per module'
-c2.add_data(Reference(wd, min_col=9, min_row=4, max_row=last), titles_from_data=True)
+c2.add_data(Reference(wd, min_col=10, min_row=4, max_row=last), titles_from_data=True)
 c2.set_categories(Reference(wd, min_col=1, min_row=5, max_row=last))
 c2.series[0].graphicalProperties.solidFill = PLUM; c2.y_axis.number_format = '0%'; c2.y_axis.scaling.min = 0; c2.y_axis.scaling.max = 1
 c2.x_axis.scaling.orientation = 'maxMin'; c2.x_axis.tickLblSkip = 1; c2.height = 15; c2.width = 16; c2.legend = None

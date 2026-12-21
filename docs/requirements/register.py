@@ -328,3 +328,79 @@ ACCEPT = [  # §26 scenarios: (scenario, expected, status, evidence)
 ]
 
 LABEL = {'B': 'Built', 'P': 'Partly built', 'N': 'Not built', 'Q': 'Needs clarification'}
+
+# ---------------------------------------------------------------------------------------------
+# Change request 1 (client feedback of 22-12-2026) — see change-request-1-2026-12-22.md
+# R = removed by client (CR-1): hidden in the app, code kept. Not counted in % complete.
+# ---------------------------------------------------------------------------------------------
+LABEL['R'] = 'Removed by client (CR-1)'
+REMOVED = {
+ '4.2': 'Work allocation removed from the dashboard (CR-1).', '4.3': 'Material preparation removed (CR-1).',
+ '4.4': 'Pre-production tracking removed with material prep (CR-1).', '4.6': 'Master-wise production tracking removed (CR-1).',
+ '4.7': 'Submission / packing tracking removed; QC is now a manual pass / reject (CR1.26).',
+ '4.12': 'Quick actions replaced by the CR-1 dashboard buttons (CR1.1).',
+ '5.2': 'Replaced: one customer per person, linked by relation (CR1.22).',
+ '6.9': 'Replaced: work items clicked from a master, cost typed by hand (CR1.5).', '6.11': 'Replaced: no preset prices; every cost typed (CR1.5).',
+ '8.6': 'Master assignment and stages removed (CR-1).', '8.8': 'Location tracking removed (CR-1).',
+ '8.10': 'Submission / packing removed; QC pass / reject per article (CR1.26).',
+ '9.4': 'Replaced: gender-wise charts Women / Men × Top / Bottom (CR1.19).',
+ '10.3': 'Removed: specifications are kept on the uploaded design paper (CR1.11).',
+ '12.1': 'Replaced: one planner by internal date, date / article / order views (CR1.25).',
+ '12.4': 'Replaced: planner without masters, by internal date (CR1.25).',
+ '13.1': 'Material preparation removed (CR-1).', '13.2': 'Material preparation removed (CR-1).', '13.3': 'Material preparation removed (CR-1).',
+ '13.4': 'Material preparation removed (CR-1).', '13.5': 'Material preparation removed (CR-1).', '13.6': 'Bundle labels removed (CR-1).',
+ '13.7': 'Bundle tracking removed (CR-1).',
+ '14.1': 'Master register removed (CR-1).', '14.2': 'Allocation removed (CR-1).', '14.3': 'Allocation removed (CR-1).',
+ '14.5': 'Stage tracking removed (CR-1).', '14.6': 'Stage tracking removed (CR-1).', '14.7': 'Stage tracking removed (CR-1).', '14.8': 'Stage tracking removed (CR-1).',
+ '16.1': 'Hand-over records removed (CR-1).', '16.2': 'Hand-over records removed (CR-1).', '16.3': 'Replaced: QC is a pass / reject tick (CR1.26).',
+ '16.5': 'Packing removed (CR-1).', '16.6': 'Packing removed (CR-1).', '16.7': 'Packing removed (CR-1).',
+ '21.3': 'Replaced: unit-based pay typed by hand (CR1.30).', '24.3': 'Lining / outside tasks no longer auto-created (material prep removed).',
+}
+ANSWERED = {'7.5': 'WhatsApp Web (manual attach) accepted for now (CR-1 #9 of client notes).', '12.7': 'Urgent articles and orders are highlighted on the dashboard (CR1.27).'}
+for x in R:
+    if x['id'] in REMOVED: x['st'], x['note'], x['q'] = 'R', REMOVED[x['id']], ''
+    if x['id'] in ANSWERED: x['q'] = ''; x['note'] = (x['note'] + ' ' + ANSWERED[x['id']]).strip()
+
+def cr(n, mod, req, st, prd, note=''): r(f'CR1.{n}', mod, req, st, prd, note)
+D, B, C, G, M, P_, Pl, Pr, CP, SP, RPT, AU = 'Dashboard', 'Orders & billing', 'Customers & CRM', 'Garment file & design', 'Measurements', 'Production & QC', 'Planners', 'Printing & export', 'Customer payments', 'Salaries & supplier payments', 'Printing & export', 'Access & users'
+cr(1, D, 'Dashboard buttons: New job card — Blouse, New job card — Suit, Record payment, Outside work, Find customer; Allocate work hidden', 'P', 'new 01.1', 'Record payment and Find customer exist; job-card buttons and Outside work button to add.')
+cr(2, D, 'Day and date top left; "Good morning, <user name>"', 'P', '01.1', 'Date shown; greeting to use the signed-in user\'s name.')
+cr(3, B, 'Job card = one article; unique code on the BL / ST series (continues BL-2026, ST-1201)', 'N', 'new 04.1', 'Today the BL / ST number is the bill number.')
+cr(4, B, 'Select customer and article by smart search', 'P', 'new 04.1', 'Customer search exists; article dropdown to become searchable.')
+cr(5, B, 'Work items clicked from a master list; cost typed per unit; article itemised or one overall price', 'N', 'new 04.2', 'Waiting for the client\'s work-item list.')
+cr(6, B, 'Fabric per article: customer supplied / studio provides / mixed; fabric cost as a typed item', 'P', 'new 04.2', 'Fabric source exists per part; "mixed" and fabric cost line to add.')
+cr(7, B, 'Belongings taken, per article (free text, printed on the invoice)', 'P', 'new 04.2', 'Belongings register exists per bill.')
+cr(8, B, 'Urgent flag and delivery date per article', 'P', 'new 04.2', 'Urgent and delivery date exist per garment.')
+cr(9, B, 'Duplicate article: new job card pre-filled from an existing one', 'N', 'new 04.2')
+cr(10, G, 'Design section as is (sketch, photos, references, khaka, upload) with a customer-approval checkbox', 'P', '05.5', 'Design section exists; approval checkbox to confirm / add.')
+cr(11, G, 'Remove article specifications and fitting preferences from the job card', 'N', 'new 04.2')
+cr(12, B, 'Job card footer shows only articles & pieces, subtotal, payable (no costs or margins)', 'N', 'new 04.2', 'Today the order screen shows input cost and margin to the owner.')
+cr(13, B, 'Invoice per client per visit, numbered TD-0001 onwards; prefix configurable by the owner', 'N', 'new 04.3')
+cr(14, B, 'Generate invoice from job cards: generate / edit / preview; advance part / full / none; balance shown', 'P', 'new 04.3', 'Preview / issue / balance exist on the bill.')
+cr(15, B, 'Invoice-level committed delivery date; urgent articles marked "U" with their own date in the notes; "Urgent order" when all urgent', 'N', 'new 04.3')
+cr(16, B, 'Update invoice: cancels the old one, issues a new number, references kept both ways; payments carried over', 'N', 'new 04.3', 'Today revisions are numbered -R1, -R2.')
+cr(17, B, 'Discount kept; referral name and referral discount removed from the invoice', 'P', 'new 04.3', 'Discount exists; referral to remove.')
+cr(18, CP, 'Non-cash payments: transaction no., date and amount mandatory', 'B', '09.1')
+cr(19, M, 'Gender-wise charts: Women Top (Blouse + Kurti merged), Women Bottom, Men Top, Men Bottom (men\'s chart split); full chart always shown; images by gender', 'N', 'new 05.3')
+cr(20, C, 'Gender on the customer, pre-filled from salutation / relation; spouse chosen by hand', 'N', 'new 03.1')
+cr(21, M, 'Measurements saved per customer and pre-filled next visit; existing article-wise sets merged into the four charts', 'P', 'new 05.3', 'Re-use exists per article template.')
+cr(22, C, 'One customer per person, linked by relation (separate job cards, bills, measurements)', 'N', 'new 03.1', 'Today family members sit inside one customer.')
+cr(23, C, 'Same mobile within a family: warn but allow saving', 'B', '03.1')
+cr(24, CP, 'One payment split across several bills, including relatives\' bills', 'P', '09.1', 'Split works across one customer\'s bills.')
+cr(25, Pl, 'Planner: work due per day by internal date (delivery − 6); date-wise, article-wise, order-wise views; no masters', 'P', 'new 06.1', 'Delivery planner exists; internal-date views to add.')
+cr(26, P_, 'QC per article: pass, or reject with rework closure date; shows client and internal dates', 'P', 'new 07.2', 'QC pass / fail exists inside the hidden production flow.')
+cr(27, D, 'Needs attention: QC not done and internal date in next 2 days; rework closure in next 2 days; Monday holiday (Tuesday shown Sat / Sun); urgent highlighted', 'P', '01.1', 'Needs attention exists with different rules.')
+cr(28, B, 'Delivered tap on the invoice; delivered items leave the planner', 'P', 'new 07.4', 'Delivery is marked per garment today.')
+cr(29, AU, 'Employee KYC documents (PDF / JPG / PNG, up to 10 MB per file), owner-only', 'N', 'new 09.2')
+cr(30, SP, 'Weekly unit-based pay: units and amount typed − advance − leaves − other deductions = net', 'P', '09.2', 'Advance and deductions exist; leaves and manual units / amount to add.')
+cr(31, SP, 'Monthly fixed pay: fixed − advance − leaves − other deductions = net', 'P', '09.2', 'Leaves amount to add.')
+cr(32, SP, 'Vendors: manual total − advance paid − adjustments = net payable', 'P', 'new 09.4')
+cr(33, SP, 'Advances tracked with amount, date, mode, paid to; adjusted from pay', 'B', '09.2')
+cr(34, SP, 'Salary slip PDF with the Tasmia logo', 'N', '09.2', 'Waiting for the logo file.')
+cr(35, SP, 'Sunday 3 pm in-app reminder to the owner if weekly wages are not entered', 'N', '09.2')
+cr(36, RPT, 'Analytics: salary outflow by role and payments by vendor, 2–3 month trends', 'N', 'new 10.2')
+cr(37, RPT, 'Owner payment report: weekly and monthly outflow (salaries, vendors, expenses)', 'N', 'new 10.2')
+cr(38, AU, 'Removed modules switched off in settings (code kept)', 'N', '11.3')
+
+def sortkey(i):
+    a = i.replace('CR1.', '100.').split('.'); return [int(p) for p in a]
