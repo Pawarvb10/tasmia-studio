@@ -49,7 +49,9 @@ The client's [requirements document of 28-11-2026](requirements/client-requireme
 python3 build.py          # writes index.html from src/
 python3 test/t11.py       # every screen renders without errors
 python3 test/t12.py       # bills, payments, dedup, search, belongings
-python3 test/t14.py       # QC → rework → packing, outside work
+python3 test/t14.py       # v4 QC → rework → packing, outside work (switches the removed modules back on)
+python3 test/t15.py       # CR-1: every screen renders
+python3 test/t16.py       # CR-1: job card → TD bill → update → QC → delivered; wages with auto advance
 python3 test/capture_mockups.py   # re-capture docs/modules/*/mockups after a build
 ```
 

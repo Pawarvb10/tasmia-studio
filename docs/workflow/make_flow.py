@@ -1,7 +1,7 @@
 # Draws docs/workflow/process-flow.svg: the end-to-end studio process from the client document (28-11-2026),
 # one swim-lane per module, each step coloured by build status. Edit NODES / EDGES and re-run.
 import os
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'process-flow.svg')
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'process-flow-v4-baseline.svg')
 
 LANES = ['Customer & front desk', 'Orders & billing', 'Material prep & pre-production', 'Outside work',
          'Planners & production', 'QC, packing & delivery', 'Accounts']

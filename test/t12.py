@@ -7,6 +7,7 @@ async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
     pg,errs=await start(b)
+    await pg.evaluate("ST().cr1Off=false;render()")  # v4 regression: removed modules switched back on (PRD 11.3)
     pg.on('dialog', lambda d: asyncio.ensure_future(d.accept()))
     # --- new blouse bill
     await ev(pg,"newOrder('c_ayesha','','BL')"); await pg.wait_for_timeout(400)
