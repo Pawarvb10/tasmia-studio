@@ -53,7 +53,7 @@ Customer walks in → article → design finalised → measurements (or measurem
 - **Unit-based (weekly)**: number of units **and** the overall amount both typed by hand (each piece's rate differs with complexity; no rate master) − advance (editable) − leaves (manual amount) − other deductions = net payable.
 - **Fixed salary (monthly)**: fixed amount − advance (editable) − leaves (manual) − other deductions = net payable.
 - **Vendors**: total (manual) − advance paid − adjustments = net payable.
-- Advances tracked with amount, date, mode and who it was paid to, and adjusted as today.
+- Advances tracked with amount, date, mode and who it was paid to; the advance to adjust is **filled in automatically** from advances paid (editable).
 - Salary slips with the Tasmia logo (logo file to be shared).
 - **Reminder to the owner**: in-app notification on Sunday from 3 pm if weekly wages are not entered. Automatic WhatsApp sending would need the paid WhatsApp Business API and a scheduled service — not for now.
 
@@ -87,6 +87,9 @@ Customer walks in → article → design finalised → measurements (or measurem
 | 21 | Sunday reminder | In-app notification only, for now |
 | 22 | Planner date | Internal date (delivery − 6) always; client date shown at QC |
 | 23 | Rework in Needs attention | Yes — closure date within 2 days (Tuesday also shown on Sat / Sun) |
+| 24 | Bill format | **Keep the v4 bill format exactly** (header, bill to, order details with charge columns, summary, payment details, notes, footer). Only: TD bill number, one line per job card with its BL / ST code, "U" for urgent articles, referral removed |
+| 25 | Advance in wages / salaries | **Auto-filled from the advances already paid** (Advances register), still editable; the rest stays due |
+| 26 | Everything else | **No changes** to any other module or function, reports included. New outflow reports are added below the existing owner reports |
 
 ## Still to receive from the client
 - Master list of work items (Astaar, dyeing, laces, latkan, buttons, embroidery, stitching, fabric…).
