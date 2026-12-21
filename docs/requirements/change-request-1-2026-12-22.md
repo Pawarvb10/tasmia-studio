@@ -2,7 +2,7 @@
 
 Applies on top of the baseline [client requirements of 28-11-2026](client-requirements-2026-11-28.md). Points removed here are marked **"removed by client (CR-1)"** in the [requirements register](REQUIREMENTS-REGISTER.md), not "not built". New points from this change request carry IDs `CR1.n`.
 
-Status: **all questions answered (22-12-2026).** Next: mock-ups of the new screens for review → PRDs → build.
+Status: **all questions answered (22-12-2026).** Mock-ups for review: [Tasmia Studio — new screens after change request 1](https://claude.ai/artifact/EDP6frNCGGLr6hq6vHFPAX) (dashboard, job card, measurements, invoice, planner & QC, pay, reports). Next: owner's review of the mock-ups → PRDs → build.
 
 ## Phase I objective (client)
 Customer walks in → article → design finalised → measurements (or measurements first) → customer leaves with the bill, with no / part / full advance. The software must turn the job card into an invoice quickly and without mistakes.
