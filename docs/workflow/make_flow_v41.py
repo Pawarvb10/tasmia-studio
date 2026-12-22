@@ -20,7 +20,7 @@ NODES = {
  'trial':  (0, 8, 8, 'Trial & alterations', 'Minor / major / repeat · free or paid', 'P', '§17'),
  'deliv':  (2, 8, 9, 'Mark delivered', 'On the bill · QC-passed articles leave the planner', 'B', '§17'),
  'cpay':   (4, 3, 0, 'Customer payments', 'Advance at billing · instalments · split', 'P', '§20'),
- 'wages':  (4, 6, 0, 'Wages & salaries', 'Units + amount typed · advance auto-filled', 'B', '§21'),
+ 'wages':  (4, 6, 0, 'Wages & salaries', 'Units + amount typed · advance auto-filled · KYC documents', 'B', '§21'),
  'vend':   (4, 5, 0, 'Vendor payments', 'Total − advance (auto) − adjustments', 'B', '§19, §21'),
  'cash':   (4, 8, 10, 'Daily cashbook', 'Cash · UPI · card · bank · cheque → count → close', 'P', '§22'),
  'rep':    (4, 9, 0, 'Owner reports', 'v4 reports + outflow trends', 'B', '§23'),
