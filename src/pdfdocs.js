@@ -37,7 +37,7 @@ async function invoicePDF(iid){
   if(s.upiId || s.bank) doc.para(`Payment: ${s.upiId ? 'UPI ' + s.upiId + '   ' : ''}${s.bank || ''}`, 8.5, '#444444');
   doc.need(60); doc.y += 6; doc.line(doc.M, doc.y, doc.W - doc.M, doc.y, '#bbbbbb', 1); doc.y += 6;
   doc.text(doc.M, doc.y + 12, s.invoiceFooter || ('Thank you for choosing ' + s.shop + '!'), 12, true, '#7a2948'); doc.text(doc.W - doc.M, doc.y + 12, 'For ' + s.shop, 9.5, true, '#222222', 'right'); doc.y += 20;
-  if(s.terms) doc.para(s.terms, 7.5, '#666666');
+  if(s.terms) String(s.terms).split(/\n+/).map(t => t.trim()).filter(Boolean).forEach(t => doc.para(t, 7.5, '#666666'));   // CR-2: each term on its own line
   await openPDF(doc, `${i.no}-${slug(c.name || '')}.pdf`);
 }
 async function receiptPDF(oid, pid){

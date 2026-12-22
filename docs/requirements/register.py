@@ -426,5 +426,36 @@ for x in R:
         n = int(x['id'].split('.')[1])
         if n in CR_BUILT: x['st'], x['note'] = CR_BUILT[n]
 
+# ---------------------------------------------------------------------------------------------
+# Change request 2 (client feedback round 2, 22/23-12-2026; decisions by Vishal Pawar in chat)
+# ---------------------------------------------------------------------------------------------
+REMOVED2 = {**{f'15.{i}': 'Outside work removed by the client (CR-2). Vendor payments kept under Accounts (CR2.10).' for i in range(1, 10)},
+            **{f'18.{i}': 'Materials removed by the client (CR-2); studio fabric is a typed work item.' for i in range(1, 9)},
+            **{f'19.{i}': 'Lining book removed with Materials (CR-2); lining suppliers are paid through Vendor payments (CR2.10).' for i in range(1, 9)},
+            '5.7': 'Replaced: belongings typed per job card and printed on the bill (CR1.7); register hidden (CR2.14).',
+            **{f'11.{i}': 'Belongings register hidden (CR2.14); belongings typed per job card (CR1.7).' for i in (1, 2, 3, 4, 9)}}
+for x in R:
+    if x['id'] in REMOVED2: x['st'], x['note'], x['q'] = 'R', REMOVED2[x['id']], ''
+    if x['id'] == 'CR1.30': x['req'] = 'Weekly pay: amount typed − advance − leaves − other deductions = net (units removed in CR-2)'; x['note'] = 'Built; units removed (CR2.3).'
+    if x['id'] == 'CR1.32': x['note'] = 'Superseded by CR2.10 (Vendor payments page).'
+    if x['id'] == 'CR1.1': x['note'] = 'Built; Outside work button removed in CR-2.'
+def cr2(n, mod, req, st, prd, note=''): r(f'CR2.{n}', mod, req, st, prd, note)
+OP = 'Operations'
+cr2(1, 'Materials inventory', 'Materials menu (stock, lining book) not shown; code kept, switched off', 'B', '11.3', 'Dashboard stock tile and material alerts removed too.')
+cr2(2, 'Outside work', 'Outside work removed completely (menu, dashboard button and tile, Today lines, alerts)', 'B', '11.3', '')
+cr2(3, SP, 'Salaries: no units anywhere; weekly wages = amount typed by hand', 'B', '09.2', 'Karigar weekly (units) report hidden with it.')
+cr2(4, CP, 'Customer accounts: debtors\' amounts in red; "Show settled accounts" kept', 'B', '09.1', '')
+cr2(5, B, 'Bill, payment, advance, expense and vendor dates can never be in the future', 'B', '04.3, 09.1', '')
+cr2(6, C, 'Mobile numbers: 10 digits (optional +91 prefix); longer or shorter refused', 'B', '03.1', 'Customers, staff, vendors.')
+cr2(7, M, 'Measurements: Tab / Enter = next, Shift+Tab = previous, on-screen ‹ Previous / Next › in the same order', 'B', '05.3', '')
+cr2(8, B, 'WhatsApp bill: phones / installed app share the PDF through the share menu; computer opens WhatsApp and downloads the PDF', 'B', '04.3', 'Bug fixed: WhatsApp was opened after the PDF and got blocked.')
+cr2(9, CP, 'Every outstanding figure in red (dashboard Payments tile and list, bills, accounts, KPIs)', 'B', '09.1', 'Customer-facing bill PDF unchanged (v4 format).')
+cr2(10, SP, 'Accounts → Vendor payments: payables, debit notes, advances, payments, balances, statement; vendor master', 'B', '09.4', '')
+cr2(11, B, 'Cashbook: "Cash in hand" label; + Expense on open days, shown disabled with the reason on closed days', 'B', '09.3', '')
+cr2(12, SP, 'Vendors can be deleted when they have no entries; Clear data removes vendors and their entries', 'B', '09.4, 11.1', '')
+cr2(13, B, 'Terms & conditions: owner edits them in Settings → Shop setup; each line prints on the bill', 'B', '04.3', '')
+cr2(14, C, 'Belongings register hidden; belongings typed per job card print on the bill', 'B', '04.2', '')
+cr2(15, G, 'Images: remove and add again (also on approved designs, which then need approval again); "Choose from gallery" and "Take photo" (in-app camera) everywhere; fabric photos & swatches on the job card', 'B', '04.2', '')
+
 def sortkey(i):
-    a = i.replace('CR1.', '100.').split('.'); return [int(p) for p in a]
+    a = i.replace('CR1.', '100.').replace('CR2.', '200.').split('.'); return [int(p) for p in a]

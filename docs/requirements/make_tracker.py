@@ -78,7 +78,7 @@ cols = ['ID', 'Module', 'Client section', 'Requirement (from the document)', 'St
 header(wr, 1, cols, [7, 22, 9, 58, 15, 11, 10, 46, 40, 16, 40, 13, 34])
 RR = sorted(R, key=lambda x: sortkey(x['id']))
 for i, x in enumerate(RR, 2):
-    vals = [x['id'], x['mod'], ('CR-1' if x['id'].startswith('CR') else '§' + x['id'].split('.')[0]), x['req'], LABEL[x['st']], PRIORITY[x['mod']], x['prd'], x['note'], x['q'], None, None, None, None]
+    vals = [x['id'], x['mod'], (('CR-2' if x['id'].startswith('CR2') else 'CR-1') if x['id'].startswith('CR') else '§' + x['id'].split('.')[0]), x['req'], LABEL[x['st']], PRIORITY[x['mod']], x['prd'], x['note'], x['q'], None, None, None, None]
     for j, v in enumerate(vals, 1):
         c = wr.cell(i, j, v); c.font = font(size=9.5); c.alignment = WRAP; c.border = BOX
         if j >= 10 and j <= 12: c.fill = INPUT

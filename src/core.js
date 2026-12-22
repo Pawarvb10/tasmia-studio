@@ -312,7 +312,7 @@ function hydrate(root){
     el.dataset.h = '1'; const u = await mediaUrl(el.dataset.media);
     if(!u){ el.classList.add('missing'); return; }
     if(el.tagName === 'IMG' || el.tagName === 'MODEL-VIEWER') el.setAttribute('src', u);
-    else { el.style.backgroundImage = `url("${u}")`; el.textContent = ''; }
+    else { el.style.backgroundImage = `url("${u}")`; [...el.childNodes].forEach(n => { if(n.nodeType === 3) n.remove(); }); }   // CR-2: keep captions and the remove / edit buttons on thumbnails
   });
 }
 function readImage(file, max, type){

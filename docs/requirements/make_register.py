@@ -10,7 +10,7 @@ def prdlink(p):
 L = ['# Requirements register — client document of 28-11-2026 vs v4', '',
      'Every point in the [client requirements](client-requirements-2026-11-28.md) ([PDF](TASMIA_DESIGNER_new_software_requirements_28-11-26.pdf)) with its build status and the PRD that covers it.',
      'IDs follow the client\'s section numbers (`6.12` = §6, 12th point). Checked against the v4 build on 2026-12-15; Change request 1 added on 2026-12-22. Generated from [`register.py`](register.py), so edit that file, then run `python3 docs/requirements/make_register.py`.', '',
-     'Includes **[Change request 1 of 22-12-2026](change-request-1-2026-12-22.md)**: points the client removed are marked ✖️ and left out of % complete; new points are `CR1.n`.', '', '**Legend:** ✅ Built · 🟡 Partly built · ⬜ Not built · ❓ Needs client clarification before building · ✖️ Removed by client (CR-1). **PRD** `new 07.3` = a PRD to be added when the PRDs are calibrated.', '',
+     'Includes **[Change request 1 of 22-12-2026](change-request-1-2026-12-22.md)**: points the client removed are marked ✖️ and left out of % complete; new points are `CR1.n`, and `CR2.n` for [Change request 2](change-request-2-2026-12-23.md).', '', '**Legend:** ✅ Built · 🟡 Partly built · ⬜ Not built · ❓ Needs client clarification before building · ✖️ Removed by client (CR-1). **PRD** `new 07.3` = a PRD to be added when the PRDs are calibrated.', '',
      '## Summary by module', '', '| Module | Client § | Active points | ✅ | 🟡 | ⬜ | ❓ | ✖️ | Complete* |', '|---|---|---|---|---|---|---|---|---|']
 tot = []
 for m, sec in MODULES:

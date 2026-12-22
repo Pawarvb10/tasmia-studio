@@ -162,7 +162,7 @@ function setShop(){
   <div class="fgrid">${sIn('settings.shop', 'Shop name')}${sIn('settings.tagline', 'Tagline')}${sIn('settings.address', 'Address', 'text', 'full')}${sIn('settings.phone', 'Mobile / WhatsApp')}${sIn('settings.landline', 'Landline')}${sIn('settings.email', 'Email')}${sIn('settings.website', 'Website')}${sIn('settings.gstin', 'GST number (GSTIN)')}${sIn('settings.pan', 'PAN')}${sIn('settings.sac', 'SAC / HSN code')}${sIn('settings.upiId', 'UPI ID')}
   <div class="full"><label>Bank details (printed on invoices)</label><textarea rows="2" data-root="DB" data-p="settings.bank">${h(s.bank)}</textarea></div>
   ${sIn('settings.gstPct', 'Default GST %', 'number')}<div><label>Tax type</label><select data-root="DB" data-p="settings.taxMode">${opt('intra', 'CGST + SGST (same state)', s.taxMode)}${opt('inter', 'IGST (other state)', s.taxMode)}</select></div>${sIn('settings.markupPct', 'Default markup %', 'number')}${sIn('settings.orderPrefix', 'Order number prefix')}${sIn('settings.invPrefix', 'Invoice prefix')}${sIn('settings.rcptPrefix', 'Receipt prefix')}${sIn('settings.unit', 'Measurement unit')}
-  <div class="full"><label>Invoice terms</label><textarea rows="2" data-root="DB" data-p="settings.terms">${h(s.terms)}</textarea></div>
+  <div class="full"><label>Terms &amp; conditions printed on every bill (one per line)</label><textarea rows="7" data-root="DB" data-p="settings.terms">${h(s.terms)}</textarea></div>
   ${sIn('settings.adminName', 'Owner name (for alerts)')}${sIn('settings.adminPhone', 'Owner WhatsApp (alerts)')}${sIn('settings.adminEmail', 'Owner email')}</div>
   <div class="hint">Confirm the GST rate and SAC code for your services with your CA. A blank GSTIN prints a plain "Invoice".</div></div>`;
 }

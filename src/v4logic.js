@@ -146,7 +146,8 @@ function dayCash(dateISO){
 }
 function closingBefore(dateISO){ return coll('closings').filter(c => c.date < dateISO).sort(by(c => c.date)).pop(); }
 const dayClosed = dateISO => coll('closings').some(c => c.date === dateISO);
-const canTouchDate = dateISO => !dayClosed(dateISO) || can('txedit');
+// CR-2: money and bill dates can never be in the future (the message is shown here; the caller's own message is muted)
+const canTouchDate = dateISO => { if(dateISO && dateISO > todayISO()){ toast('The date cannot be in the future', 'bad'); UI._muteBad = Date.now(); return false; } return !dayClosed(dateISO) || can('txedit'); };
 
 /* ---------------- belongings ---------------- */
 const BEL = () => coll('belongings');

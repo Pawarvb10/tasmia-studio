@@ -5,7 +5,7 @@
                 conversion and demo history. PRDs: 01.1, 04.1-04.3, 05.3,
                 06.1, 07.2, 09.2, 09.4, 10.2, 11.3 (rules C1…)
    ===================================================================== */
-const CR1 = () => ST().cr1Off !== false;              // PRD 11.3 C1: removed modules off by default
+const CR1 = () => (typeof DB !== 'undefined' && DB && DB.settings) ? DB.settings.cr1Off !== false : true;              // PRD 11.3 C1: removed modules off by default
 const CR1_HIDE = ['masters', 'board', 'embroidery', 'mytasks'];   // allocation, hand-over status, master register
 const CR1_LABEL = {planners: 'Work planner', qc: 'QC', orders: 'Bills & job cards'};
 const NAV_ALL = NAV.map(m => [m[0], m[1], m[2].map(x => x.slice())]);
