@@ -427,6 +427,6 @@ function viewInvoice(iid){
   ${belOpenFor(o.id).length || BEL().some(b => b.orderId === o.id) ? `<h3 style="margin-top:14px">Customer belongings with us</h3><table class="ikv2"><tr class="ih"><td>Item</td><td class="n">Qty</td><td>Received</td><td>Returned</td></tr>${BEL().filter(b => b.orderId === o.id).map(b => `<tr><td>${h(b.item)}</td><td class="n">${b.qty}</td><td>${fmtD(b.received)}</td><td>${belReturned(b) ? belReturned(b) + ' of ' + b.qty : 'To return with order'}</td></tr>`).join('')}</table>` : ''}
   <h3 style="margin-top:14px">Notes</h3><ul class="inotes">${invNotes(i).map(([k, x]) => `<li><b>${h(k)}:</b> ${h(x)}</li>`).join('')}</ul>
   ${s.upiId || s.bank ? `<div class="hint">Pay by ${s.upiId ? 'UPI ' + h(s.upiId) : ''} ${h(s.bank || '')}</div>` : ''}
-  <div class="ifoot"><div class="ithanks">${h(s.invoiceFooter || 'Thank you for choosing ' + s.shop + '!')} ♥</div><div class="muted" style="font-size:11.5px">${h(s.terms || '')}</div></div></div>`, true);
+  <div class="ifoot"><div class="ithanks">${h(s.invoiceFooter || 'Thank you for choosing ' + s.shop + '!')} ♥</div><div class="muted" style="font-size:11.5px;white-space:pre-line">${h(s.terms || '')}</div></div></div>`, true);
 }
 function regenInvoice(iid){ const i = inv(iid), o = ord(i.orderId); ask('Rebuild this invoice from the garments\' current charges? The number stays the same and the change is logged.', () => { makeInvoice(o, i.garmentIds, todayISO(), i.no, i); save(); viewInvoice(iid); toast('Invoice regenerated', 'ok'); }); }

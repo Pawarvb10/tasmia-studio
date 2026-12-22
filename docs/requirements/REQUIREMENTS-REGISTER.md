@@ -3,7 +3,7 @@
 Every point in the [client requirements](client-requirements-2026-11-28.md) ([PDF](TASMIA_DESIGNER_new_software_requirements_28-11-26.pdf)) with its build status and the PRD that covers it.
 IDs follow the client's section numbers (`6.12` = §6, 12th point). Checked against the v4 build on 2026-12-15; Change request 1 added on 2026-12-22. Generated from [`register.py`](register.py), so edit that file, then run `python3 docs/requirements/make_register.py`.
 
-Includes **[Change request 1 of 22-12-2026](change-request-1-2026-12-22.md)**: points the client removed are marked ✖️ and left out of % complete; new points are `CR1.n`.
+Includes **[Change request 1 of 22-12-2026](change-request-1-2026-12-22.md)**: points the client removed are marked ✖️ and left out of % complete; new points are `CR1.n`, and `CR2.n` for [Change request 2](change-request-2-2026-12-23.md).
 
 **Legend:** ✅ Built · 🟡 Partly built · ⬜ Not built · ❓ Needs client clarification before building · ✖️ Removed by client (CR-1). **PRD** `new 07.3` = a PRD to be added when the PRDs are calibrated.
 
@@ -14,25 +14,25 @@ Includes **[Change request 1 of 22-12-2026](change-request-1-2026-12-22.md)**: p
 | [Access & users](#access--users) | §2 | 8 | 7 | 1 | 0 | 0 | 0 | 94% |
 | [Navigation & interface](#navigation--interface) | §3 | 8 | 3 | 4 | 1 | 0 | 0 | 62% |
 | [Dashboard](#dashboard) | §4 | 10 | 9 | 1 | 0 | 0 | 6 | 95% |
-| [Customers & CRM](#customers--crm) | §5, §11 | 32 | 22 | 6 | 2 | 2 | 1 | 78% |
-| [Orders & billing](#orders--billing) | §6, §7 | 40 | 36 | 4 | 0 | 0 | 2 | 95% |
-| [Garment file & design](#garment-file--design) | §8, §10 | 20 | 18 | 2 | 0 | 0 | 4 | 95% |
-| [Measurements](#measurements) | §9 | 8 | 8 | 0 | 0 | 0 | 1 | 100% |
+| [Customers & CRM](#customers--crm) | §5, §11 | 28 | 21 | 5 | 1 | 1 | 7 | 84% |
+| [Orders & billing](#orders--billing) | §6, §7 | 44 | 40 | 4 | 0 | 0 | 2 | 95% |
+| [Garment file & design](#garment-file--design) | §8, §10 | 21 | 19 | 2 | 0 | 0 | 4 | 95% |
+| [Measurements](#measurements) | §9 | 9 | 9 | 0 | 0 | 0 | 1 | 100% |
 | [Planners](#planners) | §12 | 11 | 9 | 2 | 0 | 0 | 2 | 91% |
 | [Material prep](#material-prep) | §13 | 0 | 0 | 0 | 0 | 0 | 7 | removed |
 | [Production & QC](#production--qc) | §14, §16 | 3 | 2 | 1 | 0 | 0 | 13 | 83% |
-| [Outside work](#outside-work) | §15 | 9 | 6 | 2 | 1 | 0 | 0 | 78% |
+| [Outside work](#outside-work) | §15 | 1 | 1 | 0 | 0 | 0 | 9 | 100% |
 | [Communication, alterations & delivery](#communication-alterations--delivery) | §17 | 16 | 8 | 6 | 2 | 0 | 0 | 69% |
-| [Materials inventory](#materials-inventory) | §18 | 8 | 4 | 4 | 0 | 0 | 0 | 75% |
-| [Lining book](#lining-book) | §19 | 8 | 1 | 3 | 4 | 0 | 0 | 31% |
-| [Customer payments](#customer-payments) | §20 | 10 | 9 | 1 | 0 | 0 | 0 | 95% |
-| [Salaries & supplier payments](#salaries--supplier-payments) | §21 | 16 | 12 | 2 | 2 | 0 | 1 | 81% |
+| [Materials inventory](#materials-inventory) | §18 | 1 | 1 | 0 | 0 | 0 | 8 | 100% |
+| [Lining book](#lining-book) | §19 | 0 | 0 | 0 | 0 | 0 | 8 | removed |
+| [Customer payments](#customer-payments) | §20 | 12 | 11 | 1 | 0 | 0 | 0 | 96% |
+| [Salaries & supplier payments](#salaries--supplier-payments) | §21 | 19 | 15 | 2 | 2 | 0 | 1 | 84% |
 | [Cashbook](#cashbook) | §22 | 9 | 5 | 2 | 2 | 0 | 0 | 67% |
 | [Printing & export](#printing--export) | §23 | 9 | 7 | 2 | 0 | 0 | 0 | 89% |
 | [Integration](#integration) | §24 | 4 | 4 | 0 | 0 | 0 | 1 | 100% |
 | [Data security](#data-security) | §25 | 5 | 1 | 3 | 1 | 0 | 0 | 50% |
 | [Acceptance & rollout](#acceptance--rollout) | §26, §27 | 5 | 2 | 1 | 0 | 2 | 0 | 50% |
-| **Total** | | **239** | **173** | **47** | **15** | **4** | **38** | **82%** |
+| **Total** | | **223** | **174** | **37** | **9** | **3** | **69** | **86%** |
 
 \* Complete = (built + ½ × partly built) ÷ active points (removed points excluded). It measures coverage of the client's points, not effort remaining.
 
@@ -82,12 +82,12 @@ Client §4 · 95% complete
 | 4.11 | Each indicator opens its detailed list (counts match) | ✅ Built | 01.1 | Automated check t10.py. |
 | 4.12 | Quick actions: new bill, customer search, payment entry, work allocation, outside receiving | ✖️ Removed by client (CR-1) | 01.1 | Quick actions replaced by the CR-1 dashboard buttons (CR1.1). |
 | 4.13 | Detailed analytics stays in the owner reports section | ✅ Built | 10.1 |  |
-| CR1.1 | Dashboard buttons: New job card — Blouse, New job card — Suit, Record payment, Outside work, Find customer; Allocate work hidden | ✅ Built | new 01.1 | Built: dashboard buttons; Allocate work hidden. |
+| CR1.1 | Dashboard buttons: New job card — Blouse, New job card — Suit, Record payment, Outside work, Find customer; Allocate work hidden | ✅ Built | new 01.1 | Built; Outside work button removed in CR-2. |
 | CR1.2 | Day and date top left; "Good morning, <user name>" | ✅ Built | 01.1 | Built. |
 | CR1.27 | Needs attention: QC not done and internal date in next 2 days; rework closure in next 2 days; Monday holiday (Tuesday shown Sat / Sun); urgent highlighted | ✅ Built | 01.1 | Built. |
 
 ## Customers & CRM
-Client §5, §11 · 78% complete
+Client §5, §11 · 84% complete
 
 | ID | Client requirement | Status | PRD | Notes |
 |---|---|---|---|---|
@@ -97,7 +97,7 @@ Client §5, §11 · 78% complete
 | 5.4 | Dated measurement sets and fitting preferences | ✅ Built | 05.3 |  |
 | 5.5 | Design history: approved sketches, photos, specifications | ✅ Built | new 05.5 | Per garment; visible from the customer profile. |
 | 5.6 | Alteration history: fitting issues and corrections | ✅ Built | new 07.3 | Trial rounds with alteration lines are kept. |
-| 5.7 | Customer belongings received and returned | ✅ Built | 03.3 |  |
+| 5.7 | Customer belongings received and returned | ✖️ Removed by client (CR-1) | 03.3 | Replaced: belongings typed per job card and printed on the bill (CR1.7); register hidden (CR2.14). |
 | 5.8 | Financial history: bills, payments, credits, outstanding | ✅ Built | 09.1 |  |
 | 5.9 | Communication history: telephone calls, WhatsApp, follow-ups | 🟡 Partly built | new 03.4 | WhatsApp messages are logged; telephone calls and follow-up dates are not. |
 | 5.10 | Important notes: permanent preferences and instructions | 🟡 Partly built | 03.1 | A customer notes field exists; not shown prominently on new bills. |
@@ -112,18 +112,20 @@ Client §5, §11 · 78% complete
 | 5.19 | Search: payment amount, date, method or transaction reference | 🟡 Partly built | 03.2 | Amount, date and reference work; payment method is not searchable. |
 | 5.20 | Completed and delivered orders stay accessible for years | ✅ Built | 03.2 |  |
 | 5.21 | History retained according to access and a data-retention policy | ❓ Needs clarification | 11.2 | Nothing is deleted today. **Question:** What retention policy does the studio want (keep everything, or archive after N years)? |
-| 11.1 | Belongings: item, quantity, purpose, date received, condition, location, holder | ✅ Built | 03.3 |  |
-| 11.2 | Belongings: photograph | ⬜ Not built | 03.3 | No photo on belongings yet. |
-| 11.3 | Belongings: related bill and garment | 🟡 Partly built | 03.3 | Linked to the bill, not to a specific garment. |
-| 11.4 | Belongings: return status, date and employee confirming | ✅ Built | 03.3 |  |
+| 11.1 | Belongings: item, quantity, purpose, date received, condition, location, holder | ✖️ Removed by client (CR-1) | 03.3 | Belongings register hidden (CR2.14); belongings typed per job card (CR1.7). |
+| 11.2 | Belongings: photograph | ✖️ Removed by client (CR-1) | 03.3 | Belongings register hidden (CR2.14); belongings typed per job card (CR1.7). |
+| 11.3 | Belongings: related bill and garment | ✖️ Removed by client (CR-1) | 03.3 | Belongings register hidden (CR2.14); belongings typed per job card (CR1.7). |
+| 11.4 | Belongings: return status, date and employee confirming | ✖️ Removed by client (CR-1) | 03.3 | Belongings register hidden (CR2.14); belongings typed per job card (CR1.7). |
 | 11.5 | Kept separate from chargeable garments | ✅ Built | 03.3 |  |
 | 11.6 | Shown on customer acknowledgement (bill) and packing checklist | 🟡 Partly built | 03.3 | On the bill; not on a packing checklist yet. |
 | 11.7 | Warning at final delivery if anything is unreturned | ✅ Built | 03.3 |  |
 | 11.8 | Partial return | ✅ Built | 03.3 |  |
-| 11.9 | One belongings register (no duplicate lists) | ❓ Needs clarification | 03.3 | The older "customer materials" list still exists beside the new belongings register. **Question:** Can the old "customer materials" list be merged into the belongings register? |
+| 11.9 | One belongings register (no duplicate lists) | ✖️ Removed by client (CR-1) | 03.3 | Belongings register hidden (CR2.14); belongings typed per job card (CR1.7). |
 | CR1.20 | Gender on the customer, pre-filled from salutation / relation; spouse chosen by hand | ✅ Built | new 03.1 | Built for new customers; existing customers defaulted from their primary member. |
 | CR1.22 | One customer per person, linked by relation (separate job cards, bills, measurements) | 🟡 Partly built | new 03.1 | Built for new customers (linked by relation). Existing family members kept inside their customer; a one-time split can be done on request. |
 | CR1.23 | Same mobile within a family: warn but allow saving | ✅ Built | 03.1 | Built. |
+| CR2.6 | Mobile numbers: 10 digits (optional +91 prefix); longer or shorter refused | ✅ Built | 03.1 | Customers, staff, vendors. |
+| CR2.14 | Belongings register hidden; belongings typed per job card print on the bill | ✅ Built | 04.2 |  |
 
 ## Orders & billing
 Client §6, §7 · 95% complete
@@ -172,6 +174,10 @@ Client §6, §7 · 95% complete
 | CR1.16 | Update invoice: cancels the old one, issues a new number, references kept both ways; payments carried over | ✅ Built | new 04.3 | Built: old bill cancelled and kept, next number issued, payments carried over. |
 | CR1.17 | Discount kept; referral name and referral discount removed from the invoice | ✅ Built | new 04.3 | Built. |
 | CR1.28 | Delivered tap on the invoice; delivered items leave the planner | ✅ Built | new 07.4 | Built: Mark delivered on the bill. |
+| CR2.5 | Bill, payment, advance, expense and vendor dates can never be in the future | ✅ Built | 04.3, 09.1 |  |
+| CR2.8 | WhatsApp bill: phones / installed app share the PDF through the share menu; computer opens WhatsApp and downloads the PDF | ✅ Built | 04.3 | Bug fixed: WhatsApp was opened after the PDF and got blocked. |
+| CR2.11 | Cashbook: "Cash in hand" label; + Expense on open days, shown disabled with the reason on closed days | ✅ Built | 09.3 |  |
+| CR2.13 | Terms & conditions: owner edits them in Settings → Shop setup; each line prints on the bill | ✅ Built | 04.3 |  |
 
 ## Garment file & design
 Client §8, §10 · 95% complete
@@ -202,6 +208,7 @@ Client §8, §10 · 95% complete
 | 10.8 | Internal instructions separate from customer-facing information | ✅ Built | 05.2 |  |
 | CR1.10 | Design section as is (sketch, photos, references, khaka, upload) with a customer-approval checkbox | ✅ Built | 05.5 | Built: design section on the job card form (upload, draw sketch, references, khaka, approval tick) and on the job card page. |
 | CR1.11 | Remove article specifications and fitting preferences from the job card | ✅ Built | new 04.2 | Built: not asked on the job card. |
+| CR2.15 | Images: remove and add again (also on approved designs, which then need approval again); "Choose from gallery" and "Take photo" (in-app camera) everywhere; fabric photos & swatches on the job card | ✅ Built | 04.2 |  |
 
 ## Measurements
 Client §9 · 100% complete
@@ -217,6 +224,7 @@ Client §9 · 100% complete
 | 9.7 | Per family member records | ✅ Built | 05.3 |  |
 | CR1.19 | Gender-wise charts: Women Top (Blouse + Kurti merged), Women Bottom, Men Top, Men Bottom (men's chart split); full chart always shown; images by gender | ✅ Built | new 05.3 | Built: Women Top 34 fields; Men chart split at Ready Waist. |
 | CR1.21 | Measurements saved per customer and pre-filled next visit; existing article-wise sets merged into the four charts | ✅ Built | new 05.3 | Built: saved per customer with versions; existing article-wise sets merged by name. |
+| CR2.7 | Measurements: Tab / Enter = next, Shift+Tab = previous, on-screen ‹ Previous / Next › in the same order | ✅ Built | 05.3 |  |
 
 ## Planners
 Client §12 · 91% complete
@@ -273,19 +281,20 @@ Client §14, §16 · 83% complete
 | CR1.26 | QC per article: pass, or reject with rework closure date; shows client and internal dates | ✅ Built | new 07.2 | Built. |
 
 ## Outside work
-Client §15 · 78% complete
+Client §15 · 100% complete
 
 | ID | Client requirement | Status | PRD | Notes |
 |---|---|---|---|---|
-| 15.1 | Fixed provider auto-selected for drywash/steam press and fall & pico | ✅ Built | 08.1 |  |
-| 15.2 | Handwork / embroidery: choose from 3–4 artisans via dropdown; defaults editable | ✅ Built | 08.1 |  |
-| 15.3 | Outward record: customer & bill, garment, service, provider, qty, dates, agreed charges, responsible employee | ✅ Built | 08.1 |  |
-| 15.4 | Outward record: design references & photos, paper cutting, reference belongings, special instructions | ⬜ Not built | 08.1 | Not on the outward slip yet. |
-| 15.5 | Inward record: date, qty received, pending, condition, actual charges, receiving employee | ✅ Built | 08.1 |  |
-| 15.6 | Inward record: completion status, corrections required, current location | 🟡 Partly built | 08.1 | Location set automatically; corrections are only a condition value. |
-| 15.7 | Bulk dispatch across customers; partial receiving keeps the rest pending | ✅ Built | 08.1 |  |
-| 15.8 | Register per provider; one consolidated register with service filters | 🟡 Partly built | 08.1 | One register per provider; no service filter inside it. |
-| 15.9 | Pending requirement kept distinct from physically dispatched | ✅ Built | 08.1 |  |
+| 15.1 | Fixed provider auto-selected for drywash/steam press and fall & pico | ✖️ Removed by client (CR-1) | 08.1 | Outside work removed by the client (CR-2). Vendor payments kept under Accounts (CR2.10). |
+| 15.2 | Handwork / embroidery: choose from 3–4 artisans via dropdown; defaults editable | ✖️ Removed by client (CR-1) | 08.1 | Outside work removed by the client (CR-2). Vendor payments kept under Accounts (CR2.10). |
+| 15.3 | Outward record: customer & bill, garment, service, provider, qty, dates, agreed charges, responsible employee | ✖️ Removed by client (CR-1) | 08.1 | Outside work removed by the client (CR-2). Vendor payments kept under Accounts (CR2.10). |
+| 15.4 | Outward record: design references & photos, paper cutting, reference belongings, special instructions | ✖️ Removed by client (CR-1) | 08.1 | Outside work removed by the client (CR-2). Vendor payments kept under Accounts (CR2.10). |
+| 15.5 | Inward record: date, qty received, pending, condition, actual charges, receiving employee | ✖️ Removed by client (CR-1) | 08.1 | Outside work removed by the client (CR-2). Vendor payments kept under Accounts (CR2.10). |
+| 15.6 | Inward record: completion status, corrections required, current location | ✖️ Removed by client (CR-1) | 08.1 | Outside work removed by the client (CR-2). Vendor payments kept under Accounts (CR2.10). |
+| 15.7 | Bulk dispatch across customers; partial receiving keeps the rest pending | ✖️ Removed by client (CR-1) | 08.1 | Outside work removed by the client (CR-2). Vendor payments kept under Accounts (CR2.10). |
+| 15.8 | Register per provider; one consolidated register with service filters | ✖️ Removed by client (CR-1) | 08.1 | Outside work removed by the client (CR-2). Vendor payments kept under Accounts (CR2.10). |
+| 15.9 | Pending requirement kept distinct from physically dispatched | ✖️ Removed by client (CR-1) | 08.1 | Outside work removed by the client (CR-2). Vendor payments kept under Accounts (CR2.10). |
+| CR2.2 | Outside work removed completely (menu, dashboard button and tile, Today lines, alerts) | ✅ Built | 11.3 |  |
 
 ## Communication, alterations & delivery
 Client §17 · 69% complete
@@ -310,35 +319,36 @@ Client §17 · 69% complete
 | 17.16 | Delivery status and payment status independent | ✅ Built | new 07.4 |  |
 
 ## Materials inventory
-Client §18 · 75% complete
+Client §18 · 100% complete
 
 | ID | Client requirement | Status | PRD | Notes |
 |---|---|---|---|---|
-| 18.1 | Categories: lining/interlining, padding, stitching materials, fasteners, trims, decorative, embroidery materials, saree materials, packing | 🟡 Partly built | new 12.1 | Categories editable; not all nine pre-set. |
-| 18.2 | Stock register: name, category, colour, size, spec, opening, purchased, issued, returns, wastage, available, rate, supplier | 🟡 Partly built | new 12.1 | Name, category, unit, rate, reorder level, location and movements exist; colour/size/spec, returns and wastage do not. |
-| 18.3 | Units: metres, pieces, pairs, sets, packets, reels, cones, grams, custom; decimals | ✅ Built | new 12.1 | Unit is free text; decimals allowed. |
-| 18.4 | Purchases update stock and supplier account | 🟡 Partly built | new 12.1 | Stock updates; supplier account does not. |
-| 18.5 | Garment-wise consumption for expensive items; bulk consumption for common items | 🟡 Partly built | new 12.1 | Garment-wise issue exists; no bulk consumption entry. |
-| 18.6 | Minimum stock levels and reminders | ✅ Built | new 12.1 | Reorder level → dashboard Materials tile. |
-| 18.7 | Customer-owned materials separate from studio stock | ✅ Built | new 12.1 |  |
-| 18.8 | Retail inventory out of scope | ✅ Built | new 12.1 |  |
+| 18.1 | Categories: lining/interlining, padding, stitching materials, fasteners, trims, decorative, embroidery materials, saree materials, packing | ✖️ Removed by client (CR-1) | new 12.1 | Materials removed by the client (CR-2); studio fabric is a typed work item. |
+| 18.2 | Stock register: name, category, colour, size, spec, opening, purchased, issued, returns, wastage, available, rate, supplier | ✖️ Removed by client (CR-1) | new 12.1 | Materials removed by the client (CR-2); studio fabric is a typed work item. |
+| 18.3 | Units: metres, pieces, pairs, sets, packets, reels, cones, grams, custom; decimals | ✖️ Removed by client (CR-1) | new 12.1 | Materials removed by the client (CR-2); studio fabric is a typed work item. |
+| 18.4 | Purchases update stock and supplier account | ✖️ Removed by client (CR-1) | new 12.1 | Materials removed by the client (CR-2); studio fabric is a typed work item. |
+| 18.5 | Garment-wise consumption for expensive items; bulk consumption for common items | ✖️ Removed by client (CR-1) | new 12.1 | Materials removed by the client (CR-2); studio fabric is a typed work item. |
+| 18.6 | Minimum stock levels and reminders | ✖️ Removed by client (CR-1) | new 12.1 | Materials removed by the client (CR-2); studio fabric is a typed work item. |
+| 18.7 | Customer-owned materials separate from studio stock | ✖️ Removed by client (CR-1) | new 12.1 | Materials removed by the client (CR-2); studio fabric is a typed work item. |
+| 18.8 | Retail inventory out of scope | ✖️ Removed by client (CR-1) | new 12.1 | Materials removed by the client (CR-2); studio fabric is a typed work item. |
+| CR2.1 | Materials menu (stock, lining book) not shown; code kept, switched off | ✅ Built | 11.3 | Dashboard stock tile and material alerts removed too. |
 
 ## Lining book
-Client §19 · 31% complete
+Client §19 · removed by client (CR-1)
 
 | ID | Client requirement | Status | PRD | Notes |
 |---|---|---|---|---|
-| 19.1 | Lining requirement: customer, bill, garment, type, colour, estimated qty, swatch date, supplier, receiving date, actual metres | 🟡 Partly built | new 12.2 | Garment link gives customer & bill; estimated quantity not captured on entry. |
-| 19.2 | Bulk swatch collection and bulk receiving | ⬜ Not built | new 12.2 |  |
-| 19.3 | Metres × rate calculated; types follow Tasmia's lining book | 🟡 Partly built | new 12.2 | Calculation built; types A/B/C are placeholders. **Question:** Please share the actual lining types and rates from the studio's lining book. |
-| 19.4 | Historical rates unchanged when new rates are introduced | ✅ Built | new 12.2 | Rate is stored on each entry. |
-| 19.5 | Monthly statement: type & colour-wise quantities, total metres, rates, value | 🟡 Partly built | new 12.2 | Lists entries and totals; no type/colour summary. |
-| 19.6 | Monthly statement: previous outstanding, returns/adjustments, advances, paid, balance | ⬜ Not built | new 09.4 |  |
-| 19.7 | Monthly payments: cash, bank, partial, carried forward | ⬜ Not built | new 09.4 |  |
-| 19.8 | Lining register, stock and supplier account interconnected | ⬜ Not built | new 12.2 |  |
+| 19.1 | Lining requirement: customer, bill, garment, type, colour, estimated qty, swatch date, supplier, receiving date, actual metres | ✖️ Removed by client (CR-1) | new 12.2 | Lining book removed with Materials (CR-2); lining suppliers are paid through Vendor payments (CR2.10). |
+| 19.2 | Bulk swatch collection and bulk receiving | ✖️ Removed by client (CR-1) | new 12.2 | Lining book removed with Materials (CR-2); lining suppliers are paid through Vendor payments (CR2.10). |
+| 19.3 | Metres × rate calculated; types follow Tasmia's lining book | ✖️ Removed by client (CR-1) | new 12.2 | Lining book removed with Materials (CR-2); lining suppliers are paid through Vendor payments (CR2.10). |
+| 19.4 | Historical rates unchanged when new rates are introduced | ✖️ Removed by client (CR-1) | new 12.2 | Lining book removed with Materials (CR-2); lining suppliers are paid through Vendor payments (CR2.10). |
+| 19.5 | Monthly statement: type & colour-wise quantities, total metres, rates, value | ✖️ Removed by client (CR-1) | new 12.2 | Lining book removed with Materials (CR-2); lining suppliers are paid through Vendor payments (CR2.10). |
+| 19.6 | Monthly statement: previous outstanding, returns/adjustments, advances, paid, balance | ✖️ Removed by client (CR-1) | new 09.4 | Lining book removed with Materials (CR-2); lining suppliers are paid through Vendor payments (CR2.10). |
+| 19.7 | Monthly payments: cash, bank, partial, carried forward | ✖️ Removed by client (CR-1) | new 09.4 | Lining book removed with Materials (CR-2); lining suppliers are paid through Vendor payments (CR2.10). |
+| 19.8 | Lining register, stock and supplier account interconnected | ✖️ Removed by client (CR-1) | new 12.2 | Lining book removed with Materials (CR-2); lining suppliers are paid through Vendor payments (CR2.10). |
 
 ## Customer payments
-Client §20 · 95% complete
+Client §20 · 96% complete
 
 | ID | Client requirement | Status | PRD | Notes |
 |---|---|---|---|---|
@@ -352,9 +362,11 @@ Client §20 · 95% complete
 | 20.8 | Select several BL/ST bills and allocate one receipt manually; balances update without duplicate entries | ✅ Built | 09.1 | Automated check t12.py. |
 | CR1.18 | Non-cash payments: transaction no., date and amount mandatory | ✅ Built | 09.1 | Built. |
 | CR1.24 | One payment split across several bills, including relatives' bills | ✅ Built | 09.1 | Built: a payment lists the payer's own bills, then linked relatives' bills; payments on a relative's bill are marked "paid by". |
+| CR2.4 | Customer accounts: debtors' amounts in red; "Show settled accounts" kept | ✅ Built | 09.1 |  |
+| CR2.9 | Every outstanding figure in red (dashboard Payments tile and list, bills, accounts, KPIs) | ✅ Built | 09.1 | Customer-facing bill PDF unchanged (v4 format). |
 
 ## Salaries & supplier payments
-Client §21 · 81% complete
+Client §21 · 84% complete
 
 | ID | Client requirement | Status | PRD | Notes |
 |---|---|---|---|---|
@@ -369,12 +381,15 @@ Client §21 · 81% complete
 | 21.9 | Lining supplier monthly settlement | ⬜ Not built | new 09.4 |  |
 | 21.10 | Material suppliers: immediate or credit purchases | ⬜ Not built | new 09.4 |  |
 | 21.11 | Customer service charges and artisan costs kept separate | ✅ Built | 08.1 |  |
-| CR1.30 | Weekly unit-based pay: units and amount typed − advance − leaves − other deductions = net | ✅ Built | 09.2 | Built. |
+| CR1.30 | Weekly pay: amount typed − advance − leaves − other deductions = net (units removed in CR-2) | ✅ Built | 09.2 | Built; units removed (CR2.3). |
 | CR1.31 | Monthly fixed pay: fixed − advance − leaves − other deductions = net | ✅ Built | 09.2 | Built. |
-| CR1.32 | Vendors: manual total − advance paid − adjustments = net payable | ✅ Built | new 09.4 | Built: Vendor payments tab. |
+| CR1.32 | Vendors: manual total − advance paid − adjustments = net payable | ✅ Built | new 09.4 | Superseded by CR2.10 (Vendor payments page). |
 | CR1.33 | Advances tracked with amount, date, mode, paid to; adjusted from pay | ✅ Built | 09.2 | Built: advance filled in automatically. |
 | CR1.34 | Salary slip PDF with the Tasmia logo | ✅ Built | 09.2 | Built; uses the logo in Settings — the Tasmia logo file is still awaited. |
 | CR1.35 | Sunday 3 pm in-app reminder to the owner if weekly wages are not entered | ✅ Built | 09.2 | Built: shown on the dashboard and the wages page. |
+| CR2.3 | Salaries: no units anywhere; weekly wages = amount typed by hand | ✅ Built | 09.2 | Karigar weekly (units) report hidden with it. |
+| CR2.10 | Accounts → Vendor payments: payables, debit notes, advances, payments, balances, statement; vendor master | ✅ Built | 09.4 |  |
+| CR2.12 | Vendors can be deleted when they have no entries; Clear data removes vendors and their entries | ✅ Built | 09.4, 11.1 |  |
 
 ## Cashbook
 Client §22 · 67% complete
@@ -449,12 +464,10 @@ These need an answer before the related point is built or changed.
 | 3 | 5.21 | What retention policy does the studio want (keep everything, or archive after N years)? | ❓ Needs clarification |
 | 4 | 6.5 | Should alteration / service orders have their own bill book, or stay in BL / ST? | ✅ Built |
 | 5 | 6.7 | Please confirm the measurement chart and charges for each extra category (from the Drive folder, §27). | 🟡 Partly built |
-| 6 | 11.9 | Can the old "customer materials" list be merged into the belongings register? | ❓ Needs clarification |
-| 7 | 17.15 | Who may authorise delivery with an outstanding balance? | 🟡 Partly built |
-| 8 | 19.3 | Please share the actual lining types and rates from the studio's lining book. | 🟡 Partly built |
-| 9 | 25.1 | Hosting choice and budget: Supabase (managed) or PocketBase (self-hosted)? | 🟡 Partly built |
-| 10 | 26.4 | Parallel-run period: how many weeks should paper and software run side by side? | ❓ Needs clarification |
-| 11 | 27.1 | Please share access to the Drive folder (or upload its files) so the remaining documents can be checked. | ❓ Needs clarification |
+| 6 | 17.15 | Who may authorise delivery with an outstanding balance? | 🟡 Partly built |
+| 7 | 25.1 | Hosting choice and budget: Supabase (managed) or PocketBase (self-hosted)? | 🟡 Partly built |
+| 8 | 26.4 | Parallel-run period: how many weeks should paper and software run side by side? | ❓ Needs clarification |
+| 9 | 27.1 | Please share access to the Drive folder (or upload its files) so the remaining documents can be checked. | ❓ Needs clarification |
 
 ## Acceptance scenarios (client §26)
 

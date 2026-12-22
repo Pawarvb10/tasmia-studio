@@ -747,7 +747,7 @@ function hydrate(root){
     el.dataset.h = '1'; const u = await mediaUrl(el.dataset.media);
     if(!u){ el.classList.add('missing'); return; }
     if(el.tagName === 'IMG' || el.tagName === 'MODEL-VIEWER') el.setAttribute('src', u);
-    else { el.style.backgroundImage = `url("${u}")`; el.textContent = ''; }
+    else { el.style.backgroundImage = `url("${u}")`; [...el.childNodes].forEach(n => { if(n.nodeType === 3) n.remove(); }); }   // CR-2: keep captions and the remove / edit buttons on thumbnails
   });
 }
 function readImage(file, max, type){
@@ -2115,7 +2115,8 @@ function dayCash(dateISO){
 }
 function closingBefore(dateISO){ return coll('closings').filter(c => c.date < dateISO).sort(by(c => c.date)).pop(); }
 const dayClosed = dateISO => coll('closings').some(c => c.date === dateISO);
-const canTouchDate = dateISO => !dayClosed(dateISO) || can('txedit');
+// CR-2: money and bill dates can never be in the future (the message is shown here; the caller's own message is muted)
+const canTouchDate = dateISO => { if(dateISO && dateISO > todayISO()){ toast('The date cannot be in the future', 'bad'); UI._muteBad = Date.now(); return false; } return !dayClosed(dateISO) || can('txedit'); };
 
 /* ---------------- belongings ---------------- */
 const BEL = () => coll('belongings');
@@ -2997,7 +2998,7 @@ function viewInvoice(iid){
   ${belOpenFor(o.id).length || BEL().some(b => b.orderId === o.id) ? `<h3 style="margin-top:14px">Customer belongings with us</h3><table class="ikv2"><tr class="ih"><td>Item</td><td class="n">Qty</td><td>Received</td><td>Returned</td></tr>${BEL().filter(b => b.orderId === o.id).map(b => `<tr><td>${h(b.item)}</td><td class="n">${b.qty}</td><td>${fmtD(b.received)}</td><td>${belReturned(b) ? belReturned(b) + ' of ' + b.qty : 'To return with order'}</td></tr>`).join('')}</table>` : ''}
   <h3 style="margin-top:14px">Notes</h3><ul class="inotes">${invNotes(i).map(([k, x]) => `<li><b>${h(k)}:</b> ${h(x)}</li>`).join('')}</ul>
   ${s.upiId || s.bank ? `<div class="hint">Pay by ${s.upiId ? 'UPI ' + h(s.upiId) : ''} ${h(s.bank || '')}</div>` : ''}
-  <div class="ifoot"><div class="ithanks">${h(s.invoiceFooter || 'Thank you for choosing ' + s.shop + '!')} ♥</div><div class="muted" style="font-size:11.5px">${h(s.terms || '')}</div></div></div>`, true);
+  <div class="ifoot"><div class="ithanks">${h(s.invoiceFooter || 'Thank you for choosing ' + s.shop + '!')} ♥</div><div class="muted" style="font-size:11.5px;white-space:pre-line">${h(s.terms || '')}</div></div></div>`, true);
 }
 function regenInvoice(iid){ const i = inv(iid), o = ord(i.orderId); ask('Rebuild this invoice from the garments\' current charges? The number stays the same and the change is logged.', () => { makeInvoice(o, i.garmentIds, todayISO(), i.no, i); save(); viewInvoice(iid); toast('Invoice regenerated', 'ok'); }); }
 
@@ -3223,8 +3224,8 @@ function gDesign(g, o, c, t){
       ${ed && !appr ? `<button class="sm okb" onclick="approveVersion('${g.id}',${x.v})">Mark customer-approved</button>` : ''}${ed && isLatest && !appr ? (editing ? `<button class="sm" onclick="UI.gd=null;render()">Cancel</button><button class="sm pri" onclick="saveVersionFields('${g.id}',${x.v})">Save</button>` : `<button class="sm" onclick="UI.gd={_ver:${x.v},fields:clone(gar('${g.id}').design.versions.find(z=>z.v===${x.v}).fields)};render()">✎ Edit details</button>`) : ''}</div>
       ${appr && x.approvedAt ? `<div class="hint">Approved ${fmtDT(x.approvedAt)}${x.approvedBy ? ' by ' + h(x.approvedBy) : ''}${x.approvalNote ? ' — ' + h(x.approvalNote) : ''}</div>` : ''}
       <div class="fgrid" style="margin-top:10px">${[['pattern', 'Design / pattern'], ['placement', 'Embroidery placement'], ['lining', 'Lining colour'], ['trims', 'Trims & accessories'], ['colours', 'Colours / shade'], ['notes', 'Notes']].map(([k, l]) => editing ? `<div ${k === 'notes' ? 'class="full"' : ''}><label>${l}</label><input data-root="GD" data-p="fields.${k}" value="${v(F[k])}"></div>` : `<div ${k === 'notes' ? 'class="full"' : ''}><span class="muted" style="font-size:12px">${l}</span><div>${h(F[k] || '—')}</div></div>`).join('')}</div>
-      <div class="row ac" style="margin-top:10px"><h3 style="margin:0">Files</h3><span class="sp"></span>${ed && isLatest && !appr ? `<select id="fk_${x.v}" style="width:auto">${FILE_KINDS.map(([k, l]) => opt(k, l)).join('')}</select><label class="btn sm" style="margin:0;color:var(--ink)">⬆ Upload<input type="file" accept="image/*" multiple style="display:none" onchange="uploadVersionFiles('${g.id}',${x.v},this)"></label><button class="sm" onclick="sketchGarment('${g.id}')">✏ Sketch</button>` : ''}</div>
-      ${x.files.length ? `<div class="thumbs" style="margin-top:6px">${x.files.map((f, k) => `<div class="thumb" data-media="${h(f.id)}" onclick="lightboxIds(${h(JSON.stringify(x.files.map(z => z.id)))},${k},${h(JSON.stringify(x.files.map(z => kindName(z.kind) + (z.caption ? ': ' + z.caption : ''))))})"><span class="cap">${h(kindName(f.kind))}${f.caption ? ': ' + h(f.caption) : ''}</span>${ed ? `<button class="tedit" title="Draw over this image" onclick="event.stopPropagation();sketchGarment('${g.id}','${h(f.id)}')">✏</button>` : ''}${ed && isLatest && !appr ? `<button class="tbtn" onclick="event.stopPropagation();rmVersionFile('${g.id}',${x.v},${k})">✕</button>` : ''}</div>`).join('')}</div>` : '<div class="muted" style="margin-top:4px">No files in this version.</div>'}
+      <div class="row ac" style="margin-top:10px"><h3 style="margin:0">Files</h3><span class="sp"></span>${ed && isLatest ? `<select id="fk_${x.v}" style="width:auto">${FILE_KINDS.map(([k, l]) => opt(k, l)).join('')}</select><label class="btn sm" style="margin:0;color:var(--ink)">⬆ Upload<input type="file" accept="image/*" multiple style="display:none" onchange="uploadVersionFiles('${g.id}',${x.v},this)"></label><button class="sm" onclick="sketchGarment('${g.id}')">✏ Sketch</button>` : ''}</div>
+      ${x.files.length ? `<div class="thumbs" style="margin-top:6px">${x.files.map((f, k) => `<div class="thumb" data-media="${h(f.id)}" onclick="lightboxIds(${h(JSON.stringify(x.files.map(z => z.id)))},${k},${h(JSON.stringify(x.files.map(z => kindName(z.kind) + (z.caption ? ': ' + z.caption : ''))))})"><span class="cap">${h(kindName(f.kind))}${f.caption ? ': ' + h(f.caption) : ''}</span>${ed ? `<button class="tedit" title="Draw over this image" onclick="event.stopPropagation();sketchGarment('${g.id}','${h(f.id)}')">✏</button>` : ''}${ed && isLatest ? `<button class="tbtn" title="Remove this image" onclick="event.stopPropagation();rmVersionFile('${g.id}',${x.v},${k})">✕</button>` : ''}</div>`).join('')}</div>` : '<div class="muted" style="margin-top:4px">No files in this version.</div>'}
     </div>`; }).join('')}
   <div class="hint">Approved versions are locked. Any change — even a small one — creates a new version, so earlier designs always stay available. Production warns if cutting or embroidery starts without an approved version.</div>`;
 }
@@ -3247,9 +3248,10 @@ function saveVersionFields(gid, vno){ const g = gar(gid), before = clone(g), z =
 async function uploadVersionFiles(gid, vno, inp){
   const kind = document.getElementById('fk_' + vno)?.value || 'reference', ids = await uploadImages(inp.files, 1600); inp.value = ''; if(!ids.length) return;
   const g = gar(gid), before = clone(g), z = g.design.versions.find(y => y.v === vno); ids.forEach(id => z.files.push({id, kind, caption: ''}));
+  if(g.design.approvedV === vno){ z.approved = false; g.design.approvedV = 0; toast('Files changed — mark the design customer-approved again', 'info'); }   // CR-2: images can be added again after approval
   gLog(g, `${ids.length} ${kindName(kind).toLowerCase()} file(s) added to design version ${vno}`, before); save(); render();
 }
-function rmVersionFile(gid, vno, k){ ask('Remove this file from the version?', () => { const g = gar(gid), before = clone(g), z = g.design.versions.find(y => y.v === vno); z.files.splice(k, 1); gLog(g, `File removed from design version ${vno}`, before); save(); render(); }); }
+function rmVersionFile(gid, vno, k){ ask(gar(gid).design.approvedV === vno ? 'Remove this image? This design is customer-approved — after removing it, mark it approved again.' : 'Remove this image from the design?', () => { const g = gar(gid), before = clone(g), z = g.design.versions.find(y => y.v === vno); z.files.splice(k, 1); if(g.design.approvedV === vno){ z.approved = false; g.design.approvedV = 0; } gLog(g, `File removed from design version ${vno}`, before); save(); render(); }); }
 function linkDesign(gid){ const g = gar(gid), list = coll('designs').filter(x => x.active !== false); openModal(`<div class="mbar"><b>Link a catalogue design</b><span class="sp"></span><button onclick="closeModal()">Close</button></div>${designGrid(list.filter(x => x.tplId === g.tplId), `doLinkDesign('${gid}','ID')`)}<details style="margin-top:10px"><summary>Other garment types</summary>${designGrid(list.filter(x => x.tplId !== g.tplId), `doLinkDesign('${gid}','ID')`)}</details>`, true); }
 function doLinkDesign(gid, did){
   closeModal(); const g = gar(gid), dz = design(did), before = clone(g); g.design.catalogId = did;
@@ -4016,7 +4018,7 @@ function setShop(){
   <div class="fgrid">${sIn('settings.shop', 'Shop name')}${sIn('settings.tagline', 'Tagline')}${sIn('settings.address', 'Address', 'text', 'full')}${sIn('settings.phone', 'Mobile / WhatsApp')}${sIn('settings.landline', 'Landline')}${sIn('settings.email', 'Email')}${sIn('settings.website', 'Website')}${sIn('settings.gstin', 'GST number (GSTIN)')}${sIn('settings.pan', 'PAN')}${sIn('settings.sac', 'SAC / HSN code')}${sIn('settings.upiId', 'UPI ID')}
   <div class="full"><label>Bank details (printed on invoices)</label><textarea rows="2" data-root="DB" data-p="settings.bank">${h(s.bank)}</textarea></div>
   ${sIn('settings.gstPct', 'Default GST %', 'number')}<div><label>Tax type</label><select data-root="DB" data-p="settings.taxMode">${opt('intra', 'CGST + SGST (same state)', s.taxMode)}${opt('inter', 'IGST (other state)', s.taxMode)}</select></div>${sIn('settings.markupPct', 'Default markup %', 'number')}${sIn('settings.orderPrefix', 'Order number prefix')}${sIn('settings.invPrefix', 'Invoice prefix')}${sIn('settings.rcptPrefix', 'Receipt prefix')}${sIn('settings.unit', 'Measurement unit')}
-  <div class="full"><label>Invoice terms</label><textarea rows="2" data-root="DB" data-p="settings.terms">${h(s.terms)}</textarea></div>
+  <div class="full"><label>Terms &amp; conditions printed on every bill (one per line)</label><textarea rows="7" data-root="DB" data-p="settings.terms">${h(s.terms)}</textarea></div>
   ${sIn('settings.adminName', 'Owner name (for alerts)')}${sIn('settings.adminPhone', 'Owner WhatsApp (alerts)')}${sIn('settings.adminEmail', 'Owner email')}</div>
   <div class="hint">Confirm the GST rate and SAC code for your services with your CA. A blank GSTIN prints a plain "Invoice".</div></div>`;
 }
@@ -4989,19 +4991,19 @@ VIEWS.cashbook = {perm: 'accounts', title: 'Cashbook', fn: () => {
   const r = (x, sign) => `<tr><td>${h(x.cat)}</td><td>${h(x.party || '')}</td><td style="font-size:12.5px">${h(x.ref || '')}${x.txn ? ' · ' + h(x.txn) : ''}</td><td>${h(x.mode)}</td><td class="n">${sign || ''}${inr(x.amount)}</td><td class="muted" style="font-size:12px">${h(x.by || '')}</td></tr>`;
   const sec = (t, L, sign, empty) => `<h3 style="margin:16px 0 6px">${t}</h3><table class="stack"><thead><tr><th>Type</th><th>Customer / party</th><th>Reference</th><th>Mode</th><th class="n">Amount</th><th>By</th></tr></thead><tbody>${L.map(x => r(x, sign)).join('') || `<tr><td colspan="6" class="muted">${empty}</td></tr>`}${L.length ? `<tr style="font-weight:700"><td colspan="4">Total</td><td class="n">${sign || ''}${inr(sum(L, x => x.amount))}</td><td></td></tr>` : ''}</tbody></table>`;
   const outsBy = D.outC.filter(x => x.partyKind === 'worker');
-  return `<div class="row ac"><div><h1>Cashbook</h1><div class="sub">Every receipt and payment from bills, wages, vendors and expenses, by day. Closing cash carries forward to the next day.</div></div><span class="sp"></span>${!closed || can('txedit') ? `<button onclick="cashEntry('expense')">+ Expense</button><button onclick="cashEntry('deposit')">+ Bank deposit</button><button onclick="cashEntry('withdraw')">+ Cash from bank</button><button onclick="cashEntry('receipt')">+ Other receipt</button>` : ''}<button onclick="cashPDF('${d}')">⬇ PDF</button><button onclick="saveCSV('cashbook-${d}.csv',[['Section','Type','Party','Reference','Mode','Txn','Amount','By'],...(D=>[...D.inC.map(x=>['Cash in',x.cat,x.party,x.ref,x.mode,x.txn,x.amount,x.by]),...D.wd.map(x=>['Cash from bank',x.cat,x.party,x.ref,x.mode,x.txn,x.amount,x.by]),...D.dep.map(x=>['Deposited',x.cat,x.party,x.ref,x.mode,x.txn,x.amount,x.by]),...D.outC.map(x=>['Cash out',x.cat,x.party,x.ref,x.mode,x.txn,x.amount,x.by]),...D.nonCashIn.map(x=>['Non-cash in',x.cat,x.party,x.ref,x.mode,x.txn,x.amount,x.by]),...D.nonCashOut.map(x=>['Non-cash out',x.cat,x.party,x.ref,x.mode,x.txn,x.amount,x.by])])(dayCash('${d}'))])">⬇ CSV</button></div>
+  return `<div class="row ac"><div><h1>Cashbook</h1><div class="sub">Every receipt and payment from bills, wages, vendors and expenses, by day. Closing cash carries forward to the next day.</div></div><span class="sp"></span>${!closed ? `<button onclick="cashEntry('expense')">+ Expense</button><button onclick="cashEntry('deposit')">+ Bank deposit</button><button onclick="cashEntry('withdraw')">+ Cash from bank</button><button onclick="cashEntry('receipt')">+ Other receipt</button>` : `<button disabled title="This day is closed. Expenses can be added only to open days.">+ Expense</button><span class="muted" style="font-size:12.5px">Day closed — expenses can be added only to open days</span>`}<button onclick="cashPDF('${d}')">⬇ PDF</button><button onclick="saveCSV('cashbook-${d}.csv',[['Section','Type','Party','Reference','Mode','Txn','Amount','By'],...(D=>[...D.inC.map(x=>['Cash in',x.cat,x.party,x.ref,x.mode,x.txn,x.amount,x.by]),...D.wd.map(x=>['Cash from bank',x.cat,x.party,x.ref,x.mode,x.txn,x.amount,x.by]),...D.dep.map(x=>['Deposited',x.cat,x.party,x.ref,x.mode,x.txn,x.amount,x.by]),...D.outC.map(x=>['Cash out',x.cat,x.party,x.ref,x.mode,x.txn,x.amount,x.by]),...D.nonCashIn.map(x=>['Non-cash in',x.cat,x.party,x.ref,x.mode,x.txn,x.amount,x.by]),...D.nonCashOut.map(x=>['Non-cash out',x.cat,x.party,x.ref,x.mode,x.txn,x.amount,x.by])])(dayCash('${d}'))])">⬇ CSV</button></div>
   <div class="row ac" style="gap:8px;margin-bottom:10px"><button class="sm" onclick="UI.cbd=dateAdd('${d}',-1);render()">‹ Prev day</button><input type="date" value="${d}" onchange="UI.cbd=this.value;render()" style="width:auto"><button class="sm" onclick="UI.cbd=dateAdd('${d}',1);render()">Next day ›</button>${closed ? `<span class="chip c-ok">Closed by ${h(closed.by)}</span>` : '<span class="chip c-warn">Open</span>'}</div>
   <div class="kpis">${kpi('e. Carried forward', inr(D.opening))}${kpi('a. Cash in', inr(sum(D.inC, x => x.amount) + sum(D.wd, x => x.amount)), 'ok')}${kpi('b. Deposited to bank', inr(sum(D.dep, x => x.amount)))}${kpi('c. Cash out', inr(sum(D.outC, x => x.amount)), 'bad')}${kpi('d. Closing cash', inr(closed ? (closed.counted ?? closed.expected) : D.expected))}</div>
   <div class="card">
     <div class="note"><b>e. Carried forward from ${D.prevDate ? fmtD(D.prevDate) : 'opening balance'}:</b> ${inr(D.opening)}</div>
     ${sec('a. Cash in — payments received in cash', [...D.inC, ...D.wd], '', 'No cash received.')}
-    ${D.nonCashIn.length ? sec('Received by UPI / card / bank (not in the cash drawer)', D.nonCashIn, '', '') : ''}
+    ${D.nonCashIn.length ? sec('Received by UPI / card / bank (not in cash in hand)', D.nonCashIn, '', '') : ''}
     <h3 style="margin:16px 0 6px">b. Deposited to bank</h3><table class="stack"><thead><tr><th>Date</th><th>Bank</th><th>Account no.</th><th class="n">Amount</th><th>By</th></tr></thead><tbody>${D.dep.map(x => { const b = banks.find(k => k.id === x.bankId) || {}; return `<tr><td>${fmtD(x.date)}</td><td>${h(b.bank || x.party)}</td><td>${h(b.acct || '')}</td><td class="n">${inr(x.amount)}</td><td>${h(x.by)}</td></tr>`; }).join('') || '<tr><td colspan="5" class="muted">No deposit.</td></tr>'}</tbody></table>
     ${sec('c. Cash out — expenses, advances, salaries & vendor payments', D.outC, '− ', 'No cash paid out.')}
     ${outsBy.length ? `<div class="hint">Salaries & advances by person: ${[...new Set(outsBy.map(x => x.party))].map(p => `${h(p)} ${inr(sum(outsBy.filter(x => x.party === p), x => x.amount))}`).join(' · ')}</div>` : ''}
     ${D.nonCashOut.length ? sec('Paid by UPI / card / bank', D.nonCashOut, '− ', '') : ''}
     <h3 style="margin:16px 0 6px">d. Closing</h3>
-    <table class="ikv2" style="max-width:520px"><tr><td>Carried forward</td><td class="n">${inr(D.opening)}</td></tr><tr><td>+ Cash in</td><td class="n">${inr(sum(D.inC, x => x.amount) + sum(D.wd, x => x.amount))}</td></tr><tr><td>− Cash out</td><td class="n">${inr(sum(D.outC, x => x.amount))}</td></tr><tr><td>− Deposited to bank</td><td class="n">${inr(sum(D.dep, x => x.amount))}</td></tr><tr class="itot"><td>Expected cash in drawer</td><td class="n">${inr(D.expected)}</td></tr>
+    <table class="ikv2" style="max-width:520px"><tr><td>Carried forward</td><td class="n">${inr(D.opening)}</td></tr><tr><td>+ Cash in</td><td class="n">${inr(sum(D.inC, x => x.amount) + sum(D.wd, x => x.amount))}</td></tr><tr><td>− Cash out</td><td class="n">${inr(sum(D.outC, x => x.amount))}</td></tr><tr><td>− Deposited to bank</td><td class="n">${inr(sum(D.dep, x => x.amount))}</td></tr><tr class="itot"><td>Cash in hand</td><td class="n">${inr(D.expected)}</td></tr>
     ${closed ? `<tr><td>Counted</td><td class="n">${inr(closed.counted)}</td></tr><tr class="${Math.abs(closed.diff) > 0.5 ? 'idue' : ''}"><td>Difference</td><td class="n">${inr(closed.diff)}</td></tr>` : ''}</table>
     ${!closed && can('cashclose') ? `<div class="row ac" style="margin-top:10px"><label class="inline">Cash counted ₹ <input id="cbCount" type="number" step="any" style="width:140px;margin-left:6px" value="${D.expected}"></label><button class="pri" onclick="closeDay('${d}')">Close the day</button></div>` : closed && can('txedit') ? `<button class="sm ghost" style="margin-top:8px" onclick="reopenDay('${d}')">Reopen this day</button>` : ''}
   </div>`;
@@ -5012,7 +5014,7 @@ function cashEntry(kind){
     : kind === 'receipt' ? [{k: 'cat', label: 'Type', type: 'select', options: ['Owner funds introduced', 'Other business receipt', 'Other authorised receipt']}, {k: 'party', label: 'From'}, {k: 'amount', label: 'Amount ₹', type: 'number'}, {k: 'mode', label: 'Mode', type: 'select', options: PAY_MODES}, {k: 'txn', label: 'Transaction no. (not for cash)'}, {k: 'note', label: 'Note', full: true}]
     : [{k: 'bankId', label: 'Bank account', type: 'select', options: banks.map(b => [b.id, `${b.bank} · ${b.acct} (${b.label})`])}, {k: 'amount', label: 'Amount ₹', type: 'number'}, {k: 'txn', label: 'Deposit slip / reference'}, {k: 'note', label: 'Note', full: true}];
   prompt2({expense: 'Add expense', receipt: 'Other receipt', deposit: 'Cash deposited to bank', withdraw: 'Cash withdrawn from bank'}[kind], [{k: 'date', label: 'Date', type: 'date', value: d}, ...F], x => {
-    if(num(x.amount) <= 0) return toast('Enter the amount', 'bad'); if(!canTouchDate(x.date)) return toast('That day is closed', 'bad');
+    if(num(x.amount) <= 0) return toast('Enter the amount', 'bad'); if(!canTouchDate(x.date) || (kind === 'expense' && dayClosed(x.date))) return toast('That day is closed — expenses can be added only to open days', 'bad');
     if(x.mode && needsTxn(x.mode) && !String(x.txn || '').trim()) return toast('Enter the transaction number', 'bad');
     const b = banks.find(k => k.id === x.bankId);
     coll('cashbook').push({id: uid('cb'), date: x.date, dir: kind === 'expense' || kind === 'deposit' ? 'out' : 'in', kind, cat: kind === 'deposit' ? 'Deposited to bank' : kind === 'withdraw' ? 'Cash from bank' : x.cat, party: b ? `${b.bank} ${b.acct}` : x.party || '', bankId: x.bankId || '', note: x.note || '', amount: num(x.amount), mode: kind === 'deposit' || kind === 'withdraw' ? 'Cash' : x.mode, txn: x.txn || '', by: meName()});
@@ -5381,7 +5383,7 @@ async function invoicePDF(iid){
   if(s.upiId || s.bank) doc.para(`Payment: ${s.upiId ? 'UPI ' + s.upiId + '   ' : ''}${s.bank || ''}`, 8.5, '#444444');
   doc.need(60); doc.y += 6; doc.line(doc.M, doc.y, doc.W - doc.M, doc.y, '#bbbbbb', 1); doc.y += 6;
   doc.text(doc.M, doc.y + 12, s.invoiceFooter || ('Thank you for choosing ' + s.shop + '!'), 12, true, '#7a2948'); doc.text(doc.W - doc.M, doc.y + 12, 'For ' + s.shop, 9.5, true, '#222222', 'right'); doc.y += 20;
-  if(s.terms) doc.para(s.terms, 7.5, '#666666');
+  if(s.terms) String(s.terms).split(/\n+/).map(t => t.trim()).filter(Boolean).forEach(t => doc.para(t, 7.5, '#666666'));   // CR-2: each term on its own line
   await openPDF(doc, `${i.no}-${slug(c.name || '')}.pdf`);
 }
 async function receiptPDF(oid, pid){
@@ -5470,7 +5472,7 @@ async function reportPDF(){
                 conversion and demo history. PRDs: 01.1, 04.1-04.3, 05.3,
                 06.1, 07.2, 09.2, 09.4, 10.2, 11.3 (rules C1…)
    ===================================================================== */
-const CR1 = () => ST().cr1Off !== false;              // PRD 11.3 C1: removed modules off by default
+const CR1 = () => (typeof DB !== 'undefined' && DB && DB.settings) ? DB.settings.cr1Off !== false : true;              // PRD 11.3 C1: removed modules off by default
 const CR1_HIDE = ['masters', 'board', 'embroidery', 'mytasks'];   // allocation, hand-over status, master register
 const CR1_LABEL = {planners: 'Work planner', qc: 'QC', orders: 'Bills & job cards'};
 const NAV_ALL = NAV.map(m => [m[0], m[1], m[2].map(x => x.slice())]);
@@ -5626,18 +5628,20 @@ VIEWS.meas2 = {perm: 'customers', title: 'Measurements', parent: 'customers', fn
   const D = UI.md.values, changed = F.filter(f => last && String(D[f.key] ?? '') !== String(last.values[f.key] ?? '')).length;
   const back = UI.jcBack ? `<a href="#jobcard">← Back to the job card</a>` : `<a href="#customer-${c.id}">← ${h(c.name)}</a>`;
   const row = (f, i) => `<div class="m2r"><span class="muted">${i + 1}</span><span>${h(f.label)}${f.dual ? ' <small class="muted">(L / R)</small>' : ''}</span><span class="n muted">${last ? h(last.values[f.key] ?? '—') : '—'}</span>
-    <input aria-label="${h(f.label)}" value="${v(D[f.key])}" class="${last && String(D[f.key] ?? '') !== String(last.values[f.key] ?? '') ? 'chg' : ''}" onfocus="m2Pic('${k}',${i})" oninput="UI.md.values['${f.key}']=this.value;this.classList.toggle('chg',${last ? `this.value!==${JSON.stringify(String(last?.values[f.key] ?? ''))}` : 'false'})"></div>`;
+    <input class="m2in" data-mi="${i}" enterkeyhint="next" aria-label="${h(f.label)}" value="${v(D[f.key])}" onkeydown="if(event.key==='Enter'){event.preventDefault();m2Move(event.shiftKey?-1:1)}" class="${last && String(D[f.key] ?? '') !== String(last.values[f.key] ?? '') ? 'chg' : ''}" onfocus="UI.m2i=${i};m2Pic('${k}',${i})" oninput="UI.md.values['${f.key}']=this.value;this.classList.toggle('chg',${last ? `this.value!==${JSON.stringify(String(last?.values[f.key] ?? ''))}` : 'false'})"></div>`;
   const half = Math.ceil(F.length / 2), hdr = `<div class="m2r m2h"><span>#</span><span>Measurement</span><span class="n">${last ? fmtDs(last.at) : 'Last'}</span><span class="n">Now</span></div>`;
   return `<div class="row ac"><div style="flex:1 1 300px"><div class="muted">${back} / Measurements</div><h1>${h(c.name)} — measurements</h1>
     <div class="sub">Saved per customer, not per article${last ? ` · pre-filled from ${fmtD(last.at)}${last.by ? ' (taken by ' + h(last.by) + ')' : ''} · change only what's different` : ' · first measurement'}</div></div>
     <div class="pills" role="tablist">${Object.keys(MCH).map(x => mine.includes(x) ? `<button role="tab" aria-selected="${x === k}" class="${x === k ? 'on' : ''}" onclick="UI.mk='${x}';go('meas2-${c.id}.${x}')">${MCH[x].name}</button>` : `<button role="tab" disabled title="${c.gender === 'M' ? 'Women\'s' : 'Men\'s'} charts are not used for this customer" style="opacity:.45">${MCH[x].name}</button>`).join('')}</div></div>
   <div class="hint" style="margin:6px 0 10px">${k === 'wtop' ? `Women · Top = Blouse + Kurti charts merged: ${F.length} measurements, those both charts share appear once. ` : k.startsWith('m') ? 'The men\'s chart is split at Ready Waist into Top and Bottom. ' : ''}The full chart is always shown.</div>
-  <div class="m2wrap"><section class="card m2pic"><div id="m2pic">${m2PicHTML(k, 0)}</div><div class="muted" style="font-size:12px;margin-top:6px">Tap a measurement to see where it is taken.</div></section>
+  <div class="m2wrap"><section class="card m2pic"><div id="m2pic">${m2PicHTML(k, 0)}</div><div class="row ac" style="gap:6px;margin-top:8px"><button class="sm" onclick="m2Move(-1)">‹ Previous</button><button class="sm pri" onclick="m2Move(1)">Next ›</button></div><div class="muted" style="font-size:12px;margin-top:6px">Tab / Enter = next · Shift+Tab = previous, in the same order. Tap a measurement to see where it is taken.</div></section>
     <section class="card" style="min-width:0"><div class="m2cols"><div>${hdr}${F.slice(0, half).map(row).join('')}</div><div>${hdr}${F.slice(half).map((f, i) => row(f, i + half)).join('')}</div></div>
     <div class="row ac" style="margin-top:12px"><span class="muted" style="font-size:12.5px">${last ? `${changed} changed since ${fmtDs(last.at)} — saving keeps ${fmtDs(last.at)} for comparison` : 'Nothing saved yet'}${prev ? ` · ${V.length} versions` : ''}</span><span class="sp"></span>
-    <select style="width:auto" onchange="UI.md.unitOf=this.value">${opt('in', 'inches')}${opt('cm', 'cm')}</select><button class="pri" onclick="saveMeas2('${c.id}','${k}')">Save measurements</button></div></section></div>`;
+    <button class="sm" onclick="m2Move(-1)" aria-label="Previous measurement">‹ Previous</button><button class="sm" onclick="m2Move(1)" aria-label="Next measurement">Next ›</button><select style="width:auto" onchange="UI.md.unitOf=this.value">${opt('in', 'inches')}${opt('cm', 'cm')}</select><button class="pri" onclick="saveMeas2('${c.id}','${k}')">Save measurements</button></div></section></div>`;
 }};
 function m2PicHTML(k, i){ const f = cr1Fields(k)[i]; if(!f) return ''; let svg = ''; try{ svg = measSVG(f.chart, f.item); }catch(e){ svg = ''; } return `<b style="font-size:13.5px">${i + 1}. ${h(f.label)}</b><div class="m2svg">${svg}</div>`; }
+/* CR-2: on-screen Previous / Next move through the fields in the same order as Tab */
+function m2Move(d){ const L = [...document.querySelectorAll('.m2in')]; if(!L.length) return; const i = Math.max(0, Math.min(L.length - 1, (UI.m2i ?? -1) + d)); L[i].focus(); L[i].select?.(); L[i].scrollIntoView({block: 'nearest'}); }
 function m2Pic(k, i){ const el = document.getElementById('m2pic'); if(el) el.innerHTML = m2PicHTML(k, i); }
 function saveMeas2(cid, k){
   const c = cust(cid), last = measLast(c, k), vals = {}; Object.entries(UI.md.values).forEach(([x, y]) => { if(String(y ?? '').trim() !== '') vals[x] = String(y).trim(); });
@@ -6054,7 +6058,7 @@ function cr1QcReject(gid){ const g = gar(gid);
 }
 
 /* =====================================================================
-   cr1pay.js : salaries & wages with units / amount typed, leaves and the
+   cr1pay.js : salaries & wages with the amount typed (units removed in CR-2), leaves and the
                advance filled in from advances paid (PRD 09.2 C1–C6),
                vendor payments (PRD 09.4), KYC documents, salary slips
    ===================================================================== */
@@ -6066,29 +6070,28 @@ const _payrollV4 = VIEWS.payroll.fn;
 VIEWS.payroll.fn = () => {
   if(!CR1()) return _payrollV4();
   const tab = UI.prt || 'weekly';
-  if(tab === 'people' || tab === 'advances'){ let x = _payrollV4(); x = x.replace('Masters and karigars are paid weekly for work completed × the Rate master wage.', 'Masters and karigars: weekly, units and amount entered by hand.');
-    x = x.replace(/Work done × rate/g, 'Units &amp; amount typed'); return x.replace(/(<div class="tabs" style="margin-bottom:10px">)([\s\S]*?)(<\/div>)/, (m, a, b, c) => a + b + `<button class="" onclick="UI.prt='vendors';render()">Vendor payments</button>` + c) + (tab === 'people' && ME.role === 'owner' ? kycCard() : ''); }
+  if(tab === 'people' || tab === 'advances'){ let x = _payrollV4(); x = x.replace('Masters and karigars are paid weekly for work completed × the Rate master wage.', 'Masters and karigars: weekly, amount entered by hand.');
+    x = x.replace(/Work done × rate/g, 'Amount entered by hand'); return x.replace(/(<div class="tabs" style="margin-bottom:10px">)([\s\S]*?)(<\/div>)/, (m, a, b, c) => a + b + `<button class="" onclick="UI.prt='vendors';render()">Vendor payments</button>` + c) + (tab === 'people' && ME.role === 'owner' ? kycCard() : ''); }
   const weekly = tab === 'weekly', ws = UI.prw || weekStart(dateAdd(todayISO(), -7)), we = dateAdd(ws, 6), ms = UI.prm || monthStart(dateAdd(todayISO(), -15)), me = monthEnd(ms);
-  const head = `<div class="row ac"><div><h1>Salaries &amp; wages</h1><div class="sub">Masters and karigars: weekly, units and amount entered by hand. Manager and studio staff: fixed monthly salary. The advance to adjust is filled in from advances already paid.</div></div><span class="sp"></span><button onclick="saveCSV('payroll.csv',[['Person','Cycle','From','To','Units','Amount','Advance','Leaves','Other','Net','Paid','Due'],...coll('payruns').map(r=>[worker(r.workerId)?.name,r.cycle,r.from,r.to,r.units??'',r.earned,r.advAdjust,r.leaves||0,r.deductions,r.net,runPaid(r),runDue(r)])])">⬇ CSV</button><button onclick="giveAdvance()">+ Salary advance</button><button onclick="editPayPerson()">+ Add person</button></div>
-  <div class="tabs" style="margin-bottom:10px">${[['weekly', 'Weekly wages'], ['monthly', 'Monthly salaries'], ['people', 'Salary master'], ['advances', 'Advances'], ['vendors', 'Vendor payments']].map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" onclick="UI.prt='${k}';render()">${l}</button>`).join('')}</div>`;
-  if(tab === 'vendors') return head + vendorTab();
+  const head = `<div class="row ac"><div><h1>Salaries &amp; wages</h1><div class="sub">Masters and karigars: weekly amount entered by hand. Manager and studio staff: fixed monthly salary. The advance to adjust is filled in from advances already paid.</div></div><span class="sp"></span><button onclick="saveCSV('payroll.csv',[['Person','Cycle','From','To','Amount','Advance','Leaves','Other','Net','Paid','Due'],...coll('payruns').map(r=>[worker(r.workerId)?.name,r.cycle,r.from,r.to,r.earned,r.advAdjust,r.leaves||0,r.deductions,r.net,runPaid(r),runDue(r)])])">⬇ CSV</button><button onclick="giveAdvance()">+ Salary advance</button><button onclick="editPayPerson()">+ Add person</button></div>
+  <div class="tabs" style="margin-bottom:10px">${[['weekly', 'Weekly wages'], ['monthly', 'Monthly salaries'], ['people', 'Salary master'], ['advances', 'Advances']].map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" onclick="UI.prt='${k}';render()">${l}</button>`).join('')}</div>`;
   const wr = wageReminder();
   const from = weekly ? ws : ms, to = weekly ? we : me, P = payPeople(weekly ? 'weekly' : 'monthly'), rows = P.map(w => ({w, r: runFor(w.id, from)}));
   const cell = (r, f, neg) => r ? (num(f(r)) ? (neg ? '− ' : '') + inr(f(r)) : '—') : '—';
   return head + (weekly && wr ? `<div class="flag gold" role="status"><b>Sunday reminder</b> — wages not entered for ${fmtDs(wr.ws)}–${fmtDs(wr.we)}: ${wr.miss.map(w => h(w.name)).join(', ')}.${wr.ws !== ws ? ` <button class="sm" onclick="UI.prw='${wr.ws}';render()">Go to that week</button>` : ''}</div>` : '')
-  + `<div class="row ac" style="gap:8px;margin-bottom:10px"><button class="sm" onclick="${weekly ? `UI.prw=dateAdd('${ws}',-7)` : `UI.prm=monthStart(dateAdd('${ms}',-1))`};render()">‹ Prev</button><b>${weekly ? `Week ${fmtD(from)} – ${fmtD(to)}` : parseD(from).toLocaleDateString('en-IN', {month: 'long', year: 'numeric'})}</b><button class="sm" onclick="${weekly ? `UI.prw=dateAdd('${ws}',7)` : `UI.prm=monthStart(dateAdd('${me}',1))`};render()">Next ›</button><span class="sp"></span>${weekly ? `<button class="sm" onclick="go('wagerep')">Detailed weekly report →</button>` : ''}</div>
-  <div class="card"><table class="stack"><thead><tr><th>Name</th>${weekly ? '<th class="n">Units</th>' : ''}<th class="n">${weekly ? 'Amount' : 'Salary'}</th><th class="n">− Advance</th><th class="n">− Leaves</th><th class="n">− Other</th><th class="n">Net payable</th><th class="n">Paid</th><th>Status</th><th></th></tr></thead><tbody>
-  ${rows.map(({w, r}) => `<tr><td><b>${h(w.name)}</b><div class="muted" style="font-size:12px">${h(w.designation || WKINDS[wKind(w)] || '')}</div></td>${weekly ? `<td class="n">${r ? h(r.units ?? '—') : '—'}</td>` : ''}<td class="n">${r ? inr(num(r.earned) + num(r.incentive)) : '—'}</td><td class="n">${cell(r, x => x.advAdjust)}</td><td class="n">${cell(r, runLeaves)}</td><td class="n">${cell(r, x => x.deductions)}</td><td class="n"><b>${r ? inr(r.net) : '—'}</b></td><td class="n">${r ? inr(runPaid(r)) : '—'}</td>
+  + `<div class="row ac" style="gap:8px;margin-bottom:10px"><button class="sm" onclick="${weekly ? `UI.prw=dateAdd('${ws}',-7)` : `UI.prm=monthStart(dateAdd('${ms}',-1))`};render()">‹ Prev</button><b>${weekly ? `Week ${fmtD(from)} – ${fmtD(to)}` : parseD(from).toLocaleDateString('en-IN', {month: 'long', year: 'numeric'})}</b><button class="sm" onclick="${weekly ? `UI.prw=dateAdd('${ws}',7)` : `UI.prm=monthStart(dateAdd('${me}',1))`};render()">Next ›</button><span class="sp"></span></div>
+  <div class="card"><table class="stack"><thead><tr><th>Name</th><th class="n">${weekly ? 'Amount' : 'Salary'}</th><th class="n">− Advance</th><th class="n">− Leaves</th><th class="n">− Other</th><th class="n">Net payable</th><th class="n">Paid</th><th>Status</th><th></th></tr></thead><tbody>
+  ${rows.map(({w, r}) => `<tr><td><b>${h(w.name)}</b><div class="muted" style="font-size:12px">${h(w.designation || WKINDS[wKind(w)] || '')}</div></td><td class="n">${r ? inr(num(r.earned) + num(r.incentive)) : '—'}</td><td class="n">${cell(r, x => x.advAdjust)}</td><td class="n">${cell(r, runLeaves)}</td><td class="n">${cell(r, x => x.deductions)}</td><td class="n"><b>${r ? inr(r.net) : '—'}</b></td><td class="n">${r ? inr(runPaid(r)) : '—'}</td>
     <td>${!r ? `<span class="chip c-mut">Not entered</span>${advanceBalance(w.id) > 0 ? `<div class="muted" style="font-size:11.5px">Advance due ${inr(advanceBalance(w.id))}</div>` : ''}` : runDue(r) > 0.5 ? `<span class="chip c-warn">${inr(runDue(r))} due</span>` : '<span class="chip c-ok">Paid</span>'}</td>
-    <td style="white-space:nowrap">${!r ? `<button class="sm pri" onclick="cr1Wages('${w.id}','${from}','${to}','${weekly ? 'weekly' : 'monthly'}')">Enter ${weekly ? 'wages' : 'salary'}</button>` : `${runDue(r) > 0.5 ? `<button class="sm pri" onclick="payRun('${r.id}')">Pay</button>` : ''}<button class="sm" onclick="viewRun('${r.id}')">Details</button>`}</td></tr>`).join('') || `<tr><td colspan="${weekly ? 10 : 9}" class="empty">Nobody on this pay cycle.</td></tr>`}
-  <tr style="font-weight:700"><td>Total</td>${weekly ? `<td class="n">${sum(rows, x => x.r ? num(x.r.units) : 0)}</td>` : ''}<td class="n">${inr(sum(rows, x => x.r ? num(x.r.earned) + num(x.r.incentive) : 0))}</td><td class="n">${inr(sum(rows, x => x.r ? num(x.r.advAdjust) : 0))}</td><td class="n">${inr(sum(rows, x => x.r ? runLeaves(x.r) : 0))}</td><td class="n">${inr(sum(rows, x => x.r ? num(x.r.deductions) : 0))}</td><td class="n">${inr(sum(rows, x => x.r ? num(x.r.net) : 0))}</td><td class="n">${inr(sum(rows, x => x.r ? runPaid(x.r) : 0))}</td><td colspan="2"></td></tr></tbody></table></div>`;
+    <td style="white-space:nowrap">${!r ? `<button class="sm pri" onclick="cr1Wages('${w.id}','${from}','${to}','${weekly ? 'weekly' : 'monthly'}')">Enter ${weekly ? 'wages' : 'salary'}</button>` : `${runDue(r) > 0.5 ? `<button class="sm pri" onclick="payRun('${r.id}')">Pay</button>` : ''}<button class="sm" onclick="viewRun('${r.id}')">Details</button>`}</td></tr>`).join('') || `<tr><td colspan="9" class="empty">Nobody on this pay cycle.</td></tr>`}
+  <tr style="font-weight:700"><td>Total</td><td class="n">${inr(sum(rows, x => x.r ? num(x.r.earned) + num(x.r.incentive) : 0))}</td><td class="n">${inr(sum(rows, x => x.r ? num(x.r.advAdjust) : 0))}</td><td class="n">${inr(sum(rows, x => x.r ? runLeaves(x.r) : 0))}</td><td class="n">${inr(sum(rows, x => x.r ? num(x.r.deductions) : 0))}</td><td class="n">${inr(sum(rows, x => x.r ? num(x.r.net) : 0))}</td><td class="n">${inr(sum(rows, x => x.r ? runPaid(x.r) : 0))}</td><td colspan="2"></td></tr></tbody></table></div>`;
 };
 function cr1Wages(wid, from, to, cycle){
   const w = worker(wid), adv = advanceBalance(wid), A = advList(wid), weekly = cycle === 'weekly', base = weekly ? '' : num(w.monthlySalary);
   // the advance still due, oldest first (advances minus what earlier pay already adjusted)
   let adj = sum(coll('payruns').filter(r => r.workerId === wid), r => num(r.advAdjust)); const open = []; A.forEach(l => { const left = num(l.amount) - Math.min(adj, num(l.amount)); adj = Math.max(0, adj - num(l.amount)); if(left > 0) open.push([l, left]); });
   openModal(`<div class="mbar"><b>${weekly ? 'Enter wages' : 'Monthly salary'} · ${h(w.name)} · ${fmtDs(from)}–${fmtDs(to)}</b><span class="sp"></span><button onclick="closeModal()">Cancel</button><button class="pri" onclick="saveCr1Wages('${wid}','${from}','${to}','${cycle}')">Save &amp; pay</button></div>
-  <div class="fgrid">${weekly ? `<div><label>Units *</label><input id="wgU" type="number" step="any" min="0"></div>` : ''}<div><label>${weekly ? 'Amount ₹ *' : 'Fixed salary ₹'}</label><input id="wgA" type="number" step="any" value="${v(base)}" oninput="wgNet()"></div>
+  <div class="fgrid"><div><label>${weekly ? 'Amount ₹ *' : 'Fixed salary ₹'}</label><input id="wgA" type="number" step="any" value="${v(base)}" oninput="wgNet()"></div>
     <div><label>Advance to adjust ₹</label><input id="wgAdv" type="number" step="any" min="0" value="${adv > 0 ? adv : ''}" oninput="wgNet()" style="background:#f6f0f9"></div><div><label>Leaves ₹</label><input id="wgL" type="number" step="any" min="0" oninput="wgNet()"></div><div><label>Other deductions ₹</label><input id="wgO" type="number" step="any" min="0" oninput="wgNet()"></div><div class="full"><label>Note</label><input id="wgN"></div></div>
   <div class="note" style="margin-top:10px">${adv > 0 ? `<b>Advance filled in automatically</b> from Advances: ${open.map(([l, left]) => `${inr(left)} on ${fmtDs(l.date)} (${h(l.mode || 'Cash')}${l.txn ? ' ' + h(l.txn) : ''})`).join(' + ')} = ${inr(adv)} due. Lower it to adjust less this ${weekly ? 'week' : 'month'}; the rest stays due.` : 'No advance due.'}</div>
   <div style="margin-top:10px;font-size:15px">Net payable <b id="wgNet">${inr(num(base) - Math.min(adv, num(base) || adv))}</b></div>`);
@@ -6096,13 +6099,12 @@ function cr1Wages(wid, from, to, cycle){
 }
 function wgNet(){ const g = id => num(document.getElementById(id)?.value), n = g('wgA') - g('wgAdv') - g('wgL') - g('wgO'); const el = document.getElementById('wgNet'); if(el){ el.textContent = inr(n); el.style.color = n < 0 ? 'var(--bad)' : ''; } }
 function saveCr1Wages(wid, from, to, cycle){
-  const g = id => document.getElementById(id), weekly = cycle === 'weekly', units = weekly ? g('wgU').value : '', amt = num(g('wgA').value), adv = num(g('wgAdv').value), lv = num(g('wgL').value), oth = num(g('wgO').value);
-  if(weekly && (units === '' || num(units) < 0)) return toast('Enter the units for the week', 'bad');
+  const g = id => document.getElementById(id), weekly = cycle === 'weekly', amt = num(g('wgA').value), adv = num(g('wgAdv').value), lv = num(g('wgL').value), oth = num(g('wgO').value);
   if(!(amt > 0)) return toast('Enter the amount', 'bad');
   if(adv > advanceBalance(wid) + 0.5) return toast(`Only ${inr(advanceBalance(wid))} advance is due`, 'bad');
   const net = r2(amt - adv - lv - oth); if(net < 0) return toast('Deductions are more than the amount', 'bad');
   if(runFor(wid, from)) return toast('Already entered for this period', 'bad');
-  const r = {id: uid('pr'), workerId: wid, cycle, from, to, units: weekly ? num(units) : undefined, earned: amt, incentive: 0, leaves: lv, deductions: oth, advAdjust: adv, net, manual: true, payments: [], note: g('wgN').value, by: meName(), at: nowISO(), workIds: []};
+  const r = {id: uid('pr'), workerId: wid, cycle, from, to, earned: amt, incentive: 0, leaves: lv, deductions: oth, advAdjust: adv, net, manual: true, payments: [], note: g('wgN').value, by: meName(), at: nowISO(), workIds: []};
   coll('payruns').push(r); actLog(weekly ? 'Wages entered' : 'Salary entered', `${worker(wid)?.name} · ${fmtDs(from)}–${fmtDs(to)} · net ${inr(net)}`); closeModal(); save(); render(); if(net > 0) payRun(r.id);
 }
 const _viewRunV4 = viewRun;
@@ -6110,14 +6112,14 @@ viewRun = function(rid){
   const r = coll('payruns').find(x => x.id === rid); if(!CR1() || !r.manual) return _viewRunV4(rid);
   const w = worker(r.workerId);
   openModal(`<div class="mbar"><b>${h(w.name)} · ${fmtD(r.from)} – ${fmtD(r.to)}</b><span class="sp"></span><button onclick="salarySlipPDF('${rid}')">⬇ Salary slip</button>${runDue(r) > 0.5 ? `<button class="pri" onclick="closeModal();payRun('${rid}')">Pay</button>` : ''}<button onclick="closeModal()">Close</button></div>
-  <table class="ikv2">${r.units !== undefined ? `<tr><td>Units</td><td class="n">${h(r.units)}</td></tr>` : ''}<tr><td>${r.cycle === 'monthly' ? 'Salary' : 'Amount'}</td><td class="n">${inr(r.earned)}</td></tr>${r.advAdjust ? `<tr><td>Advance adjusted</td><td class="n">− ${inr(r.advAdjust)}</td></tr>` : ''}${runLeaves(r) ? `<tr><td>Leaves</td><td class="n">− ${inr(runLeaves(r))}</td></tr>` : ''}${r.deductions ? `<tr><td>Other deductions</td><td class="n">− ${inr(r.deductions)}</td></tr>` : ''}<tr class="itot"><td>Net payable</td><td class="n">${inr(r.net)}</td></tr>
+  <table class="ikv2"><tr><td>${r.cycle === 'monthly' ? 'Salary' : 'Amount'}</td><td class="n">${inr(r.earned)}</td></tr>${r.advAdjust ? `<tr><td>Advance adjusted</td><td class="n">− ${inr(r.advAdjust)}</td></tr>` : ''}${runLeaves(r) ? `<tr><td>Leaves</td><td class="n">− ${inr(runLeaves(r))}</td></tr>` : ''}${r.deductions ? `<tr><td>Other deductions</td><td class="n">− ${inr(r.deductions)}</td></tr>` : ''}<tr class="itot"><td>Net payable</td><td class="n">${inr(r.net)}</td></tr>
   ${r.payments.map(p => `<tr><td>Paid ${fmtD(p.date)} · ${h(p.mode)}${p.txn ? ' · ' + h(p.txn) : ''}</td><td class="n">${inr(p.amount)}</td></tr>`).join('')}<tr class="itot"><td>Outstanding</td><td class="n">${inr(runDue(r))}</td></tr></table>${r.note ? `<div class="hint">${h(r.note)}</div>` : ''}`, true);
 };
 async function salarySlipPDF(rid){   // PRD 09.2 C5 — the shop logo comes from Settings (pdfHeader)
   const r = coll('payruns').find(x => x.id === rid), w = worker(r.workerId), doc = new PDFDoc();
   await pdfHeader(doc, 'SALARY SLIP', [`${fmtD(r.from)} – ${fmtD(r.to)}`, `Issued ${fmtD(todayISO())}`]);
   doc.kv([['Name', w.name], ['Role', w.designation || WKINDS[wKind(w)] || ''], ['Pay cycle', r.cycle === 'monthly' ? 'Monthly' : 'Weekly'], ['Mobile', w.phone || '']], 2);
-  const rows = [r.units !== undefined ? ['Units', String(r.units)] : null, [r.cycle === 'monthly' ? 'Salary' : 'Amount for the week', inr(r.earned)], r.advAdjust ? ['Less: advance adjusted', '− ' + inr(r.advAdjust)] : null, runLeaves(r) ? ['Less: leaves', '− ' + inr(runLeaves(r))] : null, r.deductions ? ['Less: other deductions', '− ' + inr(r.deductions)] : null, Object.assign(['Net payable', inr(r.net)], {_bold: true}), ...r.payments.map(p => [`Paid ${fmtD(p.date)} · ${p.mode}${p.txn ? ' · ' + p.txn : ''}`, inr(p.amount)]), Object.assign(['Balance', inr(runDue(r))], {_bold: true})].filter(Boolean);
+  const rows = [[r.cycle === 'monthly' ? 'Salary' : 'Amount for the week', inr(r.earned)], r.advAdjust ? ['Less: advance adjusted', '− ' + inr(r.advAdjust)] : null, runLeaves(r) ? ['Less: leaves', '− ' + inr(runLeaves(r))] : null, r.deductions ? ['Less: other deductions', '− ' + inr(r.deductions)] : null, Object.assign(['Net payable', inr(r.net)], {_bold: true}), ...r.payments.map(p => [`Paid ${fmtD(p.date)} · ${p.mode}${p.txn ? ' · ' + p.txn : ''}`, inr(p.amount)]), Object.assign(['Balance', inr(runDue(r))], {_bold: true})].filter(Boolean);
   doc.table([{t: 'Particulars', w: 3}, {t: 'Amount', w: 1.2, align: 'right'}], rows, {size: 10});
   doc.y += 30; doc.text(doc.M, doc.y, 'Received by', 9, false, '#555555'); doc.text(doc.W - doc.M, doc.y, 'For ' + ST().shop, 9, true, '#222222', 'right');
   await openPDF(doc, `salary-slip-${slug(w.name)}-${r.from}.pdf`);
@@ -6184,7 +6186,7 @@ editPayPerson = function(id){
   openModal(`<div class="mbar"><b>${w ? 'Edit ' + h(w.name) : 'Add person to payroll'}</b><span class="sp"></span><button onclick="closeModal()">Cancel</button><button class="pri" onclick="savePayPerson2('${id || ''}')">Save</button></div>
   <div class="fgrid"><div><label>Name *</label><input id="ppName" value="${v(w?.name)}"></div><div><label>Mobile</label><input id="ppPhone" inputmode="tel" value="${v(w?.phone)}"></div>
     <div><label>Type</label><select id="ppKind">${Object.entries(WKINDS).map(([k, l]) => opt(k, l, wKind(w) || 'stitching')).join('')}</select></div><div><label>Designation</label><input id="ppDes" value="${v(w?.designation)}"></div>
-    <div><label>Pay cycle</label><select id="ppCycle" onchange="document.getElementById('ppSalBox').style.display=this.value==='monthly'?'':'none'">${opt('weekly', 'Weekly — units & amount typed', w?.payCycle || 'weekly')}${opt('monthly', 'Monthly — fixed salary', w?.payCycle || 'weekly')}</select></div>
+    <div><label>Pay cycle</label><select id="ppCycle" onchange="document.getElementById('ppSalBox').style.display=this.value==='monthly'?'':'none'">${opt('weekly', 'Weekly — amount entered by hand', w?.payCycle || 'weekly')}${opt('monthly', 'Monthly — fixed salary', w?.payCycle || 'weekly')}</select></div>
     <div id="ppSalBox" style="${(w?.payCycle || 'weekly') === 'monthly' ? '' : 'display:none'}"><label>Monthly salary ₹</label><input id="ppSal" type="number" step="any" value="${v(w?.monthlySalary || '')}"></div></div>
   ${owner ? `<div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px"><div class="row ac"><b>KYC documents</b><span class="chip c-mut">Owner only</span><span class="sp"></span><span class="muted" style="font-size:12.5px">PDF, JPG or PNG · up to 10 MB each</span></div>
     <div id="ppKycList" style="margin-top:8px">${kycFormList(w)}</div>
@@ -6300,6 +6302,8 @@ trail = function(g, compact){
 const _gOverviewV4 = gOverview;
 gOverview = function(g, o, c, t, x, av){
   if(!CR1()) return _gOverviewV4.apply(this, arguments);
+  if(UI.gtab === 'fabric') return gFabric(g);   // the Fabric and Instructions tabs are drawn through gOverview (ui_file4)
+  if(UI.gtab === 'instr') return gInstr(g);
   const T = orderTotals(o), ed = gEditable() && isLive(g), kv = (k, val) => `<div><div class="muted" style="font-size:12.5px">${k}</div><div style="font-weight:600">${val}</div></div>`, rw = openRw(g);
   const items = (g.charges || []).map(ch => ch.desc).filter(Boolean);
   return `<div class="card"><div class="row ac"><h3 style="margin:0">Job card</h3><span class="sp"></span>${phaseChip(g)}${ed ? `<button class="sm" onclick="editJobCard('${g.id}')">✎ Edit job card</button>` : ''}${ed && can('prices') ? `<button class="sm" onclick="UI.ch=null;openChargesModal('${g.id}')">Work items</button>` : ''}</div>
@@ -6398,6 +6402,276 @@ agenda4 = function(){ const A = _agenda4Cr1(); if(!CR1()) return A;
   if(U.length) A.unshift(['URGENT', `${U.length} urgent article${U.length > 1 ? 's' : ''} need work today`, U.slice(0, 4).map(g => g.no).join(' · '), 'Urgent', 'c-bad', 'planners']);
   return A; };
 (function(){ const s = document.createElement('style'); s.textContent = '.thumb{position:relative}'; document.head.appendChild(s); })();
+
+/* =====================================================================
+   cr2.js : Change request 2 (22/23-12-2026, client feedback round 2).
+   Removed from the screens (code kept, switched off with the CR-1
+   modules): Materials, Outside work, Belongings register, the karigar
+   weekly (units) report. Vendor payments get their own page under
+   Accounts; outstanding amounts in red everywhere; mobile numbers are 10
+   digits; WhatsApp bill sharing with the PDF; gallery / camera for every
+   image upload; fabric photos on the job card.
+   ===================================================================== */
+CR1_HIDE.push('inventory', 'lining', 'outside', 'vendors', 'belongings', 'wagerep');
+CR1_ALERT_OFF.push('low:', 'vend', 'novendor:');
+const _applyNavCr1 = cr1ApplyNav;
+cr1ApplyNav = function(){ _applyNavCr1(); if(!CR1()) return; const acc = NAV.find(m => m[0] === 'accounts'); if(acc && !acc[2].some(x => x[0] === 'vendpay')) acc[2].push(['vendpay', 'Vendor payments', 'vendors.pay']); };
+/* dashboard: no Outside work or Materials stock (tiles, button, Today lines) */
+for(let i = GROUPS_CR1.length - 1; i >= 0; i--){ GROUPS_CR1[i][1] = GROUPS_CR1[i][1].filter(k => !['out', 'stock'].includes(k)); }
+const _dashCr1 = VIEWS.dashboard.fn;
+VIEWS.dashboard.fn = () => { const x = _dashCr1(); return CR1() ? x.replace(`<button onclick="go('outside')">Outside work</button>`, '') : x; };
+const _agendaCr2 = agenda4;
+agenda4 = function(){ const A = _agendaCr2(); return CR1() ? A.filter(a => !['@outod', '@stock', 'outside', 'vendors', 'inventory', 'lining'].includes(a[5]) && !/outside/i.test(a[1] + ' ' + a[3])) : A; };
+/* bill page: the belongings register card is off; belongings are typed on each job card and print on the bill */
+const _orderCr2 = VIEWS.order.fn;
+VIEWS.order.fn = (id) => { let x = _orderCr2(id); if(!CR1()) return x;
+  const a = x.indexOf('<div class="card"><div class="row ac"><h3 style="margin:0">Customer belongings received with this bill'); if(a < 0) return x;
+  const b = x.indexOf('<div class="grid2"><div class="card"><h3>Notes</h3>', a); return b > a ? x.slice(0, a) + x.slice(b) : x; };
+
+/* ---------------- mobile numbers: 10 digits only ---------------- */
+const isPhoneInput = t => t && t.tagName === 'INPUT' && t.id !== 'gsearch' && (t.type === 'tel' || t.inputMode === 'tel' || /^(phone|phone2|whatsapp|mobile)$/i.test(t.name || '') || /(Mob|Phone)$/.test(t.id || ''));
+function mobDigits(s){ let d = String(s || '').replace(/\D/g, ''); if(d.length > 10 && d.startsWith('91')) d = d.slice(2); if(d.length > 10 && d.startsWith('0')) d = d.slice(1); return d; }
+const mob10 = s => /^[6-9]\d{9}$/.test(mobDigits(s));
+document.addEventListener('input', e => { const t = e.target; if(!CR1() || !isPhoneInput(t)) return; const raw = t.value;
+  let out; if(/^\s*\+/.test(raw)){ const d = raw.replace(/\D/g, ''); out = d.length <= 2 ? '+' + d : '+' + d.slice(0, 2) + ' ' + d.slice(2, 12); }   // +91 prefix allowed, then 10 digits
+  else out = raw.replace(/\D/g, '').replace(/^0(?=\d{10})/, '').slice(0, 10);
+  if(raw !== out) t.value = out; }, true);
+document.addEventListener('focusin', e => { const t = e.target; if(isPhoneInput(t)){ t.setAttribute('inputmode', 'numeric'); t.setAttribute('maxlength', String(Math.max(14, (t.value || '').length))); } }, true);
+const _saveNewCustCr2 = saveNewCustomer;
+saveNewCustomer = function(){ if(!mob10(document.getElementById('ncMob').value)) return toast('Enter a 10-digit mobile number', 'bad'); return _saveNewCustCr2(); };
+const _savePP2 = savePayPerson2;
+savePayPerson2 = function(id){ const p = document.getElementById('ppPhone').value.trim(); if(p && !mob10(p)) return toast('Enter a 10-digit mobile number', 'bad'); return _savePP2(id); };
+const _toastCr2 = toast;
+toast = function(msg, type){ if(type === 'bad' && UI._muteBad && Date.now() - UI._muteBad < 300) return; return _toastCr2(msg, type); };
+/* ---------------- dates: no future dates on bills, payments, advances, expenses ---------------- */
+const NOFUTURE = ['gbPDate', 'rpDate', 'rfDate', 'avDate', 'ppDate', 'invDate', 'vqD', 'vaD', 'vbD', 'vdD'];
+document.addEventListener('focusin', e => { const t = e.target; if(t && t.type === 'date' && (NOFUTURE.includes(t.id) || t.closest('[data-nofuture]'))) t.max = todayISO(); }, true);
+const _cashEntryCr2 = cashEntry;
+cashEntry = function(kind){ const r = _cashEntryCr2(kind); setTimeout(() => { const d = document.querySelector('#ask input[name="date"]'); if(d){ d.max = todayISO(); d.closest('.mbox')?.setAttribute('data-nofuture', '1'); } }, 0); return r; };
+
+/* ---------------- outstanding amounts in red everywhere ---------------- */
+const OWE_RX = /^(balance|balance due|outstanding|to collect|due|customers owe us|bill balance|bills with balance|amount due)$/i;
+function redPass(root){
+  if(!root || !CR1()) return;
+  root.querySelectorAll('table').forEach(t => { const hr = t.tHead ? t.tHead.rows[0] : null; if(!hr) return;
+    [...hr.cells].forEach((c, i) => { if(!OWE_RX.test(c.textContent.trim())) return; c.style.color = 'var(--bad)';
+      [...t.tBodies].forEach(b => [...b.rows].forEach(r => { const d = r.cells[i]; if(d && /₹\s?[1-9]/.test(d.textContent)){ d.style.color = 'var(--bad)'; d.style.fontWeight = '700'; } })); }); });
+  root.querySelectorAll('.kpi').forEach(k => { const l = k.querySelector('span'), b = k.querySelector('b'); if(l && b && /balance|outstanding|to collect|owe us|due/i.test(l.textContent) && /₹\s?[1-9]/.test(b.textContent)){ l.style.color = 'var(--bad)'; b.style.color = 'var(--bad)'; } });
+}
+const _renderCr2 = render;
+render = function(){ const r = _renderCr2.apply(this, arguments); redPass(document.querySelector('main')); return r; };
+const _softCr2 = softRender;
+softRender = function(){ const r = _softCr2.apply(this, arguments); redPass(document.querySelector('main')); return r; };
+const _openModalCr2 = openModal;
+openModal = function(){ const r = _openModalCr2.apply(this, arguments); redPass(document.getElementById('modal')); return r; };
+/* dashboard Payments tile and its list: amounts and labels in red */
+const _areaListCr2 = areaList;
+areaList = function(k){ const r = _areaListCr2(k); if(CR1() && k === 'pay') document.querySelectorAll('#modal tbody tr').forEach(tr => { [2, 3].forEach(i => { const c = tr.cells[i]; if(c){ c.style.color = 'var(--bad)'; c.style.fontWeight = '700'; } }); }); document.querySelectorAll('#modal thead th').forEach((th, i) => { if(CR1() && k === 'pay' && (i === 2 || i === 3)) th.style.color = 'var(--bad)'; }); return r; };
+const _tileCr2 = areaTile4;
+areaTile4 = function(k){ const t = _tileCr2(k); if(CR1() && k === 'pay'){ t.red = true; t.bc = 'c-bad'; } return t; };
+(function(){ const s = document.createElement('style'); s.textContent = `.dtile:has(.chip.c-bad) .d{color:inherit}`; document.head.appendChild(s); })();
+const _dashCr2b = VIEWS.dashboard.fn;
+VIEWS.dashboard.fn = () => { let x = _dashCr2b(); if(!CR1()) return x;
+  return x.replace(/(<button class="dtile" onclick="areaList\('pay'\)">[\s\S]*?<span class="n">)([\s\S]*?)(<\/span><span class="d">)([\s\S]*?)(<\/span><\/button>)/, (m, a, n, c, d, e) => `${a}<span style="color:var(--bad)">${n}</span>${c}<span style="color:var(--bad);font-weight:600">${d}</span>${e}`); };
+
+/* ---------------- WhatsApp: share the bill PDF (phones / installed app), or open WhatsApp and download beside it (computer) ---------------- */
+async function billPdfFile(iid){
+  const i = inv(iid), keep = openPDF; let blob = null, name = 'bill.pdf';
+  openPDF = async (doc, filename) => { doc.footer(`${ST().shop} - generated ${new Date().toLocaleString('en-IN')} by ${meName()}`); blob = doc.build(); name = filename; };
+  try{ await invoicePDF(iid); } finally { openPDF = keep; }
+  return blob ? new File([blob], name || (i.no + '.pdf'), {type: 'application/pdf'}) : null;
+}
+const canShareFiles = () => { try{ return !!(navigator.canShare && navigator.canShare({files: [new File([new Blob(['x'], {type: 'application/pdf'})], 'x.pdf', {type: 'application/pdf'})]})); }catch(e){ return false; } };
+const touchFirst = () => matchMedia('(pointer: coarse)').matches;
+function waText(i){ const o = ord(i.orderId), c = cust(o.customerId), T = orderTotals(o);
+  return `Namaste ${c.name.split(' ')[0]}! Your bill ${i.no} from ${ST().shop}.\nTotal ${inr(T.total)} · Paid ${inr(T.paid)} · Balance ${inr(Math.max(0, T.bal))}\nDelivery: ${fmtD(o.commitDate || billDue(o))}\nThank you!`; }
+function waLog(i){ const o = ord(i.orderId), c = cust(o.customerId); coll('msgLog').push({id: uid('ml'), at: nowISO(), orderId: o.id, customerId: c.id, to: c.whatsapp || c.phone, channel: 'WhatsApp', tplName: 'E-bill ' + i.no, text: waText(i), by: meName()}); (i.sent = i.sent || []).push({at: nowISO(), by: meName(), to: c.whatsapp || c.phone}); actLog('Bill sent on WhatsApp', i.no); save(); }
+const _waBillV4 = waBill;
+waBill = function(iid){
+  if(!CR1()) return _waBillV4(iid);
+  const i = inv(iid), o = ord(i.orderId), c = cust(o.customerId), to = c.whatsapp || c.phone;
+  if(!mob10(to)) return toast(`${c.name}'s mobile number is not a valid 10-digit number — correct it on the customer page`, 'bad');
+  if(canShareFiles() && touchFirst()){
+    // phone or installed web app: prepare the PDF, then a second tap opens the share sheet (browsers allow sharing files only straight from a tap)
+    openModal(`<div class="mbar"><b>Send bill ${h(i.no)} on WhatsApp</b><span class="sp"></span><button onclick="closeModal()">Close</button></div><div id="waBox" class="muted">Preparing the bill PDF…</div>`);
+    billPdfFile(iid).then(f => { UI.waFile = f; const box = document.getElementById('waBox'); if(!box) return;
+      box.innerHTML = `<p style="color:var(--ink)">The bill PDF is ready. Tap <b>Share</b>, choose <b>WhatsApp</b>, then pick <b>${h(c.name)}</b> (${h(to)}).</p><button class="pri" style="width:100%;font-size:16px" onclick="waShareNow('${iid}')">📤 Share bill PDF</button>`; });
+    return;
+  }
+  // computer: open WhatsApp straight from the tap (so the browser does not block it), then download the PDF to attach
+  const w = window.open(waLink(to, waText(i)), '_blank', 'noopener');
+  billPdfFile(iid).then(f => { if(f) saveFile(f.name, f, 'application/pdf'); waLog(i); render(); toast(w ? 'WhatsApp opened — attach the downloaded bill PDF in the chat' : 'Allow pop-ups for this site to open WhatsApp; the bill PDF was downloaded', w ? 'ok' : 'bad'); });
+};
+async function waShareNow(iid){
+  const i = inv(iid);
+  try{ await navigator.share({files: [UI.waFile], title: 'Bill ' + i.no, text: waText(i)}); waLog(i); closeModal(); render(); toast('Bill shared', 'ok'); }
+  catch(e){ if(e && e.name === 'AbortError') return; toast('Sharing did not work on this device — the PDF will download instead', 'bad'); saveFile(UI.waFile.name, UI.waFile, 'application/pdf'); window.open(waLink(cust(ord(i.orderId).customerId).phone, waText(i)), '_blank', 'noopener'); }
+}
+
+/* ---------------- images: "Choose from gallery" and "Take photo" wherever an image is added ---------------- */
+function camPatch(root){
+  (root || document).querySelectorAll('label.btn > input[type=file]:not([data-cam])').forEach(inp => {
+    inp.dataset.cam = '1'; const acc = inp.getAttribute('accept') || '', lab = inp.parentElement, imgOnly = /^image\//.test(acc) || acc === 'image/*';
+    if(!/image/.test(acc)) return;
+    if(imgOnly){ const tn = [...lab.childNodes].find(n => n.nodeType === 3 && n.textContent.trim()); if(tn){ let t = tn.textContent.replace(/^[\s⬆📷+]+/, '').trim(); t = /^upload( from computer)?$/i.test(t) || /^upload\b/i.test(t) ? 'Choose from gallery' : t + ' — gallery'; tn.textContent = '🖼 ' + t; } }
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'sm'; b.textContent = '📷 Take photo'; b.style.marginLeft = '6px';
+    b.onclick = e => { e.preventDefault(); camTake(inp); }; lab.after(b);
+  });
+}
+new MutationObserver(ms => { if(!CR1()) return; for(const m of ms) m.addedNodes.forEach(n => { if(n.nodeType === 1) camPatch(n.matches?.('label.btn') ? n.parentElement : n); }); }).observe(document.documentElement, {childList: true, subtree: true});
+function camDeliver(inp, file){ try{ const dt = new DataTransfer(); dt.items.add(file); inp.files = dt.files; inp.dispatchEvent(new Event('change', {bubbles: true})); }catch(e){ toast('This browser cannot pass the photo on — use Choose from gallery', 'bad'); } }
+async function camTake(inp){
+  if(!navigator.mediaDevices?.getUserMedia){ const x = document.createElement('input'); x.type = 'file'; x.accept = 'image/*'; x.setAttribute('capture', 'environment'); x.onchange = () => { if(x.files[0]) camDeliver(inp, x.files[0]); }; x.click(); return; }
+  let facing = 'environment', stream = null;
+  const ov = document.createElement('div'); ov.id = 'camov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Take photo');
+  ov.innerHTML = `<div class="camb"><video id="camv" autoplay playsinline muted></video><canvas id="camc" hidden></canvas><img id="camp" hidden alt="Captured photo">
+    <div class="row ac" style="gap:8px;justify-content:center;margin-top:10px"><button id="camX">Cancel</button><button id="camF" title="Switch camera">🔄 Switch</button><button class="pri" id="camS">📸 Capture</button><button id="camR" hidden>Retake</button><button class="pri" id="camU" hidden>Use photo</button></div></div>`;
+  document.body.appendChild(ov);
+  const $ = id => ov.querySelector('#' + id), v = $('camv'), stop = () => { stream?.getTracks().forEach(t => t.stop()); };
+  const start = async () => { stop(); try{ stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: facing, width: {ideal: 1600}}, audio: false}); v.srcObject = stream; }catch(e){ stop(); ov.remove(); toast('Camera not available — allow camera access, or use Choose from gallery', 'bad'); } };
+  const close = () => { stop(); ov.remove(); };
+  $('camX').onclick = close; $('camF').onclick = () => { facing = facing === 'environment' ? 'user' : 'environment'; start(); };
+  $('camS').onclick = () => { const c = $('camc'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0); $('camp').src = c.toDataURL('image/jpeg', .9); $('camp').hidden = false; v.hidden = true; ['camS', 'camF'].forEach(k => $(k).hidden = true); ['camR', 'camU'].forEach(k => $(k).hidden = false); };
+  $('camR').onclick = () => { $('camp').hidden = true; v.hidden = false; ['camS', 'camF'].forEach(k => $(k).hidden = false); ['camR', 'camU'].forEach(k => $(k).hidden = true); };
+  $('camU').onclick = () => $('camc').toBlob(b => { close(); camDeliver(inp, new File([b], `photo-${Date.now()}.jpg`, {type: 'image/jpeg'})); }, 'image/jpeg', .9);
+  start();
+}
+(function(){ const s = document.createElement('style'); s.textContent = `#camov{position:fixed;inset:0;z-index:9999;background:rgba(20,10,15,.88);display:flex;align-items:center;justify-content:center;padding:12px}
+#camov .camb{background:#fff;border-radius:14px;padding:12px;max-width:min(720px,100%);width:100%}#camov video,#camov img{width:100%;max-height:70vh;object-fit:contain;border-radius:10px;background:#000;display:block}#camov [hidden]{display:none!important}`; document.head.appendChild(s); })();
+
+/* ---------------- job card page, Fabric tab: fabric photos & swatches (add, take, remove); no location moves ---------------- */
+const _gFabricCr2 = gFabric;
+gFabric = function(g){
+  const x = _gFabricCr2(g); if(!CR1()) return x;
+  const a = x.indexOf('<div class="card"><div class="row ac"><h3 style="margin:0">Current location</h3>'), base = a > 0 ? x.slice(0, a) : x, ed = gEditable() && isLive(g);
+  const D = g.design || {versions: []}, latest = D.versions[D.versions.length - 1], F = latest ? latest.files.map((f, k) => ({f, k})).filter(z => z.f.kind === 'fabric') : [];
+  return base + `<div class="card"><div class="row ac"><h3 style="margin:0">Fabric photos &amp; swatches</h3><span class="sp"></span>${ed ? `<label class="btn sm" style="margin:0;color:var(--ink)">⬆ Upload<input type="file" accept="image/*" multiple style="display:none" onchange="fabPhotos('${g.id}',this)"></label>` : ''}</div>
+    ${F.length ? `<div class="thumbs" style="margin-top:8px">${F.map(({f, k}) => `<div class="thumb" data-media="${h(f.id)}" onclick="lightboxIds(${h(JSON.stringify(F.map(z => z.f.id)))},${F.indexOf(F.find(z => z.k === k))},[])"><span class="cap">Fabric</span>${ed ? `<button class="tbtn" title="Remove this image" onclick="event.stopPropagation();rmVersionFile('${g.id}',${latest.v},${k})">✕</button>` : ''}</div>`).join('')}</div>` : '<div class="muted" style="margin-top:6px">No fabric photos yet.</div>'}
+    <div class="hint">Saved with the design (latest version). Removing or adding a photo on an approved design asks for approval again.</div></div>`;
+};
+async function fabPhotos(gid, inp){
+  const ids = await uploadImages(inp.files, 1600); inp.value = ''; if(!ids.length) return;
+  const g = gar(gid), before = clone(g), D = g.design || (g.design = {versions: [], approvedV: 0});
+  if(!D.versions.length) D.versions.push({v: 1, at: nowISO(), by: meName(), note: 'Fabric photos', files: [], fields: {pattern: '', placement: '', lining: '', trims: '', colours: '', notes: ''}, approved: false, approvedAt: '', approvedBy: ''});
+  const z = D.versions[D.versions.length - 1]; ids.forEach(id => z.files.push({id, kind: 'fabric', caption: ''}));
+  if(D.approvedV === z.v){ z.approved = false; D.approvedV = 0; toast('Fabric photos changed — mark the design approved again', 'info'); }
+  gLog(g, `${ids.length} fabric photo(s) added`, before); save(); render();
+}
+
+/* ---------------- Accounts → Vendor payments: payables, debit notes, advances, payments; vendor master with delete (PRD 09.4) ---------------- */
+const VB = () => coll('vendorbills');
+const vendEntries = vid => VB().filter(b => b.vendorId === vid).length + coll('ledger').filter(l => l.party === 'vendor' && l.partyId === vid).length + coll('vendorruns').filter(r => r.vendorId === vid).length + coll('outward').filter(s => s.vendorId === vid).length;
+function vendTotals(vid){
+  const pay = sum(VB().filter(b => b.vendorId === vid && b.type === 'payable'), b => num(b.amount)), deb = sum(VB().filter(b => b.vendorId === vid && b.type === 'debit'), b => num(b.amount));
+  const L = coll('ledger').filter(l => l.party === 'vendor' && l.partyId === vid), adv = sum(L.filter(l => l.type === 'advance'), l => num(l.amount)), paid = sum(L.filter(l => l.type === 'payment'), l => num(l.amount));
+  return {pay, deb, adv, paid, bal: r2(pay - deb - adv - paid)};
+}
+function cr2VendorConvert(){   // CR-1 vendor settlements become payables (+ debit notes for adjustments); their payments stay in the ledger
+  const s = ST(); if(s.cr2Vend) return; s.cr2Vend = 1;
+  coll('vendorruns').forEach(r => { VB().push({id: uid('vb'), vendorId: r.vendorId, type: 'payable', date: r.to <= todayISO() ? r.to : todayISO(), amount: num(r.total), ref: 'Settlement ' + fmtDs(r.from) + '–' + fmtDs(r.to), note: r.note || '', by: r.by, at: r.at, fromRun: r.id});
+    if(num(r.adjust)) VB().push({id: uid('vb'), vendorId: r.vendorId, type: 'debit', date: r.to <= todayISO() ? r.to : todayISO(), amount: num(r.adjust), ref: 'Adjustment', note: '', by: r.by, at: r.at, fromRun: r.id}); });
+  if(s.cr1Demo === 2 && vendor('v_shree')){ const T = todayISO();
+    VB().push({id: uid('vb'), vendorId: 'v_shree', type: 'payable', date: dateAdd(T, -1), amount: 4800, ref: 'Bill 2291', note: 'Dyeing — 6 dupattas, 2 blouses', by: 'Tasmia (Owner)', at: nowISO()});
+    VB().push({id: uid('vb'), vendorId: 'v_shree', type: 'debit', date: dateAdd(T, -1), amount: 400, ref: 'DN-001', note: 'Shade mismatch on 1 dupatta — redone at our cost', by: 'Tasmia (Owner)', at: nowISO()}); }
+}
+const _migrateCr2 = migrate;
+migrate = function(){ _migrateCr2(); if(CR1()) cr2VendorConvert(); };
+VIEWS.vendpay = {perm: 'vendors.pay', title: 'Vendor payments', fn: (vid) => {
+  if(vid && vendor(vid)) return vendStatement(vid);
+  const tab = UI.vpt || 'summary', V = coll('vendors').filter(x => UI.vpAll || x.active !== false), canPay = can('vendors.pay');
+  const head = `<div class="row ac"><div><h1>Vendor payments</h1><div class="sub">Everything owed to and paid to vendors: payables (their bills), debit notes (deductions), advances and payments. Balance due = payables − debit notes − advances − payments.</div></div><span class="sp"></span>
+    ${canPay ? `<button onclick="vbEntry('payable')">+ Payable</button><button onclick="vbEntry('debit')">+ Debit note</button><button onclick="vbMoney('advance')">+ Advance</button><button class="pri" onclick="vbMoney('payment')">+ Payment</button>` : ''}</div>
+  <div class="tabs" style="margin-bottom:10px">${[['summary', 'Balances'], ['entries', 'All entries'], ['master', 'Vendors']].map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" onclick="UI.vpt='${k}';render()">${l}</button>`).join('')}</div>`;
+  if(tab === 'master') return head + vendMaster();
+  if(tab === 'entries') return head + vendEntriesTable(null);
+  const rows = V.map(x => ({x, t: vendTotals(x.id)})), tot = k => sum(rows, r => r.t[k]);
+  return head + `<div class="kpis">${kpi('Payables', inr(tot('pay')))}${kpi('Debit notes', inr(tot('deb')))}${kpi('Advances & payments', inr(tot('adv') + tot('paid')), 'ok')}${kpi('Balance due', inr(Math.max(0, tot('bal'))), tot('bal') > 0.5 ? 'bad' : 'ok')}</div>
+  <div class="card"><table class="stack"><thead><tr><th>Vendor</th><th class="n">Payables</th><th class="n">Debit notes</th><th class="n">Advances</th><th class="n">Payments</th><th class="n">Balance due</th><th></th></tr></thead><tbody>
+  ${rows.map(({x, t}) => `<tr class="click" onclick="go('vendpay-${x.id}')"><td><b>${h(x.name)}</b>${x.active === false ? ' <span class="chip c-mut">Inactive</span>' : ''}<div class="muted" style="font-size:12px">${h((x.services || []).map(SVC).join(', ') || x.notes || '')}</div></td><td class="n">${inr(t.pay)}</td><td class="n">${t.deb ? inr(t.deb) : '—'}</td><td class="n">${t.adv ? inr(t.adv) : '—'}</td><td class="n">${t.paid ? inr(t.paid) : '—'}</td>
+    <td class="n" style="${t.bal > 0.5 ? 'color:var(--bad);font-weight:700' : ''}">${t.bal > 0.5 ? inr(t.bal) : t.bal < -0.5 ? `<span class="chip c-info">Advance ${inr(-t.bal)}</span>` : 'Settled'}</td><td style="white-space:nowrap">${canPay && t.bal > 0.5 ? `<button class="sm pri" onclick="event.stopPropagation();vbMoney('payment','${x.id}')">Pay</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="7" class="empty">No vendors yet — add one in the Vendors tab.</td></tr>'}</tbody></table>
+  <label class="chk" style="margin-top:8px"><input type="checkbox" ${UI.vpAll ? 'checked' : ''} onchange="UI.vpAll=this.checked;render()"> Show inactive vendors</label></div>`;
+}};
+function vendRows(vid){
+  const E = [...VB().filter(b => !vid || b.vendorId === vid).map(b => ({d: b.date, vid: b.vendorId, kind: b.type === 'payable' ? 'Payable' : 'Debit note', ref: b.ref, note: b.note, plus: b.type === 'payable' ? num(b.amount) : 0, minus: b.type === 'debit' ? num(b.amount) : 0, id: b.id, src: 'vb'})),
+    ...coll('ledger').filter(l => l.party === 'vendor' && (!vid || l.partyId === vid) && ['advance', 'payment'].includes(l.type)).map(l => ({d: l.date, vid: l.partyId, kind: l.type === 'advance' ? 'Advance paid' : 'Payment', ref: [l.mode, l.txn].filter(Boolean).join(' · '), note: l.note, plus: 0, minus: num(l.amount), id: l.id, src: 'lg'}))];
+  return E.sort(by(e => e.d + (e.plus ? '0' : '1')));
+}
+function vendEntriesTable(vid){
+  const E = vendRows(vid); let run = 0;
+  return `<div class="card"><table class="stack"><thead><tr><th>Date</th>${vid ? '' : '<th>Vendor</th>'}<th>Entry</th><th>Reference / mode</th><th>Note</th><th class="n">Payable +</th><th class="n">Paid / deducted −</th>${vid ? '<th class="n">Balance</th>' : ''}<th></th></tr></thead><tbody>
+  ${E.map(e => { run = r2(run + e.plus - e.minus); return `<tr><td>${fmtDs(e.d)}</td>${vid ? '' : `<td><a href="#vendpay-${e.vid}">${h(vendor(e.vid)?.name || '')}</a></td>`}<td>${e.kind === 'Debit note' ? '<span class="chip c-warn">Debit note</span>' : e.kind === 'Payable' ? '<span class="chip c-mut">Payable</span>' : `<span class="chip c-ok">${e.kind}</span>`}</td><td>${h(e.ref || '')}</td><td class="muted">${h(e.note || '')}</td><td class="n">${e.plus ? inr(e.plus) : ''}</td><td class="n">${e.minus ? inr(e.minus) : ''}</td>${vid ? `<td class="n" style="${run > 0.5 ? 'color:var(--bad);font-weight:700' : ''}">${inr(run)}</td>` : ''}
+    <td>${can('vendors.pay') && e.src === 'vb' ? `<button class="sm ghost danger" onclick="vbDelete('${e.id}')" aria-label="Delete entry">✕</button>` : ''}</td></tr>`; }).join('') || `<tr><td colspan="9" class="empty">No entries yet.</td></tr>`}</tbody></table></div>`;
+}
+function vendStatement(vid){
+  const x = vendor(vid), t = vendTotals(vid), canPay = can('vendors.pay');
+  return `<div class="row ac"><div><div class="muted"><a href="#vendpay">← Vendor payments</a></div><h1>${h(x.name)}</h1><div class="sub">${h(x.phone || '')}${x.address ? ' · ' + h(x.address) : ''}</div></div><span class="sp"></span>
+    ${canPay ? `<button onclick="vbEntry('payable','${vid}')">+ Payable</button><button onclick="vbEntry('debit','${vid}')">+ Debit note</button><button onclick="vbMoney('advance','${vid}')">+ Advance</button><button class="pri" onclick="vbMoney('payment','${vid}')">+ Payment</button>` : ''}</div>
+  <div class="kpis">${kpi('Payables', inr(t.pay))}${kpi('Debit notes', inr(t.deb))}${kpi('Advances', inr(t.adv))}${kpi('Payments', inr(t.paid), 'ok')}${kpi('Balance due', inr(Math.max(0, t.bal)), t.bal > 0.5 ? 'bad' : 'ok')}</div>` + vendEntriesTable(vid);
+}
+function vbEntry(type, vid){
+  const V = coll('vendors').filter(x => x.active !== false), deb = type === 'debit';
+  openModal(`<div class="mbar"><b>${deb ? 'Debit note — amount deducted from what we owe' : 'Payable — vendor\'s bill'}</b><span class="sp"></span><button onclick="closeModal()">Cancel</button><button class="pri" onclick="saveVb('${type}')">Save</button></div>
+  <div class="fgrid"><div><label>Vendor *</label><select id="vbV">${V.map(x => opt(x.id, x.name, vid)).join('')}</select></div><div><label>Date *</label><input id="vbD" type="date" value="${todayISO()}" max="${todayISO()}"></div>
+    <div><label>Amount ₹ *</label><input id="vbA" type="number" step="any" min="0"></div><div><label>${deb ? 'Debit note no.' : 'Vendor bill no.'}</label><input id="vbR"></div>
+    <div class="full"><label>${deb ? 'Reason *' : 'Work / items'}</label><input id="vbN" placeholder="${deb ? 'e.g. Shade mismatch — 1 piece redone at our cost' : 'e.g. Dyeing — 6 dupattas'}"></div></div>`);
+}
+function saveVb(type){
+  const g = id => document.getElementById(id), vid = g('vbV').value, d = g('vbD').value, a = num(g('vbA').value), note = g('vbN').value.trim();
+  if(!vid) return toast('Choose the vendor', 'bad'); if(!(a > 0)) return toast('Enter the amount', 'bad'); if(!d) return toast('Enter the date', 'bad'); if(d > todayISO()) return toast('The date cannot be in the future', 'bad');
+  if(type === 'debit' && !note) return toast('Give the reason for the debit note', 'bad');
+  VB().push({id: uid('vb'), vendorId: vid, type, date: d, amount: r2(a), ref: g('vbR').value.trim(), note, by: meName(), at: nowISO()});
+  actLog(type === 'debit' ? 'Vendor debit note' : 'Vendor payable', `${vendor(vid)?.name} · ${inr(a)}`); closeModal(); save(); render(); toast('Saved', 'ok');
+}
+function vbDelete(id){ const b = VB().find(x => x.id === id); ask(`Delete this ${b.type === 'debit' ? 'debit note' : 'payable'} of ${inr(b.amount)}?`, () => { DB.vendorbills = VB().filter(x => x !== b); actLog('Vendor entry deleted', `${vendor(b.vendorId)?.name} · ${inr(b.amount)}`); save(); render(); }, 'Delete'); }
+function vbMoney(type, vid){
+  const V = coll('vendors').filter(x => x.active !== false), t0 = vid ? vendTotals(vid) : null;
+  openModal(`<div class="mbar"><b>${type === 'advance' ? 'Advance to a vendor' : 'Payment to a vendor'}</b><span class="sp"></span><button onclick="closeModal()">Cancel</button><button class="pri" onclick="saveVbMoney('${type}')">Save</button></div>
+  <div class="fgrid"><div><label>Vendor *</label><select id="vmV" onchange="vmBal()">${V.map(x => opt(x.id, x.name, vid)).join('')}</select></div><div><label>Amount ₹ *</label><input id="vmA" type="number" step="any" value="${type === 'payment' && t0 && t0.bal > 0 ? t0.bal : ''}"></div>
+    <div><label>Date *</label><input id="vqD" type="date" value="${todayISO()}" max="${todayISO()}"></div><div><label>Mode</label>${payModeSel('vmM')}</div>${txnBox('vmM', '', false)}<div class="full"><label>Note</label><input id="vmN"></div></div><div class="hint" id="vmBal"></div>`);
+  setTimeout(vmBal, 0);
+}
+function vmBal(){ const t = vendTotals(document.getElementById('vmV').value), el = document.getElementById('vmBal'); if(el) el.innerHTML = `Balance due now: <b style="color:${t.bal > 0.5 ? 'var(--bad)' : 'inherit'}">${inr(Math.max(0, t.bal))}</b>`; }
+function saveVbMoney(type){
+  const g = id => document.getElementById(id), vid = g('vmV').value, a = num(g('vmA').value), d = g('vqD').value, md = readMode('vmM'); if(!md) return;
+  if(!vid) return toast('Choose the vendor', 'bad'); if(!(a > 0)) return toast('Enter the amount', 'bad'); if(!d) return toast('Enter the date', 'bad'); if(!canTouchDate(d)) return toast('That day is closed', 'bad');
+  coll('ledger').push({id: uid('lg'), party: 'vendor', partyId: vid, date: d, type, amount: r2(a), mode: md.mode, txn: md.txn, note: g('vmN').value || (type === 'advance' ? 'Advance' : 'Payment'), by: meName()});
+  actLog(type === 'advance' ? 'Vendor advance' : 'Vendor paid', `${vendor(vid)?.name} · ${inr(a)} · ${md.mode}`); closeModal(); save(); render(); toast('Saved — it shows in the cashbook', 'ok');
+}
+function vendMaster(){
+  const V = coll('vendors'), ed = can('vendors.pay') || can('vendors');
+  return `<div class="card"><div class="row ac"><h3 style="margin:0">Vendors</h3><span class="sp"></span>${ed ? `<button class="sm pri" onclick="editVend()">+ Add vendor</button>` : ''}</div>
+  <table class="stack" style="margin-top:8px"><thead><tr><th>Vendor</th><th>Mobile</th><th>Work</th><th>Status</th><th></th></tr></thead><tbody>${V.map(x => `<tr><td><b>${h(x.name)}</b>${x.address ? `<div class="muted" style="font-size:12px">${h(x.address)}</div>` : ''}</td><td>${h(x.phone || '')}</td><td>${h((x.services || []).map(SVC).join(', ') || x.notes || '')}</td><td>${x.active === false ? '<span class="chip c-mut">Inactive</span>' : '<span class="chip c-ok">Active</span>'}</td>
+    <td style="white-space:nowrap">${ed ? `<button class="sm" onclick="editVend('${x.id}')">✎ Edit</button><button class="sm" onclick="vendActive('${x.id}')">${x.active === false ? 'Make active' : 'Make inactive'}</button><button class="sm ghost danger" onclick="vendDelete('${x.id}')">Delete</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="5" class="empty">No vendors.</td></tr>'}</tbody></table>
+  <div class="hint">A vendor can be deleted only while it has no payables, debit notes, advances, payments or past outside-work records; otherwise make it inactive so past figures stay correct.</div></div>`;
+}
+function editVend(id){
+  const x = id ? vendor(id) : {name: '', phone: '', address: '', notes: '', services: []};
+  openModal(`<div class="mbar"><b>${id ? 'Edit vendor' : 'Add vendor'}</b><span class="sp"></span><button onclick="closeModal()">Cancel</button><button class="pri" onclick="saveVend('${id || ''}')">Save</button></div>
+  <div class="fgrid"><div><label>Name *</label><input id="vnName" value="${v(x.name)}"></div><div><label>Mobile</label><input id="vnPhone" inputmode="tel" value="${v(mobDigits(x.phone))}"></div><div class="full"><label>Work they do</label><input id="vnNotes" value="${v(x.notes)}" placeholder="e.g. Dyeing, fall & picco, lining supply"></div><div class="full"><label>Address</label><input id="vnAddr" value="${v(x.address)}"></div></div>`);
+}
+function saveVend(id){
+  const g = k => document.getElementById(k), name = g('vnName').value.trim(), ph = g('vnPhone').value.trim();
+  if(!name) return toast('Enter the vendor name', 'bad'); if(ph && !mob10(ph)) return toast('Enter a 10-digit mobile number', 'bad');
+  if(coll('vendors').some(x => x.id !== id && normName(x.name) === normName(name))) return toast('A vendor with this name already exists', 'bad');
+  const phone = ph ? '+91 ' + mobDigits(ph).replace(/(\d{5})(\d{5})/, '$1 $2') : '';
+  if(id){ Object.assign(vendor(id), {name, phone, notes: g('vnNotes').value.trim(), address: g('vnAddr').value.trim()}); }
+  else coll('vendors').push({id: uid('v'), name, phone, services: [], address: g('vnAddr').value.trim(), notes: g('vnNotes').value.trim(), active: true, history: []});
+  actLog(id ? 'Vendor updated' : 'Vendor added', name); closeModal(); save(); render(); toast('Vendor saved', 'ok');
+}
+function vendActive(id){ const x = vendor(id); x.active = x.active === false; actLog(x.active ? 'Vendor made active' : 'Vendor made inactive', x.name); save(); render(); }
+function vendDelete(id){ const x = vendor(id), n = vendEntries(id);
+  if(n) return toast(`${x.name} has ${n} record${n > 1 ? 's' : ''} (payments, payables or past work) — make it inactive instead`, 'bad');
+  ask(`Delete vendor ${x.name}? This cannot be undone.`, () => { DB.vendors = coll('vendors').filter(z => z.id !== id); actLog('Vendor deleted', x.name); save(); render(); toast('Vendor deleted', 'ok'); }, 'Delete'); }
+/* Settings → Clear orders, customers & money records: vendors and all vendor entries go too (and the payroll, cashbook and belongings records) */
+const _clearTxCr2 = clearTransactions;
+clearTransactions = function(){
+  if(!CR1()) return _clearTxCr2();
+  ask('Delete all bills, job cards, customers, payments, cashbook entries and closings, salary and wage entries, vendors with all their payables, debit notes, advances and payments, belongings and messages? Setup, staff and the work-item list are kept. This cannot be undone — export a backup first.', () => {
+    ['customers', 'profiles', 'orders', 'garments', 'invoices', 'ledger', 'movements', 'custMaterials', 'msgLog', 'payruns', 'vendorruns', 'vendorbills', 'vendors', 'closings', 'cashbook', 'belongings', 'work', 'outward'].forEach(c => DB[c] = []);
+    DB.counters = {order: 1001, inv: 1, rcpt: 1, td: 1, BL: 2026, ST: 1201}; DB.state.ack = {}; DB.state.notified = {}; save(); render(); toast('Cleared', 'ok'); }, 'Delete everything');
+};
+const _setupCr2 = VIEWS.setup.fn;
+VIEWS.setup.fn = (a) => { const x = _setupCr2(a); return CR1() ? x.replace('Clearing keeps setup: garment types, workflows, stages, workers, vendors, stock items, designs and message presets.', 'Clearing also removes vendors and all vendor entries. It keeps setup: garment types, the work-item list, staff, designs and message presets.') : x; };
 
 boot().catch(e => { console.error(e); document.body.innerHTML = '<pre style="padding:20px;white-space:pre-wrap">Could not start: ' + (e && e.stack || e) + '</pre>'; });
 </script>

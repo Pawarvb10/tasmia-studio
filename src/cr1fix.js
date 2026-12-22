@@ -24,6 +24,8 @@ trail = function(g, compact){
 const _gOverviewV4 = gOverview;
 gOverview = function(g, o, c, t, x, av){
   if(!CR1()) return _gOverviewV4.apply(this, arguments);
+  if(UI.gtab === 'fabric') return gFabric(g);   // the Fabric and Instructions tabs are drawn through gOverview (ui_file4)
+  if(UI.gtab === 'instr') return gInstr(g);
   const T = orderTotals(o), ed = gEditable() && isLive(g), kv = (k, val) => `<div><div class="muted" style="font-size:12.5px">${k}</div><div style="font-weight:600">${val}</div></div>`, rw = openRw(g);
   const items = (g.charges || []).map(ch => ch.desc).filter(Boolean);
   return `<div class="card"><div class="row ac"><h3 style="margin:0">Job card</h3><span class="sp"></span>${phaseChip(g)}${ed ? `<button class="sm" onclick="editJobCard('${g.id}')">✎ Edit job card</button>` : ''}${ed && can('prices') ? `<button class="sm" onclick="UI.ch=null;openChargesModal('${g.id}')">Work items</button>` : ''}</div>

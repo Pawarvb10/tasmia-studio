@@ -22,6 +22,7 @@ async def main():
     t=await pg.inner_text('main'); ok(not any(x in t for x in ['Material prep','Production plan','Cutting master','Allocation date','Package','Where it is now']), 'job card page: removed modules not shown')
     await pg.screenshot(path=S+'cr1-garment.png',full_page=True)
     await pg.click('.tabs button:has-text("Measurements")'); await pg.wait_for_timeout(200); t=await pg.inner_text('main'); ok('Upper Chest Round' in t and '33' in t, 'measurements tab shows the customer chart')
+    await pg.click('.tabs button:has-text("Instructions")'); await pg.wait_for_timeout(200); t=await pg.inner_text('main'); ok('Critical' in t, 'Instructions tab shows instructions')
     await pg.evaluate(f"jobCardPDF('{gid}')"); await pg.wait_for_timeout(500)
     pdf=await pg.evaluate("window.__pdfs.slice(-1)[0]"); open(S+'cr1-jobcard.pdf','wb').write(base64.b64decode(pdf[1]))
     txt=subprocess.run(['pdftotext','-layout',S+'cr1-jobcard.pdf','-'],capture_output=True,text=True).stdout
