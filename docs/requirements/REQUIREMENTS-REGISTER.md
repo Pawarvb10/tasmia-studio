@@ -25,14 +25,14 @@ Includes **[Change request 1 of 22-12-2026](change-request-1-2026-12-22.md)**: p
 | [Communication, alterations & delivery](#communication-alterations--delivery) | §17 | 16 | 8 | 6 | 2 | 0 | 0 | 69% |
 | [Materials inventory](#materials-inventory) | §18 | 8 | 4 | 4 | 0 | 0 | 0 | 75% |
 | [Lining book](#lining-book) | §19 | 8 | 1 | 3 | 4 | 0 | 0 | 31% |
-| [Customer payments](#customer-payments) | §20 | 10 | 8 | 2 | 0 | 0 | 0 | 90% |
+| [Customer payments](#customer-payments) | §20 | 10 | 9 | 1 | 0 | 0 | 0 | 95% |
 | [Salaries & supplier payments](#salaries--supplier-payments) | §21 | 16 | 12 | 2 | 2 | 0 | 1 | 81% |
 | [Cashbook](#cashbook) | §22 | 9 | 5 | 2 | 2 | 0 | 0 | 67% |
 | [Printing & export](#printing--export) | §23 | 9 | 7 | 2 | 0 | 0 | 0 | 89% |
 | [Integration](#integration) | §24 | 4 | 4 | 0 | 0 | 0 | 1 | 100% |
 | [Data security](#data-security) | §25 | 5 | 1 | 3 | 1 | 0 | 0 | 50% |
 | [Acceptance & rollout](#acceptance--rollout) | §26, §27 | 5 | 2 | 1 | 0 | 2 | 0 | 50% |
-| **Total** | | **239** | **172** | **48** | **15** | **4** | **38** | **82%** |
+| **Total** | | **239** | **173** | **47** | **15** | **4** | **38** | **82%** |
 
 \* Complete = (built + ½ × partly built) ÷ active points (removed points excluded). It measures coverage of the client's points, not effort remaining.
 
@@ -200,7 +200,7 @@ Client §8, §10 · 95% complete
 | 10.6 | Instructions in 10 categories | ✅ Built | 05.2 |  |
 | 10.7 | Critical instructions appear on garment records and job cards | ✅ Built | 05.2 |  |
 | 10.8 | Internal instructions separate from customer-facing information | ✅ Built | 05.2 |  |
-| CR1.10 | Design section as is (sketch, photos, references, khaka, upload) with a customer-approval checkbox | ✅ Built | 05.5 | Built: approval tick on the job card; sketch / photos / khaka stay on the job card page as in v4. |
+| CR1.10 | Design section as is (sketch, photos, references, khaka, upload) with a customer-approval checkbox | ✅ Built | 05.5 | Built: design section on the job card form (upload, draw sketch, references, khaka, approval tick) and on the job card page. |
 | CR1.11 | Remove article specifications and fitting preferences from the job card | ✅ Built | new 04.2 | Built: not asked on the job card. |
 
 ## Measurements
@@ -338,7 +338,7 @@ Client §19 · 31% complete
 | 19.8 | Lining register, stock and supplier account interconnected | ⬜ Not built | new 12.2 |  |
 
 ## Customer payments
-Client §20 · 90% complete
+Client §20 · 95% complete
 
 | ID | Client requirement | Status | PRD | Notes |
 |---|---|---|---|---|
@@ -351,7 +351,7 @@ Client §20 · 90% complete
 | 20.7 | Consolidated customer ledger in the sample format | ✅ Built | 09.1 |  |
 | 20.8 | Select several BL/ST bills and allocate one receipt manually; balances update without duplicate entries | ✅ Built | 09.1 | Automated check t12.py. |
 | CR1.18 | Non-cash payments: transaction no., date and amount mandatory | ✅ Built | 09.1 | Built. |
-| CR1.24 | One payment split across several bills, including relatives' bills | 🟡 Partly built | 09.1 | Split works across one customer's bills; splitting across relatives' bills still to build. |
+| CR1.24 | One payment split across several bills, including relatives' bills | ✅ Built | 09.1 | Built: a payment lists the payer's own bills, then linked relatives' bills; payments on a relative's bill are marked "paid by". |
 
 ## Salaries & supplier payments
 Client §21 · 81% complete

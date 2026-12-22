@@ -52,6 +52,8 @@ python3 test/t12.py       # bills, payments, dedup, search, belongings
 python3 test/t14.py       # v4 QC → rework → packing, outside work (switches the removed modules back on)
 python3 test/t15.py       # CR-1: every screen renders
 python3 test/t16.py       # CR-1: job card → TD bill → update → QC → delivered; wages with auto advance
+python3 test/t17.py       # CR-1: add a person with KYC documents (owner only)
+python3 test/t18.py       # CR-1 review: design on the job card, job card page & PDF, alerts, family payment
 python3 test/capture_mockups.py   # re-capture docs/modules/*/mockups after a build
 ```
 

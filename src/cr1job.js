@@ -6,6 +6,7 @@
 const JL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 function jcArticle(tplId, src){
   const a = src ? clone(src) : {tplId: tplId || 't_blouse', qty: 1, fabric: 'customer', belong: '', date: dateAdd(todayISO(), 14), urgent: false, overall: false, price: '', items: [], approved: false};
+  a.files = a.files || [];
   if(!src) a.items = [{wi: (WITEMS().find(w => /stitch/i.test(w.name)) || WITEMS()[0]).id, rate: ''}];
   a.key = uid('a'); return a;
 }
@@ -20,6 +21,17 @@ function jcInit(arg){
 function jcSetCustomer(cid){ const J = UI.jc || jcInit(''); J.cid = cid; const c = cust(cid);
   if(c && c.gender === 'M') J.arts.forEach(a => { if(tpl(a.tplId)?.category !== 'Men') a.tplId = J.book === 'BL' ? 't_kurta_m' : 't_kurta_m'; });
   if(route().v === 'jobcard') softRender(); else go('jobcard'); }
+/* design section on the job card itself, as in v4: sketch, cloth photos, references, khaka, uploads, approval (PRD 04.2 C7) */
+function jcDesignHTML(a, i){
+  return `<details class="jcdes" ${a.files.length || UI.jcDes === i ? 'open' : ''} style="margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px"><summary style="font-weight:600;cursor:pointer">Design${a.files.length ? ` · ${a.files.length} file${a.files.length > 1 ? 's' : ''}` : ''}${a.approved ? ' · <span class="chip c-ok">Customer approved</span>' : ''}</summary>
+    <div class="thumbs" style="margin-top:8px">${a.files.map((f, k) => `<div class="thumb" data-media="${h(f.id)}"><span class="cap">${h(kindName(f.kind))}</span><button class="sm ghost danger" style="position:absolute;top:2px;right:2px;min-height:0;padding:0 6px" onclick="event.stopPropagation();UI.jc.arts[${i}].files.splice(${k},1);UI.jcDes=${i};softRender()" aria-label="Remove">✕</button></div>`).join('')}</div>
+    <div class="row ac" style="gap:8px;margin-top:8px;flex-wrap:wrap"><select id="jcFk${i}" style="width:auto">${FILE_KINDS.filter(([k]) => k !== 'photo').map(([k, l]) => opt(k, l)).join('')}</select>
+      <label class="btn sm" style="cursor:pointer">⬆ Upload from computer<input type="file" accept="image/*" multiple hidden onchange="jcDesUpload(${i},this)"></label><button class="sm" onclick="jcSketch(${i})">✏ Draw design sketch</button><span class="sp"></span>
+      <label class="chk"><input type="checkbox" ${a.approved ? 'checked' : ''} onchange="UI.jc.arts[${i}].approved=this.checked;UI.jcDes=${i};softRender()"> Customer approved the design</label></div>
+    <div class="hint">Sketch, cloth photos &amp; references, embroidery and placement references, khaka tracing, other references. Article specifications are on the design paper — photograph or upload it here.</div></details>`;
+}
+async function jcDesUpload(i, inp){ const kind = document.getElementById('jcFk' + i)?.value || 'reference', ids = await uploadImages(inp.files, 1600); inp.value = ''; if(!ids.length) return; ids.forEach(id => UI.jc.arts[i].files.push({id, kind, caption: ''})); UI.jcDes = i; softRender(); toast(`${ids.length} file${ids.length > 1 ? 's' : ''} added`, 'ok'); }
+function jcSketch(i){ const a = UI.jc.arts[i]; openSketchPad({title: `Sketch · Article ${JL[i] || i + 1} · ${tplShort(a.tplId)}`, stencil: stencilFor(a.tplId), onSave: (id, cap) => { a.files.push({id, kind: 'sketch', caption: cap || ''}); UI.jcDes = i; softRender(); }}); }
 const jcTotal = a => a.overall ? num(a.price) * (num(a.qty) || 1) : sum(a.items, x => num(x.rate)) * (num(a.qty) || 1);
 const jcTpls = c => coll('templates').filter(t => t.active !== false).sort(by(t => (c && ((c.gender === 'M') !== (t.category === 'Men')) ? '1' : '0') + t.name));
 VIEWS.jobcard = {perm: 'orders.edit', title: 'New job card', parent: 'orders', fn: (arg) => {
@@ -50,9 +62,8 @@ VIEWS.jobcard = {perm: 'orders.edit', title: 'New job card', parent: 'orders', f
       ${a.items.map((x, j) => { const w = WITEMS().find(y => y.id === x.wi) || {name: x.name || 'Item', head: 'other'}; return `<tr><td>${h(w.name)}</td><td class="muted">${h(headLabel(w.head))}</td><td><input type="number" step="any" value="${v(x.rate)}" style="text-align:right" onchange="UI.jc.arts[${i}].items[${j}].rate=this.value;softRender()" aria-label="Cost of ${h(w.name)}"></td><td><button class="sm ghost danger" onclick="UI.jc.arts[${i}].items.splice(${j},1);softRender()" aria-label="Remove ${h(w.name)}">✕</button></td></tr>`; }).join('') || '<tr><td colspan="4" class="muted">Click a work item above.</td></tr>'}</tbody></table>`}
       <div class="row ac" style="margin-top:6px"><span class="muted" style="font-size:12.5px">${(num(a.qty) || 1) > 1 ? `Per piece ${inr(jcTotal(a) / (num(a.qty) || 1))} × ${num(a.qty)} pieces` : ''}</span><span class="sp"></span><b>Cost of article ${inr(jcTotal(a))}</b></div></div>
     <div class="row ac" style="margin-top:10px;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:10px">
-      <span>${c ? `Measurements: <b>${h(MCH[mk]?.name || '')}</b>${ml ? `, pre-filled from ${fmtD(ml.at)}` : ', none yet'} · <a href="#" onclick="UI.jcBack=true;go('meas2-${c.id}.${mk}');return false">${ml ? 'Review' : 'Take measurements'} →</a>` : '<span class="muted">Choose the customer to see measurements</span>'}</span><span class="sp"></span>
-      <label class="chk"><input type="checkbox" ${a.approved ? 'checked' : ''} onchange="UI.jc.arts[${i}].approved=this.checked"> Customer approved the design</label></div>
-    <div class="hint" style="margin-top:4px">Design sketch, cloth photos, references and khaka: on the job card page after saving, as in v4. Article specifications and fitting preferences are not asked any more.</div></section>`; };
+      <span>${c ? `Measurements: <b>${h(MCH[mk]?.name || '')}</b>${ml ? `, pre-filled from ${fmtD(ml.at)}` : ', none yet'} · <a href="#" onclick="UI.jcBack=true;go('meas2-${c.id}.${mk}');return false">${ml ? 'Review' : 'Take measurements'} →</a>` : '<span class="muted">Choose the customer to see measurements</span>'}</span></div>
+    ${jcDesignHTML(a, i)}</section>`; };
   return head + custCard + J.arts.map(art).join('') + `<button class="ghost" style="width:100%;border:1px dashed var(--line)" onclick="UI.jc.arts.push(jcArticle(UI.jc.book==='ST'?'t_suit_w':'t_blouse'));softRender()">+ Add another article</button>
   <div class="card" style="margin-top:14px"><label>Notes / special instructions (job cards only)</label><textarea rows="2" onchange="UI.jc.note=this.value">${h(J.note)}</textarea></div>
   <div class="jcbar"><span>Articles <b>${J.arts.length} · ${pcs} pcs</b></span><span>Subtotal <b>${inr(tot)}</b></span><span>Payable <b>${inr(tot)}</b></span><span class="sp"></span>
@@ -82,7 +93,7 @@ async function jcSave(gen){
     const charges = a.overall ? [{id: uid('ch'), work: '', head: 'basic_stitching', desc: 'Overall price', qty: q, rate: num(a.price)}] : W.map(({x, w}) => ({id: uid('ch'), work: 'wi:' + w.id, head: w.head, desc: w.name, qty: q, rate: num(x.rate)}));
     const work = W.map(({w}) => w.name.split(' (')[0]).filter(nm => !/^(stitching|fabric)$/i.test(nm));
     const g = {id: uid('g'), orderId: o.id, customerId: c.id, idx: ++idx, no: b + '-' + n, book: b, tplId: a.tplId, title: tplShort(a.tplId) + (q > 1 ? ' × ' + q : ''), qty: q, profileId: '', memberId: self.id, unit: 'in', meas: {}, specs: {}, style: '', fit: '', urgent: !!a.urgent, instructions: '',
-      fabricSource: a.fabric, fabrics: [{id: uid('fb'), part: tplShort(a.tplId) + ' fabric', source: a.fabric, colour: '', qty: '', condition: ''}], deliveryDate: a.date, promised: a.date, targets: {}, components: [], steps: [], design: {versions: [], approvedV: 0}, designOk: !!a.approved,
+      fabricSource: a.fabric, fabrics: [{id: uid('fb'), part: tplShort(a.tplId) + ' fabric', source: a.fabric, colour: '', qty: '', condition: ''}], deliveryDate: a.date, promised: a.date, targets: {}, components: [], steps: [], design: (a.files || []).length || a.approved ? {versions: [{v: 1, at: nowISO(), by: meName(), note: 'At booking', files: clone(a.files || []), fields: {pattern: '', placement: '', lining: '', trims: '', colours: '', notes: ''}, approved: !!a.approved, approvedAt: a.approved ? nowISO() : '', approvedBy: a.approved ? (c.name + ' (customer)') : '', approvalNote: a.approved ? 'At the counter' : ''}], approvedV: a.approved ? 1 : 0} : {versions: [], approvedV: 0}, designOk: !!a.approved,
       belongText: (a.belong || '').trim(), invDetail: [work.length ? 'Work: ' + work.map((x, k) => k ? x.toLowerCase() : x).join(', ') : '', {customer: 'Customer fabric', studio: 'Studio fabric', mixed: 'Customer + studio fabric'}[a.fabric]].filter(Boolean).join('. '),
       trials: [], qc: [], rework: [], submissions: [], mats: [], history: [{at: nowISO(), by: meName(), action: 'Job card created', changes: []}], created: todayISO(), status: 'active', charges, location: 'Front desk', instr: {}};
     coll('garments').push(g); made.push(g);
