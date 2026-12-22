@@ -5702,6 +5702,7 @@ function cr1NewRelative(cid){ const o = cust(cid); cr1NewCustomer(); setTimeout(
 const JL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 function jcArticle(tplId, src){
   const a = src ? clone(src) : {tplId: tplId || 't_blouse', qty: 1, fabric: 'customer', belong: '', date: dateAdd(todayISO(), 14), urgent: false, overall: false, price: '', items: [], approved: false};
+  a.files = a.files || [];
   if(!src) a.items = [{wi: (WITEMS().find(w => /stitch/i.test(w.name)) || WITEMS()[0]).id, rate: ''}];
   a.key = uid('a'); return a;
 }
@@ -5716,6 +5717,17 @@ function jcInit(arg){
 function jcSetCustomer(cid){ const J = UI.jc || jcInit(''); J.cid = cid; const c = cust(cid);
   if(c && c.gender === 'M') J.arts.forEach(a => { if(tpl(a.tplId)?.category !== 'Men') a.tplId = J.book === 'BL' ? 't_kurta_m' : 't_kurta_m'; });
   if(route().v === 'jobcard') softRender(); else go('jobcard'); }
+/* design section on the job card itself, as in v4: sketch, cloth photos, references, khaka, uploads, approval (PRD 04.2 C7) */
+function jcDesignHTML(a, i){
+  return `<details class="jcdes" ${a.files.length || UI.jcDes === i ? 'open' : ''} style="margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px"><summary style="font-weight:600;cursor:pointer">Design${a.files.length ? ` · ${a.files.length} file${a.files.length > 1 ? 's' : ''}` : ''}${a.approved ? ' · <span class="chip c-ok">Customer approved</span>' : ''}</summary>
+    <div class="thumbs" style="margin-top:8px">${a.files.map((f, k) => `<div class="thumb" data-media="${h(f.id)}"><span class="cap">${h(kindName(f.kind))}</span><button class="sm ghost danger" style="position:absolute;top:2px;right:2px;min-height:0;padding:0 6px" onclick="event.stopPropagation();UI.jc.arts[${i}].files.splice(${k},1);UI.jcDes=${i};softRender()" aria-label="Remove">✕</button></div>`).join('')}</div>
+    <div class="row ac" style="gap:8px;margin-top:8px;flex-wrap:wrap"><select id="jcFk${i}" style="width:auto">${FILE_KINDS.filter(([k]) => k !== 'photo').map(([k, l]) => opt(k, l)).join('')}</select>
+      <label class="btn sm" style="cursor:pointer">⬆ Upload from computer<input type="file" accept="image/*" multiple hidden onchange="jcDesUpload(${i},this)"></label><button class="sm" onclick="jcSketch(${i})">✏ Draw design sketch</button><span class="sp"></span>
+      <label class="chk"><input type="checkbox" ${a.approved ? 'checked' : ''} onchange="UI.jc.arts[${i}].approved=this.checked;UI.jcDes=${i};softRender()"> Customer approved the design</label></div>
+    <div class="hint">Sketch, cloth photos &amp; references, embroidery and placement references, khaka tracing, other references. Article specifications are on the design paper — photograph or upload it here.</div></details>`;
+}
+async function jcDesUpload(i, inp){ const kind = document.getElementById('jcFk' + i)?.value || 'reference', ids = await uploadImages(inp.files, 1600); inp.value = ''; if(!ids.length) return; ids.forEach(id => UI.jc.arts[i].files.push({id, kind, caption: ''})); UI.jcDes = i; softRender(); toast(`${ids.length} file${ids.length > 1 ? 's' : ''} added`, 'ok'); }
+function jcSketch(i){ const a = UI.jc.arts[i]; openSketchPad({title: `Sketch · Article ${JL[i] || i + 1} · ${tplShort(a.tplId)}`, stencil: stencilFor(a.tplId), onSave: (id, cap) => { a.files.push({id, kind: 'sketch', caption: cap || ''}); UI.jcDes = i; softRender(); }}); }
 const jcTotal = a => a.overall ? num(a.price) * (num(a.qty) || 1) : sum(a.items, x => num(x.rate)) * (num(a.qty) || 1);
 const jcTpls = c => coll('templates').filter(t => t.active !== false).sort(by(t => (c && ((c.gender === 'M') !== (t.category === 'Men')) ? '1' : '0') + t.name));
 VIEWS.jobcard = {perm: 'orders.edit', title: 'New job card', parent: 'orders', fn: (arg) => {
@@ -5746,9 +5758,8 @@ VIEWS.jobcard = {perm: 'orders.edit', title: 'New job card', parent: 'orders', f
       ${a.items.map((x, j) => { const w = WITEMS().find(y => y.id === x.wi) || {name: x.name || 'Item', head: 'other'}; return `<tr><td>${h(w.name)}</td><td class="muted">${h(headLabel(w.head))}</td><td><input type="number" step="any" value="${v(x.rate)}" style="text-align:right" onchange="UI.jc.arts[${i}].items[${j}].rate=this.value;softRender()" aria-label="Cost of ${h(w.name)}"></td><td><button class="sm ghost danger" onclick="UI.jc.arts[${i}].items.splice(${j},1);softRender()" aria-label="Remove ${h(w.name)}">✕</button></td></tr>`; }).join('') || '<tr><td colspan="4" class="muted">Click a work item above.</td></tr>'}</tbody></table>`}
       <div class="row ac" style="margin-top:6px"><span class="muted" style="font-size:12.5px">${(num(a.qty) || 1) > 1 ? `Per piece ${inr(jcTotal(a) / (num(a.qty) || 1))} × ${num(a.qty)} pieces` : ''}</span><span class="sp"></span><b>Cost of article ${inr(jcTotal(a))}</b></div></div>
     <div class="row ac" style="margin-top:10px;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:10px">
-      <span>${c ? `Measurements: <b>${h(MCH[mk]?.name || '')}</b>${ml ? `, pre-filled from ${fmtD(ml.at)}` : ', none yet'} · <a href="#" onclick="UI.jcBack=true;go('meas2-${c.id}.${mk}');return false">${ml ? 'Review' : 'Take measurements'} →</a>` : '<span class="muted">Choose the customer to see measurements</span>'}</span><span class="sp"></span>
-      <label class="chk"><input type="checkbox" ${a.approved ? 'checked' : ''} onchange="UI.jc.arts[${i}].approved=this.checked"> Customer approved the design</label></div>
-    <div class="hint" style="margin-top:4px">Design sketch, cloth photos, references and khaka: on the job card page after saving, as in v4. Article specifications and fitting preferences are not asked any more.</div></section>`; };
+      <span>${c ? `Measurements: <b>${h(MCH[mk]?.name || '')}</b>${ml ? `, pre-filled from ${fmtD(ml.at)}` : ', none yet'} · <a href="#" onclick="UI.jcBack=true;go('meas2-${c.id}.${mk}');return false">${ml ? 'Review' : 'Take measurements'} →</a>` : '<span class="muted">Choose the customer to see measurements</span>'}</span></div>
+    ${jcDesignHTML(a, i)}</section>`; };
   return head + custCard + J.arts.map(art).join('') + `<button class="ghost" style="width:100%;border:1px dashed var(--line)" onclick="UI.jc.arts.push(jcArticle(UI.jc.book==='ST'?'t_suit_w':'t_blouse'));softRender()">+ Add another article</button>
   <div class="card" style="margin-top:14px"><label>Notes / special instructions (job cards only)</label><textarea rows="2" onchange="UI.jc.note=this.value">${h(J.note)}</textarea></div>
   <div class="jcbar"><span>Articles <b>${J.arts.length} · ${pcs} pcs</b></span><span>Subtotal <b>${inr(tot)}</b></span><span>Payable <b>${inr(tot)}</b></span><span class="sp"></span>
@@ -5778,7 +5789,7 @@ async function jcSave(gen){
     const charges = a.overall ? [{id: uid('ch'), work: '', head: 'basic_stitching', desc: 'Overall price', qty: q, rate: num(a.price)}] : W.map(({x, w}) => ({id: uid('ch'), work: 'wi:' + w.id, head: w.head, desc: w.name, qty: q, rate: num(x.rate)}));
     const work = W.map(({w}) => w.name.split(' (')[0]).filter(nm => !/^(stitching|fabric)$/i.test(nm));
     const g = {id: uid('g'), orderId: o.id, customerId: c.id, idx: ++idx, no: b + '-' + n, book: b, tplId: a.tplId, title: tplShort(a.tplId) + (q > 1 ? ' × ' + q : ''), qty: q, profileId: '', memberId: self.id, unit: 'in', meas: {}, specs: {}, style: '', fit: '', urgent: !!a.urgent, instructions: '',
-      fabricSource: a.fabric, fabrics: [{id: uid('fb'), part: tplShort(a.tplId) + ' fabric', source: a.fabric, colour: '', qty: '', condition: ''}], deliveryDate: a.date, promised: a.date, targets: {}, components: [], steps: [], design: {versions: [], approvedV: 0}, designOk: !!a.approved,
+      fabricSource: a.fabric, fabrics: [{id: uid('fb'), part: tplShort(a.tplId) + ' fabric', source: a.fabric, colour: '', qty: '', condition: ''}], deliveryDate: a.date, promised: a.date, targets: {}, components: [], steps: [], design: (a.files || []).length || a.approved ? {versions: [{v: 1, at: nowISO(), by: meName(), note: 'At booking', files: clone(a.files || []), fields: {pattern: '', placement: '', lining: '', trims: '', colours: '', notes: ''}, approved: !!a.approved, approvedAt: a.approved ? nowISO() : '', approvedBy: a.approved ? (c.name + ' (customer)') : '', approvalNote: a.approved ? 'At the counter' : ''}], approvedV: a.approved ? 1 : 0} : {versions: [], approvedV: 0}, designOk: !!a.approved,
       belongText: (a.belong || '').trim(), invDetail: [work.length ? 'Work: ' + work.map((x, k) => k ? x.toLowerCase() : x).join(', ') : '', {customer: 'Customer fabric', studio: 'Studio fabric', mixed: 'Customer + studio fabric'}[a.fabric]].filter(Boolean).join('. '),
       trials: [], qc: [], rework: [], submissions: [], mats: [], history: [{at: nowISO(), by: meName(), action: 'Job card created', changes: []}], created: todayISO(), status: 'active', charges, location: 'Front desk', instr: {}};
     coll('garments').push(g); made.push(g);
@@ -6262,6 +6273,131 @@ VIEWS.cr1setup = {perm: 'setup', title: 'Work items & bill no.', fn: () => {
 .obar{display:grid;grid-template-columns:150px minmax(0,1fr) 90px;gap:10px;align-items:center;padding:5px 0;border-bottom:1px solid #f3ede7;font-size:13px}.obar div{display:flex;flex-direction:column;gap:2px}.obar i{display:block;height:6px;border-radius:3px}.obar b{text-align:right}
 .om0{background:#dcc5cf}.om1{background:#b07a91}.om2{background:#7a2a45}.olegend{display:flex;gap:12px;font-size:12px;color:var(--muted);margin:4px 0 8px}.olegend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
 @media (max-width:760px){.jcart .fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.jcart .fgrid>div:has(.useg),.jcart .fgrid>div[style*="span 2"]{grid-column:1/-1}.jcbar{gap:10px}.m2wrap,.m2cols{grid-template-columns:1fr}.m2pic{position:static}.obar{grid-template-columns:100px minmax(0,1fr) 80px}}`; document.head.appendChild(s); })();
+
+/* =====================================================================
+   cr1fix.js : CR-1 review fixes (22-12-2026). The job card page, its
+               printed job card and the alerts follow CR-1: no material
+               prep, production plan, masters, packing or location moves;
+               measurements come from the customer's four charts.
+               PRDs 04.2 C6–C8, 05.3 C3, 07.2 C3, 11.3 C1
+   ===================================================================== */
+function cr1GarmentTabs(){
+  if(!CR1()) return;
+  for(let i = GTABS.length - 1; i >= 0; i--) if(['prep', 'plan', 'materials'].includes(GTABS[i][0])) GTABS.splice(i, 1);
+  GTABS.forEach(t => { if(t[0] === 'fabric') t[1] = 'Fabric'; if(t[0] === 'qc') t[1] = 'QC & delivery'; if(t[0] === 'design') t[1] = 'Design'; });
+}
+const _migrateCr1 = migrate;
+migrate = function(){ _migrateCr1(); cr1GarmentTabs(); };
+
+/* status trail without production steps: job card → in work → QC → delivered */
+const _trailV4 = trail;
+trail = function(g, compact){
+  if(!CR1()) return _trailV4(g, compact);
+  const ph = gPhase(g), steps = [['Job card', true], ['In work', true], ['QC passed', ['packed', 'delivered'].includes(ph)], ['Delivered', ph === 'delivered']];
+  return `<div class="row ac" style="gap:6px;flex-wrap:wrap">${steps.map(([l, done], i) => `${i ? '<span class="muted">→</span>' : ''}<span class="chip ${done ? 'c-ok' : ph === 'rework' && l === 'QC passed' ? 'c-bad' : 'c-mut'}">${ph === 'rework' && l === 'QC passed' ? 'Rework' : l}</span>`).join('')}</div>`;
+};
+/* overview: the job card's own details, editable (PRD 04.2 C3–C5) */
+const _gOverviewV4 = gOverview;
+gOverview = function(g, o, c, t, x, av){
+  if(!CR1()) return _gOverviewV4.apply(this, arguments);
+  const T = orderTotals(o), ed = gEditable() && isLive(g), kv = (k, val) => `<div><div class="muted" style="font-size:12.5px">${k}</div><div style="font-weight:600">${val}</div></div>`, rw = openRw(g);
+  const items = (g.charges || []).map(ch => ch.desc).filter(Boolean);
+  return `<div class="card"><div class="row ac"><h3 style="margin:0">Job card</h3><span class="sp"></span>${phaseChip(g)}${ed ? `<button class="sm" onclick="editJobCard('${g.id}')">✎ Edit job card</button>` : ''}${ed && can('prices') ? `<button class="sm" onclick="UI.ch=null;openChargesModal('${g.id}')">Work items</button>` : ''}</div>
+  <div class="fgrid" style="margin-top:10px;row-gap:14px">${kv('Bill', `<a href="#order-${o.id}">${h(o.no)}</a>`)}${kv('Customer', h(c.name || '') + ' · ' + h(c.phone || ''))}${kv('Article · pieces', `${h(tplShort(g.tplId))} × ${gq(g)}`)}${kv('Priority', g.urgent ? '<span class="chip c-bad">Urgent</span>' : 'Normal')}
+    ${kv('Client delivery', fmtD(g.deliveryDate))}${kv('Internal date', fmtD(intDate(g)))}${kv('Fabric', {customer: 'Customer supplied', studio: 'Studio provides', mixed: 'Mixed'}[g.fabricSource] || '—')}${kv('Belongings taken', h(g.belongText || '—'))}
+    ${kv('Work items', h(items.join(', ') || '—'))}${kv('Design', g.design?.approvedV ? '<span class="chip c-ok">Customer approved</span>' : (g.design?.versions || []).length ? '<span class="chip c-warn">Not approved yet</span>' : 'No design files')}
+    ${rw ? kv('Rework', `<span class="danger">${h(rw.reason)} · closes ${fmtD(rw.due)}</span>`) : ''}${can('prices') ? kv('Bill balance', `<span style="color:${T.bal > 0.5 ? 'var(--bad)' : 'inherit'}">${inr(Math.max(0, T.bal))}</span>`) : ''}</div></div>`;
+};
+function editJobCard(gid){
+  const g = gar(gid);
+  openModal(`<div class="mbar"><b>Edit job card ${h(g.no)}</b><span class="sp"></span><button onclick="closeModal()">Cancel</button><button class="pri" onclick="saveJobCardEdit('${gid}')">Save</button></div>
+  <div class="fgrid"><div><label>Pieces</label><input id="ejQ" type="number" min="1" value="${v(gq(g))}"></div><div><label>Client delivery date</label><input id="ejD" type="date" value="${v(g.deliveryDate)}"></div>
+    <div><label>Fabric</label><select id="ejF">${opt('customer', 'Customer supplied', g.fabricSource)}${opt('studio', 'Studio provides', g.fabricSource)}${opt('mixed', 'Mixed', g.fabricSource)}</select></div><div><label class="chk" style="margin-top:26px"><input id="ejU" type="checkbox" ${g.urgent ? 'checked' : ''}> Urgent</label></div>
+    <div class="full"><label>Belongings taken</label><input id="ejB" value="${v(g.belongText)}"></div><div class="full"><label>Instructions for this article</label><input id="ejI" value="${v(g.instructions)}"></div></div>
+  <div class="hint">Changing pieces updates the units on its work items. If the bill is already generated, the bill page then asks to update it (the old TD number is cancelled and the next one issued).</div>`);
+}
+function saveJobCardEdit(gid){
+  const g = gar(gid), o = ord(g.orderId), before = clone(g), q = Math.max(1, num(document.getElementById('ejQ').value)), d = document.getElementById('ejD').value;
+  if(!d) return toast('Enter the delivery date', 'bad');
+  g.qty = q; (g.charges || []).forEach(ch => ch.qty = q); g.title = tplShort(g.tplId) + (q > 1 ? ' × ' + q : ''); g.deliveryDate = d; g.promised = d; g.urgent = document.getElementById('ejU').checked;
+  g.fabricSource = document.getElementById('ejF').value; (g.fabrics || []).forEach(f => f.source = g.fabricSource); g.belongText = document.getElementById('ejB').value.trim(); g.instructions = document.getElementById('ejI').value.trim();
+  const A = activeG(o); o.deliveryDate = A.map(x => x.deliveryDate).sort().slice(-1)[0]; o.urgent = A.every(x => x.urgent);
+  gLog(g, 'Job card edited', before); actLog('Job card edited', g.no); save(); closeModal(); render(); toast('Job card saved', 'ok');
+}
+/* measurements tab: the customer's chart for this article (PRD 05.3 C3) */
+const _gMeasV4 = gMeas;
+gMeas = function(g, o, c, t){
+  if(!CR1()) return _gMeasV4.apply(this, arguments);
+  const k = tplChart(g.tplId); cr1MergeProfiles(c); const L = measLast(c, k), F = cr1Fields(k), filled = L ? F.filter(f => L.values[f.key]) : [];
+  return `<div class="card"><div class="row ac"><h3 style="margin:0">${h(MCH[k].name)} — ${h(c.name || '')}</h3><span class="sp"></span><span class="muted" style="font-size:12.5px">${L ? 'Taken ' + fmtD(L.at) + (L.by ? ' by ' + h(L.by) : '') : 'Not taken yet'}</span><button class="sm pri" onclick="go('meas2-${c.id}.${k}')">${L ? 'Update' : 'Take'} measurements</button></div>
+  ${filled.length ? `<table class="stack" style="margin-top:8px"><thead><tr><th>#</th><th>Measurement</th><th class="n">${h(L.unit === 'cm' ? 'cm' : 'inches')}</th></tr></thead><tbody>${filled.map(f => `<tr><td>${F.indexOf(f) + 1}</td><td>${h(f.label)}</td><td class="n"><b>${h(L.values[f.key])}</b></td></tr>`).join('')}</tbody></table>` : '<div class="empty" style="margin-top:8px">No measurements on this chart yet.</div>'}
+  <div class="hint">Measurements belong to the customer, not to one article; every job card for ${h(c.name || 'this customer')} uses the latest set.</div></div>`;
+};
+/* QC tab: pass / reject per article (PRD 07.2 C1) */
+const _gQCV4 = gQC;
+gQC = function(g){
+  if(!CR1()) return _gQCV4.apply(this, arguments);
+  const ph = gPhase(g), rw = openRw(g), live = isLive(g);
+  return `<div class="card"><div class="row ac"><h3 style="margin:0">QC</h3><span class="sp"></span>${phaseChip(g)}${live && can('qc') && ph !== 'packed' ? `<button class="sm pri" onclick="cr1QcPass('${g.id}')">✓ Pass</button><button class="sm" onclick="cr1QcReject('${g.id}')">✗ Reject</button>` : ''}${live && ph === 'packed' ? `<a class="btn sm pri" href="#order-${g.orderId}">Mark delivered on the bill</a>` : ''}</div>
+  <div class="muted" style="margin-top:6px">Internal date ${fmtD(intDate(g))} · client date ${fmtD(g.deliveryDate)}${rw ? ` · <b class="danger">rework: ${h(rw.reason)}, closes ${fmtD(rw.due)}</b>` : ''}${g.delivery?.delivered ? ` · delivered ${fmtD(g.delivery.delivered.at)}` : ''}</div>
+  <table class="stack" style="margin-top:8px"><thead><tr><th>When</th><th>Result</th><th>By</th><th>Notes</th></tr></thead><tbody>${(g.qc || []).slice().reverse().map(q => `<tr><td>${fmtDT(q.at)}</td><td>${q.result === 'pass' ? '<span class="chip c-ok">Passed</span>' : '<span class="chip c-bad">Rejected</span>'}</td><td>${h(q.by || '')}</td><td>${h(q.notes || '')}</td></tr>`).join('') || '<tr><td colspan="4" class="empty">Not checked yet.</td></tr>'}</tbody></table></div>`;
+};
+/* printed job card for the workroom: no prices, measurements from the customer's chart */
+const _jobCardPDFV4 = jobCardPDF, _measSheetPDFV4 = typeof measSheetPDF === 'function' ? measSheetPDF : null;
+jobCardPDF = async function(gid){
+  if(!CR1()) return _jobCardPDFV4(gid);
+  const g = gar(gid), o = ord(g.orderId), c = cust(g.customerId) || {}, doc = new PDFDoc(), k = tplChart(g.tplId); cr1MergeProfiles(c); const L = measLast(c, k);
+  await pdfHeader(doc, 'JOB CARD', [g.no, tplShort(g.tplId), `Internal date ${fmtD(intDate(g))}`, `Client delivery ${fmtD(g.deliveryDate)}`]);
+  doc.kv([['Customer', c.name || ''], ['Bill', o.no], ['Article', `${tplShort(g.tplId)} x ${gq(g)}`], ['Priority', g.urgent ? 'URGENT' : 'Normal'], ['Fabric', {customer: 'Customer supplied', studio: 'Studio provides', mixed: 'Mixed'}[g.fabricSource] || '-'], ['Belongings', g.belongText || '-']], 2);
+  doc.h2('Work items'); doc.table([{t: '#', w: 0.4}, {t: 'Work item', w: 3}, {t: 'Units', w: 0.8, align: 'right'}], (g.charges || []).map((ch, i) => [String(i + 1), ch.desc, String(ch.qty)]), {size: 10});
+  const ins = [o.instructions, g.instructions].filter(Boolean).join(' · '); if(ins){ doc.h2('Instructions'); doc.para(ins, 10); }
+  doc.para('Design: ' + (g.design?.approvedV ? `version ${g.design.approvedV} approved by the customer` : (g.design?.versions || []).length ? 'NOT yet approved' : 'no design files'), 10, g.design?.approvedV ? '#222222' : '#b3261e', !g.design?.approvedV);
+  doc.h2(`Measurements · ${MCH[k].name}${L ? ' · taken ' + fmtD(L.at) : ''}`);
+  const F = cr1Fields(k), half = Math.ceil(F.length / 2), R = [];
+  for(let i = 0; i < half; i++){ const a = F[i], b = F[i + half]; R.push([String(i + 1), a.label, L?.values[a.key] || '____', b ? String(i + half + 1) : '', b ? b.label : '', b ? (L?.values[b.key] || '____') : '']); }
+  doc.table([{t: 'No', w: 0.4}, {t: 'Measurement', w: 2.3}, {t: L?.unit === 'cm' ? 'cm' : 'inches', w: 0.8}, {t: 'No', w: 0.4}, {t: 'Measurement', w: 2.3}, {t: L?.unit === 'cm' ? 'cm' : 'inches', w: 0.8}], R, {size: 9});
+  doc.y += 16; doc.text(doc.M, doc.y, 'QC:  Pass / Reject  ·  Checked by ______________  ·  Date ________', 9.5, false, '#444444');
+  await openPDF(doc, `jobcard-${g.no}.pdf`);
+};
+if(_measSheetPDFV4) measSheetPDF = function(gid){ return CR1() ? jobCardPDF(gid) : _measSheetPDFV4(gid); };
+const _pdfMenuV4 = pdfMenu;
+pdfMenu = function(g){ if(!CR1()) return _pdfMenuV4(g);
+  return `<select style="width:auto" onchange="const v=this.value;this.value='';if(v)window[v]('${g.id}')"><option value="">⬇ Print / PDF…</option><option value="jobCardPDF">Job card with measurements</option><option value="artisanPDF">Artisan sheet (approved design)</option></select>`; };
+/* alerts: only those that still apply without allocation, masters, material prep and packing (PRD 11.3 C1) */
+const CR1_ALERT_OFF = ['due:', 'leave:', 'noappr:', 'noworker:', 'overdue:', 'overload:', 'overrun:', 'risk:', 'stitchlate:', 'unassigned:', 'short:'];
+const _allAlertsV4 = allAlerts;
+allAlerts = function(){
+  const A = _allAlertsV4(); if(!CR1()) return A;
+  return A.filter(a => !CR1_ALERT_OFF.some(p => a.key.startsWith(p)) || (a.key.startsWith('due:') && a.cat === 'payment')).map(a => {
+    if((a.key.startsWith('late:') || a.key.startsWith('soon:')) && a.gid){ const g = gar(a.gid), c = cust(g.customerId) || {}; a.detail = `${g.no} ${tplShort(g.tplId)} (${c.name || '—'}) ${a.key.startsWith('late:') ? 'was due' : 'is due'} ${fmtD(g.deliveryDate)} · now: ${PHASES[gPhase(g)][0]}.`; }
+    return a; });
+};
+/* one payment across relatives' bills too (PRD 09.1 / CR1.24): linked family members' open bills are listed after the payer's own */
+const famOf = c => [c.rel?.cid, ...(c.rels || []).map(r => r.cid)].filter((x, i, A) => x && A.indexOf(x) === i && cust(x));
+const famRel = (c, rid) => c.rel?.cid === rid ? (REL_BACK[c.rel.relation] || 'Relative') : ((c.rels || []).find(r => r.cid === rid)?.relation || 'Relative');
+const _receivePaymentV4 = receivePayment;
+receivePayment = function(cid, oid){
+  const r = _receivePaymentV4.apply(this, arguments); if(!CR1() || !cid) return r;
+  const c = cust(cid), rows = famOf(c).flatMap(rid => custAccount(rid).bills.filter(x => x.t.bal > 0.5).map(x => ({x, rc: cust(rid)})));
+  const anchor = [...document.querySelectorAll('#modal tr')].find(tr => /Applied to bills/.test(tr.textContent));
+  if(rows.length && anchor){ anchor.insertAdjacentHTML('beforebegin', `<tr><td colspan="5" class="muted" style="font-size:12.5px;padding-top:10px"><b>Family bills</b> — paid by ${h(c.name)} for</td></tr>` + rows.map(({x, rc}) => `<tr><td><b>${h(x.o.no)}</b><div class="muted" style="font-size:11.5px">${h(rc.name)} (${h(famRel(c, rc.id))}) · ${h(billJob(activeG(x.o)))}</div></td><td>${fmtDs(x.o.created)}</td><td class="n">${inr(x.t.total)}</td><td class="n">${inr(x.t.bal)}</td><td><input class="rpAlloc" data-o="${x.o.id}" data-max="${x.t.bal}" type="number" step="any" style="text-align:right" oninput="rpTotals()" aria-label="Apply to ${h(x.o.no)}"></td></tr>`).join('')); splitPayment(); }
+  return r;
+};
+const _savePaymentV4 = savePayment;
+savePayment = async function(cid){
+  const c = cust(cid), before = new Set(coll('orders').flatMap(o => (o.payments || []).map(p => p.id)));
+  await _savePaymentV4(cid);
+  if(!CR1()) return; let n = 0;
+  coll('orders').forEach(o => { if(o.customerId === cid) return; (o.payments || []).forEach(p => { if(!before.has(p.id)){ p.paidBy = c.name; p.note = [p.note, 'Paid by ' + c.name].filter(Boolean).join(' · '); n++; } }); });
+  if(n){ save(); render(); }
+};
+/* Today: urgent articles due today stand out (CR1.27) */
+const _agenda4Cr1 = agenda4;
+agenda4 = function(){ const A = _agenda4Cr1(); if(!CR1()) return A;
+  const U = cr1Live().filter(g => g.urgent && gPhase(g) !== 'packed' && (intDate(g) <= todayISO() || g.deliveryDate <= dateAdd(todayISO(), 1)));
+  if(U.length) A.unshift(['URGENT', `${U.length} urgent article${U.length > 1 ? 's' : ''} need work today`, U.slice(0, 4).map(g => g.no).join(' · '), 'Urgent', 'c-bad', 'planners']);
+  return A; };
+(function(){ const s = document.createElement('style'); s.textContent = '.thumb{position:relative}'; document.head.appendChild(s); })();
 
 boot().catch(e => { console.error(e); document.body.innerHTML = '<pre style="padding:20px;white-space:pre-wrap">Could not start: ' + (e && e.stack || e) + '</pre>'; });
 </script>
