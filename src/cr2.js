@@ -174,8 +174,8 @@ migrate = function(){ _migrateCr2(); if(CR1()) cr2VendorConvert(); };
 VIEWS.vendpay = {perm: 'vendors.pay', title: 'Vendor payments', fn: (vid) => {
   if(vid && vendor(vid)) return vendStatement(vid);
   const tab = UI.vpt || 'summary', V = coll('vendors').filter(x => UI.vpAll || x.active !== false), canPay = can('vendors.pay');
-  const head = `<div class="row ac"><div><h1>Vendor payments</h1><div class="sub">Everything owed to and paid to vendors: payables (their bills), debit notes (deductions), advances and payments. Balance due = payables − debit notes − advances − payments.</div></div><span class="sp"></span>
-    ${canPay ? `<button onclick="vbEntry('payable')">+ Payable</button><button onclick="vbEntry('debit')">+ Debit note</button><button onclick="vbMoney('advance')">+ Advance</button><button class="pri" onclick="vbMoney('payment')">+ Payment</button>` : ''}</div>
+  const head = `<div class="row ac"><div><h1>Vendor payments</h1><div class="sub">Everything owed to and paid to vendors: payables (their bills), debit notes (deductions), advances and payments. Balance due = payables − debit notes − advances − payments.</div></div></div>
+    ${canPay ? `<div class="row ac" style="gap:10px;margin:6px 0 16px"><button onclick="vbEntry('payable')">+ Payable</button><button onclick="vbEntry('debit')">+ Debit note</button><button onclick="vbMoney('advance')">+ Advance</button><button class="pri" onclick="vbMoney('payment')">+ Payment</button></div>` : ''}
   <div class="tabs" style="margin-bottom:10px">${[['summary', 'Balances'], ['entries', 'All entries'], ['master', 'Vendors']].map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" onclick="UI.vpt='${k}';render()">${l}</button>`).join('')}</div>`;
   if(tab === 'master') return head + vendMaster();
   if(tab === 'entries') return head + vendEntriesTable(null);
@@ -200,7 +200,7 @@ function vendEntriesTable(vid){
 function vendStatement(vid){
   const x = vendor(vid), t = vendTotals(vid), canPay = can('vendors.pay');
   return `<div class="row ac"><div><div class="muted"><a href="#vendpay">← Vendor payments</a></div><h1>${h(x.name)}</h1><div class="sub">${h(x.phone || '')}${x.address ? ' · ' + h(x.address) : ''}</div></div><span class="sp"></span>
-    ${canPay ? `<button onclick="vbEntry('payable','${vid}')">+ Payable</button><button onclick="vbEntry('debit','${vid}')">+ Debit note</button><button onclick="vbMoney('advance','${vid}')">+ Advance</button><button class="pri" onclick="vbMoney('payment','${vid}')">+ Payment</button>` : ''}</div>
+    ${canPay ? `<div class="row ac" style="gap:10px"><button onclick="vbEntry('payable','${vid}')">+ Payable</button><button onclick="vbEntry('debit','${vid}')">+ Debit note</button><button onclick="vbMoney('advance','${vid}')">+ Advance</button><button class="pri" onclick="vbMoney('payment','${vid}')">+ Payment</button></div>` : ''}</div>
   <div class="kpis">${kpi('Payables', inr(t.pay))}${kpi('Debit notes', inr(t.deb))}${kpi('Advances', inr(t.adv))}${kpi('Payments', inr(t.paid), 'ok')}${kpi('Balance due', inr(Math.max(0, t.bal)), t.bal > 0.5 ? 'bad' : 'ok')}</div>` + vendEntriesTable(vid);
 }
 function vbEntry(type, vid){
