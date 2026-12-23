@@ -447,7 +447,7 @@ cr2(3, SP, 'Salaries: no units anywhere; weekly wages = amount typed by hand', '
 cr2(4, CP, 'Customer accounts: debtors\' amounts in red; "Show settled accounts" kept', 'B', '09.1', '')
 cr2(5, B, 'Bill, payment, advance, expense and vendor dates can never be in the future', 'B', '04.3, 09.1', '')
 cr2(6, C, 'Mobile numbers: 10 digits (optional +91 prefix); longer or shorter refused', 'B', '03.1', 'Customers, staff, vendors.')
-cr2(7, M, 'Measurements: Tab / Enter = next, Shift+Tab = previous, on-screen ‹ Previous / Next › in the same order', 'B', '05.3', '')
+cr2(7, M, 'Measurements: Tab / Enter = next, Delete (Mac) / Backspace on an empty box = previous, on-screen ‹ Previous / Next › in the same order', 'B', '05.3', '')
 cr2(8, B, 'WhatsApp bill: phones / installed app share the PDF through the share menu; computer opens WhatsApp and downloads the PDF', 'B', '04.3', 'Bug fixed: WhatsApp was opened after the PDF and got blocked.')
 cr2(9, CP, 'Every outstanding figure in red (dashboard Payments tile and list, bills, accounts, KPIs)', 'B', '09.1', 'Customer-facing bill PDF unchanged (v4 format).')
 cr2(10, SP, 'Accounts → Vendor payments: payables, debit notes, advances, payments, balances, statement; vendor master', 'B', '09.4', '')

@@ -230,7 +230,7 @@ Client §9 · 100% complete
 | 9.7 | Per family member records | ✅ Built | 05.3 |  |
 | CR1.19 | Gender-wise charts: Women Top (Blouse + Kurti merged), Women Bottom, Men Top, Men Bottom (men's chart split); full chart always shown; images by gender | ✅ Built | new 05.3 | Built: Women Top 34 fields; Men chart split at Ready Waist. |
 | CR1.21 | Measurements saved per customer and pre-filled next visit; existing article-wise sets merged into the four charts | ✅ Built | new 05.3 | Built: saved per customer with versions; existing article-wise sets merged by name. |
-| CR2.7 | Measurements: Tab / Enter = next, Shift+Tab = previous, on-screen ‹ Previous / Next › in the same order | ✅ Built | 05.3 |  |
+| CR2.7 | Measurements: Tab / Enter = next, Delete (Mac) / Backspace on an empty box = previous, on-screen ‹ Previous / Next › in the same order | ✅ Built | 05.3 |  |
 
 ## Planners
 Client §12 · 91% complete
