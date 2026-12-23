@@ -61,10 +61,10 @@ async def main():
     await pg.locator('.m2in').nth(0).focus(); await pg.keyboard.press('Enter'); i1=await pg.evaluate("document.activeElement.dataset.mi")
     await pg.click('.m2pic button:has-text("Next ›")'); i2=await pg.evaluate("document.activeElement.dataset.mi")
     await pg.click('.m2pic button:has-text("‹ Previous")'); i3=await pg.evaluate("document.activeElement.dataset.mi")
-    await pg.locator('.m2in').nth(1).fill('3'); await pg.keyboard.press('Backspace'); i4a=await pg.evaluate("document.activeElement.dataset.mi+'|'+document.activeElement.value")
     await pg.keyboard.press('Backspace'); i4=await pg.evaluate("document.activeElement.dataset.mi")
-    ok(i4a=='1|', f'5 measurements: Delete / Backspace in a box with a value only deletes ({i4a})')
-    ok([i1,i2,i3,i4]==['1','2','1','0'], f'5 measurements: Enter / Next / Previous / Delete-Backspace on an empty box move in order {[i1,i2,i3,i4]}')
+    await pg.locator('.m2in').nth(2).click(); await pg.keyboard.type('41'); v2=await pg.evaluate("document.activeElement.value"); await pg.keyboard.press('Backspace'); i5=await pg.evaluate("document.activeElement.dataset.mi")
+    ok(v2=='41' and i5=='1', f'5 measurements: typing replaces the value ({v2}); Delete / Backspace goes back even in a filled box (→ {i5})')
+    ok([i1,i2,i3,i4]==['1','2','1','0'], f'5 measurements: Enter / Next / Previous / Delete-Backspace move in order {[i1,i2,i3,i4]}')
     await pg.screenshot(path=S+'cr2-meas.png',full_page=True)
     # 6 WhatsApp
     iid=await pg.evaluate("coll('invoices').find(i=>!i.cancelled&&mob10(cust(ord(i.orderId).customerId).phone)).id")
