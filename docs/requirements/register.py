@@ -457,5 +457,21 @@ cr2(13, B, 'Terms & conditions: owner edits them in Settings → Shop setup; eac
 cr2(14, C, 'Belongings register hidden; belongings typed per job card print on the bill', 'B', '04.2', '')
 cr2(15, G, 'Images: remove and add again (also on approved designs, which then need approval again); "Choose from gallery" and "Take photo" (in-app camera) everywhere; fabric photos & swatches on the job card', 'B', '04.2', '')
 
+# ---------------------------------------------------------------------------------------------
+# Change request 3 (client feedback round 3, 23-12-2026; decisions by Vishal Pawar in chat)
+# ---------------------------------------------------------------------------------------------
+for x in R:
+    if x['id'] == 'CR2.15': x['note'] = 'Built; the Fabric tab was removed in CR-3 (CR3.1) — fabric photos are added in the Design tab.'
+def cr3(n, mod, req, st, prd, note=''): r(f'CR3.{n}', mod, req, st, prd, note)
+cr3(1, G, 'Job card: Fabric section removed (fabric photos go in the Design tab; the Customer / Studio / Mixed fabric choice stays)', 'B', '04.2', '')
+cr3(2, G, 'Owner sets the order of the job card sections and drops the ones not needed (Settings → Work items & bill no.)', 'B', '04.2, 11.3', 'At least one section stays.')
+cr3(3, G, 'Job card history: what happened, by whom, date and time; only plain old → new values, no technical data', 'B', '04.2', '')
+cr3(4, B, 'Job card Billing: item list (work item, bill column, units, rate, amount); no "Set price"; additional charges are added to the item list and the bill', 'B', '04.2', 'Bug fixed: additional charges were not counted on CR-1 job cards.')
+cr3(5, B, 'Bill PDF (customer copy) does not print "Replaces …" or "Revision"', 'B', '04.3', 'The bill page still shows which bill it replaced.')
+cr3(6, B, 'Bill and receipt PDFs can be sent on WhatsApp (share menu on phones; WhatsApp + download on a computer)', 'B', '04.3, 09.1', 'Bill page, Invoices & receipts.')
+cr3(7, SP, 'Cashbook: all entry buttons in one row; PDF and CSV at the top right', 'B', '09.3', '')
+cr3(8, SP, 'Cashbook calendar locked to today: any past day can be opened, never a future one', 'B', '09.3', '')
+cr3(9, SP, 'Cashbook: + Recurring deposit — lowers cash in hand, not an expense; own closing line; daily amount pre-filled from Settings', 'B', '09.3', '')
+
 def sortkey(i):
-    a = i.replace('CR1.', '100.').replace('CR2.', '200.').split('.'); return [int(p) for p in a]
+    a = i.replace('CR1.', '100.').replace('CR2.', '200.').replace('CR3.', '300.').split('.'); return [int(p) for p in a]

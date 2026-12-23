@@ -4,7 +4,7 @@
                with the modules switched off (PRD 11.3)
    ===================================================================== */
 function outflowData(){
-  const m0 = monthStart(todayISO()), M = [monthStart(dateAdd(m0, -40)), monthStart(dateAdd(m0, -10)), m0], rows = moneyRows(M[0], todayISO()).filter(r => r.dir === 'out' && r.kind !== 'deposit');
+  const m0 = monthStart(todayISO()), M = [monthStart(dateAdd(m0, -40)), monthStart(dateAdd(m0, -10)), m0], rows = moneyRows(M[0], todayISO()).filter(r => r.dir === 'out' && !isDep(r));
   const mi = d => M.indexOf(monthStart(d)), role = {};
   const roleOf = id => { const w = worker(id); if(!w) return 'Other'; return w.payCycle === 'monthly' ? 'Staff (monthly)' : ({cutting: 'Cutting masters', stitching: 'Stitching masters', karigar: 'Karigars', finishing: 'Finishing & pressing', employee: 'Staff (monthly)'})[wKind(w)] || 'Other'; };
   const ven = {};
@@ -12,7 +12,7 @@ function outflowData(){
     if(r.partyKind === 'worker'){ const x = roleOf(r.partyId); (role[x] = role[x] || [0, 0, 0])[k] += num(r.amount); }
     else if(r.partyKind === 'vendor'){ const x = vendor(r.partyId)?.name || 'Vendor'; (ven[x] = ven[x] || [0, 0, 0])[k] += num(r.amount); } });
   const lw = weekStart(dateAdd(todayISO(), -7)), lwe = dateAdd(lw, 6), cat = r => r.partyKind === 'worker' ? 0 : r.partyKind === 'vendor' ? 1 : r.src === 'manual' && r.kind !== 'refund' ? 2 : -1;
-  const per = (from, to) => { const t = [0, 0, 0]; moneyRows(from, to).filter(r => r.dir === 'out' && r.kind !== 'deposit').forEach(r => { const c = cat(r); if(c >= 0) t[c] += num(r.amount); }); return t; };
+  const per = (from, to) => { const t = [0, 0, 0]; moneyRows(from, to).filter(r => r.dir === 'out' && !isDep(r)).forEach(r => { const c = cat(r); if(c >= 0) t[c] += num(r.amount); }); return t; };
   return {M, role, ven, cols: [[`Week ${fmtDs(lw)}–${fmtDs(lwe)}`, per(lw, lwe)], [parseD(M[1]).toLocaleDateString('en-IN', {month: 'long'}), per(M[1], monthEnd(M[1]))], [parseD(M[2]).toLocaleDateString('en-IN', {month: 'long'}) + ' to date', per(M[2], todayISO())]]};
 }
 function outflowSection(){

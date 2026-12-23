@@ -83,7 +83,7 @@ VIEWS.dashboard = {perm: 'dash', title: 'Dashboard', fn: () => {
       <section class="card attn"><h3 style="margin:0 0 4px">Needs attention</h3>${attention4().map(x => `<button class="ali" onclick="${x[2].startsWith('@') ? `areaList('${x[2].slice(1)}')` : `go('${x[2]}')`}"><b>${h(x[0])}</b><span>${h(x[1])}</span></button>`).join('') || '<div class="muted" style="padding:8px 0">All clear.</div>'}</section>
       ${money ? `<section class="card"><div class="row ac"><h3 style="margin:0">Money today</h3><span class="sp"></span><span class="chip c-mut">${h(roleName(ME.role))}</span></div><div class="mny">
         <button onclick="go('cashbook')"><span>Received (${tday.rows.filter(r => r.dir === 'in').length})</span><b>${inr(sum(tday.rows.filter(r => r.dir === 'in'), r => r.amount))}</b></button>
-        <button onclick="go('cashbook')"><span>Paid out (${tday.rows.filter(r => r.dir === 'out' && r.kind !== 'deposit').length})</span><b>${inr(sum(tday.rows.filter(r => r.dir === 'out' && r.kind !== 'deposit'), r => r.amount))}</b></button>
+        <button onclick="go('cashbook')"><span>Paid out (${tday.rows.filter(r => r.dir === 'out' && !isDep(r)).length})</span><b>${inr(sum(tday.rows.filter(r => r.dir === 'out' && !isDep(r)), r => r.amount))}</b></button>
         <button onclick="areaList('pay')"><span>To collect (${pay.length})</span><b style="color:var(--bad)">${inr(sum(pay, r => orderTotals(r.o).bal))}</b></button>
         <button onclick="go('cashbook')"><span>Cash in hand</span><b>${inr(tday.expected)}</b></button></div></section>` : ''}
     </div></div>`;

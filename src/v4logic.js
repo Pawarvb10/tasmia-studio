@@ -132,17 +132,18 @@ function moneyRows(from, to){
   return R.sort(by(r => r.date));
 }
 const isCash = r => (r.mode || 'Cash') === 'Cash';
+const isDep = r => r.kind === 'deposit' || r.kind === 'rd';   // CR-3: bank deposit or recurring deposit — cash leaves the drawer but is not an expense
 function dayCash(dateISO){
   const rows = moneyRows(dateISO, dateISO), prev = closingBefore(dateISO);
   const inC = rows.filter(r => r.dir === 'in' && isCash(r) && r.kind !== 'deposit' && r.kind !== 'withdraw');
-  const outC = rows.filter(r => r.dir === 'out' && isCash(r) && r.kind !== 'deposit');
-  const dep = rows.filter(r => r.kind === 'deposit'), wd = rows.filter(r => r.kind === 'withdraw');
+  const outC = rows.filter(r => r.dir === 'out' && isCash(r) && !isDep(r));
+  const dep = rows.filter(r => r.kind === 'deposit'), wd = rows.filter(r => r.kind === 'withdraw'), rd = rows.filter(r => r.kind === 'rd');
   let opening = prev ? num(prev.counted ?? prev.expected) : num(ST().openingCash || 0);
   const gap = moneyRows(prev ? dateAdd(prev.date, 1) : (ST().openingDate || '0000-01-01'), dateAdd(dateISO, -1));   // days in between that were never closed
   gap.forEach(r => { if(r.kind === 'deposit') opening -= num(r.amount); else if(r.kind === 'withdraw') opening += num(r.amount); else if(isCash(r)) opening += r.dir === 'in' ? num(r.amount) : -num(r.amount); });
   opening = r2(opening);
-  const expected = r2(opening + sum(inC, r => r.amount) + sum(wd, r => r.amount) - sum(outC, r => r.amount) - sum(dep, r => r.amount));
-  return {rows, inC, outC, dep, wd, opening, prevDate: prev?.date || '', expected, nonCashIn: rows.filter(r => r.dir === 'in' && !isCash(r)), nonCashOut: rows.filter(r => r.dir === 'out' && !isCash(r) && r.kind !== 'deposit'), closing: coll('closings').find(c => c.date === dateISO)};
+  const expected = r2(opening + sum(inC, r => r.amount) + sum(wd, r => r.amount) - sum(outC, r => r.amount) - sum(dep, r => r.amount) - sum(rd, r => r.amount));
+  return {rows, inC, outC, dep, wd, rd, opening, prevDate: prev?.date || '', expected, nonCashIn: rows.filter(r => r.dir === 'in' && !isCash(r)), nonCashOut: rows.filter(r => r.dir === 'out' && !isCash(r) && !isDep(r)), closing: coll('closings').find(c => c.date === dateISO)};
 }
 function closingBefore(dateISO){ return coll('closings').filter(c => c.date < dateISO).sort(by(c => c.date)).pop(); }
 const dayClosed = dateISO => coll('closings').some(c => c.date === dateISO);

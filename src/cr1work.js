@@ -61,7 +61,7 @@ VIEWS.dashboard.fn = () => {
         ${AT.map(r => `<button class="ali" onclick="go('garment-${r.g.id}')"><b>${h(r.g.no)} ${h(tplShort(r.g.tplId))}${r.g.urgent ? ' <span class="chip c-bad">Urgent</span>' : ''}${r.kind === 'rw' ? ' <span class="chip c-bad">Rework</span>' : ' <span class="chip c-warn">QC due</span>'}</b><span>${h(cust(r.g.customerId)?.name || '')} · ${h(r.kind === 'rw' ? r.what : 'internal ' + fmtDs(intDate(r.g)) + ' · client ' + fmtDs(r.g.deliveryDate))}</span></button>`).join('') || '<div class="muted" style="padding:8px 0">All clear.</div>'}</section>
       ${money ? `<section class="card"><div class="row ac"><h3 style="margin:0">Money today</h3><span class="sp"></span><span class="chip c-mut">${h(roleName(ME.role))}</span></div><div class="mny">
         <button onclick="go('cashbook')"><span>Received (${tday.rows.filter(r => r.dir === 'in').length})</span><b>${inr(sum(tday.rows.filter(r => r.dir === 'in'), r => r.amount))}</b></button>
-        <button onclick="go('cashbook')"><span>Paid out (${tday.rows.filter(r => r.dir === 'out' && r.kind !== 'deposit').length})</span><b>${inr(sum(tday.rows.filter(r => r.dir === 'out' && r.kind !== 'deposit'), r => r.amount))}</b></button>
+        <button onclick="go('cashbook')"><span>Paid out (${tday.rows.filter(r => r.dir === 'out' && !isDep(r)).length})</span><b>${inr(sum(tday.rows.filter(r => r.dir === 'out' && !isDep(r)), r => r.amount))}</b></button>
         <button onclick="areaList('pay')"><span>To collect (${pay.length})</span><b style="color:var(--bad)">${inr(sum(pay, r => orderTotals(r.o).bal))}</b></button>
         <button onclick="go('cashbook')"><span>Cash in hand</span><b>${inr(tday.expected)}</b></button></div></section>` : ''}
     </div></div>`;

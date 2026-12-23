@@ -3,7 +3,7 @@
 Every point in the [client requirements](client-requirements-2026-11-28.md) ([PDF](TASMIA_DESIGNER_new_software_requirements_28-11-26.pdf)) with its build status and the PRD that covers it.
 IDs follow the client's section numbers (`6.12` = §6, 12th point). Checked against the v4 build on 2026-12-15; Change request 1 added on 2026-12-22. Generated from [`register.py`](register.py), so edit that file, then run `python3 docs/requirements/make_register.py`.
 
-Includes **[Change request 1 of 22-12-2026](change-request-1-2026-12-22.md)**: points the client removed are marked ✖️ and left out of % complete; new points are `CR1.n`, and `CR2.n` for [Change request 2](change-request-2-2026-12-23.md).
+Includes **[Change request 1 of 22-12-2026](change-request-1-2026-12-22.md)**: points the client removed are marked ✖️ and left out of % complete; new points are `CR1.n`, `CR2.n` for [Change request 2](change-request-2-2026-12-23.md) and `CR3.n` for [Change request 3](change-request-3-2026-12-23.md).
 
 **Legend:** ✅ Built · 🟡 Partly built · ⬜ Not built · ❓ Needs client clarification before building · ✖️ Removed by client (CR-1). **PRD** `new 07.3` = a PRD to be added when the PRDs are calibrated.
 
@@ -15,8 +15,8 @@ Includes **[Change request 1 of 22-12-2026](change-request-1-2026-12-22.md)**: p
 | [Navigation & interface](#navigation--interface) | §3 | 8 | 3 | 4 | 1 | 0 | 0 | 62% |
 | [Dashboard](#dashboard) | §4 | 10 | 9 | 1 | 0 | 0 | 6 | 95% |
 | [Customers & CRM](#customers--crm) | §5, §11 | 28 | 21 | 5 | 1 | 1 | 7 | 84% |
-| [Orders & billing](#orders--billing) | §6, §7 | 44 | 40 | 4 | 0 | 0 | 2 | 95% |
-| [Garment file & design](#garment-file--design) | §8, §10 | 21 | 19 | 2 | 0 | 0 | 4 | 95% |
+| [Orders & billing](#orders--billing) | §6, §7 | 47 | 43 | 4 | 0 | 0 | 2 | 96% |
+| [Garment file & design](#garment-file--design) | §8, §10 | 24 | 22 | 2 | 0 | 0 | 4 | 96% |
 | [Measurements](#measurements) | §9 | 9 | 9 | 0 | 0 | 0 | 1 | 100% |
 | [Planners](#planners) | §12 | 11 | 9 | 2 | 0 | 0 | 2 | 91% |
 | [Material prep](#material-prep) | §13 | 0 | 0 | 0 | 0 | 0 | 7 | removed |
@@ -26,13 +26,13 @@ Includes **[Change request 1 of 22-12-2026](change-request-1-2026-12-22.md)**: p
 | [Materials inventory](#materials-inventory) | §18 | 1 | 1 | 0 | 0 | 0 | 8 | 100% |
 | [Lining book](#lining-book) | §19 | 0 | 0 | 0 | 0 | 0 | 8 | removed |
 | [Customer payments](#customer-payments) | §20 | 12 | 11 | 1 | 0 | 0 | 0 | 96% |
-| [Salaries & supplier payments](#salaries--supplier-payments) | §21 | 19 | 15 | 2 | 2 | 0 | 1 | 84% |
+| [Salaries & supplier payments](#salaries--supplier-payments) | §21 | 22 | 18 | 2 | 2 | 0 | 1 | 86% |
 | [Cashbook](#cashbook) | §22 | 9 | 5 | 2 | 2 | 0 | 0 | 67% |
 | [Printing & export](#printing--export) | §23 | 9 | 7 | 2 | 0 | 0 | 0 | 89% |
 | [Integration](#integration) | §24 | 4 | 4 | 0 | 0 | 0 | 1 | 100% |
 | [Data security](#data-security) | §25 | 5 | 1 | 3 | 1 | 0 | 0 | 50% |
 | [Acceptance & rollout](#acceptance--rollout) | §26, §27 | 5 | 2 | 1 | 0 | 2 | 0 | 50% |
-| **Total** | | **223** | **174** | **37** | **9** | **3** | **69** | **86%** |
+| **Total** | | **232** | **183** | **37** | **9** | **3** | **69** | **87%** |
 
 \* Complete = (built + ½ × partly built) ÷ active points (removed points excluded). It measures coverage of the client's points, not effort remaining.
 
@@ -128,7 +128,7 @@ Client §5, §11 · 84% complete
 | CR2.14 | Belongings register hidden; belongings typed per job card print on the bill | ✅ Built | 04.2 |  |
 
 ## Orders & billing
-Client §6, §7 · 95% complete
+Client §6, §7 · 96% complete
 
 | ID | Client requirement | Status | PRD | Notes |
 |---|---|---|---|---|
@@ -178,9 +178,12 @@ Client §6, §7 · 95% complete
 | CR2.8 | WhatsApp bill: phones / installed app share the PDF through the share menu; computer opens WhatsApp and downloads the PDF | ✅ Built | 04.3 | Bug fixed: WhatsApp was opened after the PDF and got blocked. |
 | CR2.11 | Cashbook: "Cash in hand" label; + Expense on open days, shown disabled with the reason on closed days | ✅ Built | 09.3 |  |
 | CR2.13 | Terms & conditions: owner edits them in Settings → Shop setup; each line prints on the bill | ✅ Built | 04.3 |  |
+| CR3.4 | Job card Billing: item list (work item, bill column, units, rate, amount); no "Set price"; additional charges are added to the item list and the bill | ✅ Built | 04.2 | Bug fixed: additional charges were not counted on CR-1 job cards. |
+| CR3.5 | Bill PDF (customer copy) does not print "Replaces …" or "Revision" | ✅ Built | 04.3 | The bill page still shows which bill it replaced. |
+| CR3.6 | Bill and receipt PDFs can be sent on WhatsApp (share menu on phones; WhatsApp + download on a computer) | ✅ Built | 04.3, 09.1 | Bill page, Invoices & receipts. |
 
 ## Garment file & design
-Client §8, §10 · 95% complete
+Client §8, §10 · 96% complete
 
 | ID | Client requirement | Status | PRD | Notes |
 |---|---|---|---|---|
@@ -208,7 +211,10 @@ Client §8, §10 · 95% complete
 | 10.8 | Internal instructions separate from customer-facing information | ✅ Built | 05.2 |  |
 | CR1.10 | Design section as is (sketch, photos, references, khaka, upload) with a customer-approval checkbox | ✅ Built | 05.5 | Built: design section on the job card form (upload, draw sketch, references, khaka, approval tick) and on the job card page. |
 | CR1.11 | Remove article specifications and fitting preferences from the job card | ✅ Built | new 04.2 | Built: not asked on the job card. |
-| CR2.15 | Images: remove and add again (also on approved designs, which then need approval again); "Choose from gallery" and "Take photo" (in-app camera) everywhere; fabric photos & swatches on the job card | ✅ Built | 04.2 |  |
+| CR2.15 | Images: remove and add again (also on approved designs, which then need approval again); "Choose from gallery" and "Take photo" (in-app camera) everywhere; fabric photos & swatches on the job card | ✅ Built | 04.2 | Built; the Fabric tab was removed in CR-3 (CR3.1) — fabric photos are added in the Design tab. |
+| CR3.1 | Job card: Fabric section removed (fabric photos go in the Design tab; the Customer / Studio / Mixed fabric choice stays) | ✅ Built | 04.2 |  |
+| CR3.2 | Owner sets the order of the job card sections and drops the ones not needed (Settings → Work items & bill no.) | ✅ Built | 04.2, 11.3 | At least one section stays. |
+| CR3.3 | Job card history: what happened, by whom, date and time; only plain old → new values, no technical data | ✅ Built | 04.2 |  |
 
 ## Measurements
 Client §9 · 100% complete
@@ -366,7 +372,7 @@ Client §20 · 96% complete
 | CR2.9 | Every outstanding figure in red (dashboard Payments tile and list, bills, accounts, KPIs) | ✅ Built | 09.1 | Customer-facing bill PDF unchanged (v4 format). |
 
 ## Salaries & supplier payments
-Client §21 · 84% complete
+Client §21 · 86% complete
 
 | ID | Client requirement | Status | PRD | Notes |
 |---|---|---|---|---|
@@ -390,6 +396,9 @@ Client §21 · 84% complete
 | CR2.3 | Salaries: no units anywhere; weekly wages = amount typed by hand | ✅ Built | 09.2 | Karigar weekly (units) report hidden with it. |
 | CR2.10 | Accounts → Vendor payments: payables, debit notes, advances, payments, balances, statement; vendor master | ✅ Built | 09.4 |  |
 | CR2.12 | Vendors can be deleted when they have no entries; Clear data removes vendors and their entries | ✅ Built | 09.4, 11.1 |  |
+| CR3.7 | Cashbook: all entry buttons in one row; PDF and CSV at the top right | ✅ Built | 09.3 |  |
+| CR3.8 | Cashbook calendar locked to today: any past day can be opened, never a future one | ✅ Built | 09.3 |  |
+| CR3.9 | Cashbook: + Recurring deposit — lowers cash in hand, not an expense; own closing line; daily amount pre-filled from Settings | ✅ Built | 09.3 |  |
 
 ## Cashbook
 Client §22 · 67% complete

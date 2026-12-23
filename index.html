@@ -2101,17 +2101,18 @@ function moneyRows(from, to){
   return R.sort(by(r => r.date));
 }
 const isCash = r => (r.mode || 'Cash') === 'Cash';
+const isDep = r => r.kind === 'deposit' || r.kind === 'rd';   // CR-3: bank deposit or recurring deposit — cash leaves the drawer but is not an expense
 function dayCash(dateISO){
   const rows = moneyRows(dateISO, dateISO), prev = closingBefore(dateISO);
   const inC = rows.filter(r => r.dir === 'in' && isCash(r) && r.kind !== 'deposit' && r.kind !== 'withdraw');
-  const outC = rows.filter(r => r.dir === 'out' && isCash(r) && r.kind !== 'deposit');
-  const dep = rows.filter(r => r.kind === 'deposit'), wd = rows.filter(r => r.kind === 'withdraw');
+  const outC = rows.filter(r => r.dir === 'out' && isCash(r) && !isDep(r));
+  const dep = rows.filter(r => r.kind === 'deposit'), wd = rows.filter(r => r.kind === 'withdraw'), rd = rows.filter(r => r.kind === 'rd');
   let opening = prev ? num(prev.counted ?? prev.expected) : num(ST().openingCash || 0);
   const gap = moneyRows(prev ? dateAdd(prev.date, 1) : (ST().openingDate || '0000-01-01'), dateAdd(dateISO, -1));   // days in between that were never closed
   gap.forEach(r => { if(r.kind === 'deposit') opening -= num(r.amount); else if(r.kind === 'withdraw') opening += num(r.amount); else if(isCash(r)) opening += r.dir === 'in' ? num(r.amount) : -num(r.amount); });
   opening = r2(opening);
-  const expected = r2(opening + sum(inC, r => r.amount) + sum(wd, r => r.amount) - sum(outC, r => r.amount) - sum(dep, r => r.amount));
-  return {rows, inC, outC, dep, wd, opening, prevDate: prev?.date || '', expected, nonCashIn: rows.filter(r => r.dir === 'in' && !isCash(r)), nonCashOut: rows.filter(r => r.dir === 'out' && !isCash(r) && r.kind !== 'deposit'), closing: coll('closings').find(c => c.date === dateISO)};
+  const expected = r2(opening + sum(inC, r => r.amount) + sum(wd, r => r.amount) - sum(outC, r => r.amount) - sum(dep, r => r.amount) - sum(rd, r => r.amount));
+  return {rows, inC, outC, dep, wd, rd, opening, prevDate: prev?.date || '', expected, nonCashIn: rows.filter(r => r.dir === 'in' && !isCash(r)), nonCashOut: rows.filter(r => r.dir === 'out' && !isCash(r) && !isDep(r)), closing: coll('closings').find(c => c.date === dateISO)};
 }
 function closingBefore(dateISO){ return coll('closings').filter(c => c.date < dateISO).sort(by(c => c.date)).pop(); }
 const dayClosed = dateISO => coll('closings').some(c => c.date === dateISO);
@@ -3817,8 +3818,8 @@ VIEWS.billing = {perm: 'billing', title: 'Billing', fn: () => {
   const tab = UI.btab || 'outstanding';
   const head = `<div class="row ac"><div><h1>Billing & payments</h1><div class="sub">Garment-wise invoices, advances, instalments, receipts and outstanding balances.</div></div><span class="sp"></span><button class="pri" onclick="quickPayment()">₹ Record payment</button></div>
   <div class="tabs">${[['outstanding', 'Outstanding'], ['invoices', 'Invoices'], ['payments', 'Payments & receipts'], ['toinvoice', 'Delivered, not invoiced']].map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" onclick="UI.btab='${k}';render()">${l}</button>`).join('')}</div>`;
-  if(tab === 'invoices'){ const L = coll('invoices').slice().sort(by(i => i.date + i.no, -1)); return head + `<div class="card"><div class="row" style="margin-bottom:8px"><span class="sp"></span><button class="sm" onclick="exportInvoices()">⬇ CSV</button></div><table class="stack"><thead><tr><th>Invoice</th><th>Date</th><th>Order</th><th>Customer</th><th>Garments</th><th class="n">Taxable</th><th class="n">GST</th><th class="n">Total</th><th></th></tr></thead><tbody>${L.map(i => `<tr><td><b>${h(i.no)}</b></td><td>${fmtD(i.date)}</td><td><a href="#order-${i.orderId}">${h(ord(i.orderId)?.no || '')}</a></td><td>${h(cust(i.customerId)?.name || '')}</td><td>${i.blocks.length}</td><td class="n">${inr2(i.taxable)}</td><td class="n">${inr2(i.tax)}</td><td class="n"><b>${inr2(i.total)}</b></td><td class="nowrap"><button class="sm" onclick="viewInvoice('${i.id}')">View</button> <button class="sm" onclick="invoicePDF('${i.id}')">PDF</button></td></tr>`).join('') || '<tr><td colspan="9" class="empty">No invoices yet</td></tr>'}</tbody></table></div>`; }
-  if(tab === 'payments'){ const P = []; coll('orders').forEach(o => (o.payments || []).forEach(p => P.push({o, p}))); P.sort(by(x => x.p.date, -1)); return head + `<div class="card"><div class="row" style="margin-bottom:8px"><span class="sp"></span><button class="sm" onclick="exportPayments()">⬇ CSV</button></div><table class="stack"><thead><tr><th>Date</th><th>Receipt</th><th>Order</th><th>Customer</th><th>Type</th><th>Mode</th><th class="n">Amount</th><th></th></tr></thead><tbody>${P.map(({o, p}) => `<tr><td>${fmtD(p.date)}</td><td>${h(p.receiptNo || '')}</td><td><a href="#order-${o.id}">${h(o.no)}</a></td><td>${h(cust(o.customerId)?.name)}</td><td>${h(p.type || '')}</td><td>${h(p.mode)}</td><td class="n">${inr2(p.amount)}</td><td><button class="sm" onclick="receiptPDF('${o.id}','${p.id}')">Receipt PDF</button></td></tr>`).join('') || '<tr><td colspan="8" class="empty">No payments</td></tr>'}</tbody></table></div>`; }
+  if(tab === 'invoices'){ const L = coll('invoices').slice().sort(by(i => i.date + i.no, -1)); return head + `<div class="card"><div class="row" style="margin-bottom:8px"><span class="sp"></span><button class="sm" onclick="exportInvoices()">⬇ CSV</button></div><table class="stack"><thead><tr><th>Invoice</th><th>Date</th><th>Order</th><th>Customer</th><th>Garments</th><th class="n">Taxable</th><th class="n">GST</th><th class="n">Total</th><th></th></tr></thead><tbody>${L.map(i => `<tr><td><b>${h(i.no)}</b></td><td>${fmtD(i.date)}</td><td><a href="#order-${i.orderId}">${h(ord(i.orderId)?.no || '')}</a></td><td>${h(cust(i.customerId)?.name || '')}</td><td>${i.blocks.length}</td><td class="n">${inr2(i.taxable)}</td><td class="n">${inr2(i.tax)}</td><td class="n"><b>${inr2(i.total)}</b></td><td class="nowrap"><button class="sm" onclick="viewInvoice('${i.id}')">View</button> <button class="sm" onclick="invoicePDF('${i.id}')">PDF</button>${!i.cancelled && can('comms') ? ` <button class="sm" onclick="waBill('${i.id}')" aria-label="Send bill on WhatsApp">💬</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="9" class="empty">No invoices yet</td></tr>'}</tbody></table></div>`; }
+  if(tab === 'payments'){ const P = []; coll('orders').forEach(o => (o.payments || []).forEach(p => P.push({o, p}))); P.sort(by(x => x.p.date, -1)); return head + `<div class="card"><div class="row" style="margin-bottom:8px"><span class="sp"></span><button class="sm" onclick="exportPayments()">⬇ CSV</button></div><table class="stack"><thead><tr><th>Date</th><th>Receipt</th><th>Order</th><th>Customer</th><th>Type</th><th>Mode</th><th class="n">Amount</th><th></th></tr></thead><tbody>${P.map(({o, p}) => `<tr><td>${fmtD(p.date)}</td><td>${h(p.receiptNo || '')}</td><td><a href="#order-${o.id}">${h(o.no)}</a></td><td>${h(cust(o.customerId)?.name)}</td><td>${h(p.type || '')}</td><td>${h(p.mode)}</td><td class="n">${inr2(p.amount)}</td><td class="nowrap"><button class="sm" onclick="receiptPDF('${o.id}','${p.id}')">Receipt PDF</button>${can('comms') && num(p.amount) > 0 ? ` <button class="sm" onclick="waReceipt('${o.id}','${p.id}')" aria-label="Send receipt on WhatsApp">💬</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="8" class="empty">No payments</td></tr>'}</tbody></table></div>`; }
   if(tab === 'toinvoice'){ const L = coll('garments').filter(g => gStatus(g) === 'delivered' && !g.invoiceId); return head + `<div class="card">${L.length ? `<table class="stack"><thead><tr><th>Garment</th><th>Customer</th><th>Delivered</th><th class="n">Amount</th><th></th></tr></thead><tbody>${L.map(g => `<tr><td><a href="#garment-${g.id}">${h(g.no)} ${h(g.title)}</a></td><td>${h(cust(g.customerId)?.name)}</td><td>${fmtD(g.delivery.delivered.at)}</td><td class="n">${inr(garmentBill(g).total)}</td><td><button class="sm pri" onclick="invoiceDialog('${g.orderId}')">Invoice</button></td></tr>`).join('')}</tbody></table>` : '<div class="empty">Every delivered garment is invoiced.</div>'}</div>`; }
   const L = coll('orders').filter(o => o.status !== 'cancelled').map(o => ({o, T: orderTotals(o)})).filter(x => x.T.bal > 0.5).sort(by(x => x.T.bal, -1));
   return head + `<div class="kpis">${kpi('Total outstanding', inr(sum(L, x => x.T.bal)), 'warn')}${kpi('From delivered orders', inr(sum(L.filter(x => orderState(x.o)[0] === 'Delivered'), x => x.T.bal)), 'bad')}${kpi('Orders with balance', L.length)}</div>
@@ -4453,7 +4454,7 @@ VIEWS.dashboard = {perm: 'dash', title: 'Dashboard', fn: () => {
       <section class="card attn"><h3 style="margin:0 0 4px">Needs attention</h3>${attention4().map(x => `<button class="ali" onclick="${x[2].startsWith('@') ? `areaList('${x[2].slice(1)}')` : `go('${x[2]}')`}"><b>${h(x[0])}</b><span>${h(x[1])}</span></button>`).join('') || '<div class="muted" style="padding:8px 0">All clear.</div>'}</section>
       ${money ? `<section class="card"><div class="row ac"><h3 style="margin:0">Money today</h3><span class="sp"></span><span class="chip c-mut">${h(roleName(ME.role))}</span></div><div class="mny">
         <button onclick="go('cashbook')"><span>Received (${tday.rows.filter(r => r.dir === 'in').length})</span><b>${inr(sum(tday.rows.filter(r => r.dir === 'in'), r => r.amount))}</b></button>
-        <button onclick="go('cashbook')"><span>Paid out (${tday.rows.filter(r => r.dir === 'out' && r.kind !== 'deposit').length})</span><b>${inr(sum(tday.rows.filter(r => r.dir === 'out' && r.kind !== 'deposit'), r => r.amount))}</b></button>
+        <button onclick="go('cashbook')"><span>Paid out (${tday.rows.filter(r => r.dir === 'out' && !isDep(r)).length})</span><b>${inr(sum(tday.rows.filter(r => r.dir === 'out' && !isDep(r)), r => r.amount))}</b></button>
         <button onclick="areaList('pay')"><span>To collect (${pay.length})</span><b style="color:var(--bad)">${inr(sum(pay, r => orderTotals(r.o).bal))}</b></button>
         <button onclick="go('cashbook')"><span>Cash in hand</span><b>${inr(tday.expected)}</b></button></div></section>` : ''}
     </div></div>`;
@@ -4987,23 +4988,25 @@ async function wageRepPDF(ws){
 
 /* ---------------- cashbook & daily closing ---------------- */
 VIEWS.cashbook = {perm: 'accounts', title: 'Cashbook', fn: () => {
+  if(UI.cbd && UI.cbd > todayISO()) UI.cbd = todayISO();   // CR-3: any past day, never a future one
   const d = UI.cbd || todayISO(), D = dayCash(d), closed = D.closing, banks = ST().banks || [];
   const r = (x, sign) => `<tr><td>${h(x.cat)}</td><td>${h(x.party || '')}</td><td style="font-size:12.5px">${h(x.ref || '')}${x.txn ? ' · ' + h(x.txn) : ''}</td><td>${h(x.mode)}</td><td class="n">${sign || ''}${inr(x.amount)}</td><td class="muted" style="font-size:12px">${h(x.by || '')}</td></tr>`;
   const sec = (t, L, sign, empty) => `<h3 style="margin:16px 0 6px">${t}</h3><table class="stack"><thead><tr><th>Type</th><th>Customer / party</th><th>Reference</th><th>Mode</th><th class="n">Amount</th><th>By</th></tr></thead><tbody>${L.map(x => r(x, sign)).join('') || `<tr><td colspan="6" class="muted">${empty}</td></tr>`}${L.length ? `<tr style="font-weight:700"><td colspan="4">Total</td><td class="n">${sign || ''}${inr(sum(L, x => x.amount))}</td><td></td></tr>` : ''}</tbody></table>`;
   const outsBy = D.outC.filter(x => x.partyKind === 'worker');
-  return `<div class="row ac"><div><h1>Cashbook</h1><div class="sub">Every receipt and payment from bills, wages, vendors and expenses, by day. Closing cash carries forward to the next day.</div></div><span class="sp"></span>${!closed ? `<button onclick="cashEntry('expense')">+ Expense</button><button onclick="cashEntry('deposit')">+ Bank deposit</button><button onclick="cashEntry('withdraw')">+ Cash from bank</button><button onclick="cashEntry('receipt')">+ Other receipt</button>` : `<button disabled title="This day is closed. Expenses can be added only to open days.">+ Expense</button><span class="muted" style="font-size:12.5px">Day closed — expenses can be added only to open days</span>`}<button onclick="cashPDF('${d}')">⬇ PDF</button><button onclick="saveCSV('cashbook-${d}.csv',[['Section','Type','Party','Reference','Mode','Txn','Amount','By'],...(D=>[...D.inC.map(x=>['Cash in',x.cat,x.party,x.ref,x.mode,x.txn,x.amount,x.by]),...D.wd.map(x=>['Cash from bank',x.cat,x.party,x.ref,x.mode,x.txn,x.amount,x.by]),...D.dep.map(x=>['Deposited',x.cat,x.party,x.ref,x.mode,x.txn,x.amount,x.by]),...D.outC.map(x=>['Cash out',x.cat,x.party,x.ref,x.mode,x.txn,x.amount,x.by]),...D.nonCashIn.map(x=>['Non-cash in',x.cat,x.party,x.ref,x.mode,x.txn,x.amount,x.by]),...D.nonCashOut.map(x=>['Non-cash out',x.cat,x.party,x.ref,x.mode,x.txn,x.amount,x.by])])(dayCash('${d}'))])">⬇ CSV</button></div>
-  <div class="row ac" style="gap:8px;margin-bottom:10px"><button class="sm" onclick="UI.cbd=dateAdd('${d}',-1);render()">‹ Prev day</button><input type="date" value="${d}" onchange="UI.cbd=this.value;render()" style="width:auto"><button class="sm" onclick="UI.cbd=dateAdd('${d}',1);render()">Next day ›</button>${closed ? `<span class="chip c-ok">Closed by ${h(closed.by)}</span>` : '<span class="chip c-warn">Open</span>'}</div>
-  <div class="kpis">${kpi('e. Carried forward', inr(D.opening))}${kpi('a. Cash in', inr(sum(D.inC, x => x.amount) + sum(D.wd, x => x.amount)), 'ok')}${kpi('b. Deposited to bank', inr(sum(D.dep, x => x.amount)))}${kpi('c. Cash out', inr(sum(D.outC, x => x.amount)), 'bad')}${kpi('d. Closing cash', inr(closed ? (closed.counted ?? closed.expected) : D.expected))}</div>
+  return `<div class="row ac"><div><h1>Cashbook</h1><div class="sub">Every receipt and payment from bills, wages, vendors and expenses, by day. Closing cash carries forward to the next day.</div></div><span class="sp"></span><button onclick="cashPDF('${d}')">⬇ PDF</button><button onclick="saveCSV('cashbook-${d}.csv',[['Section','Type','Party','Reference','Mode','Txn','Amount','By'],...(D=>[...D.inC.map(x=>['Cash in',x.cat,x.party,x.ref,x.mode,x.txn,x.amount,x.by]),...D.wd.map(x=>['Cash from bank',x.cat,x.party,x.ref,x.mode,x.txn,x.amount,x.by]),...D.dep.map(x=>['Deposited',x.cat,x.party,x.ref,x.mode,x.txn,x.amount,x.by]),...D.rd.map(x=>['Recurring deposit',x.cat,x.party,x.ref,x.mode,x.txn,x.amount,x.by]),...D.outC.map(x=>['Cash out',x.cat,x.party,x.ref,x.mode,x.txn,x.amount,x.by]),...D.nonCashIn.map(x=>['Non-cash in',x.cat,x.party,x.ref,x.mode,x.txn,x.amount,x.by]),...D.nonCashOut.map(x=>['Non-cash out',x.cat,x.party,x.ref,x.mode,x.txn,x.amount,x.by])])(dayCash('${d}'))])">⬇ CSV</button></div>
+  <div class="row ac" style="gap:8px;margin-bottom:10px">${!closed ? `<button onclick="cashEntry('withdraw')">+ Cash from bank</button><button onclick="cashEntry('receipt')">+ Other receipt</button><button onclick="cashEntry('expense')">+ Expense</button><button onclick="cashEntry('deposit')">+ Bank deposit</button><button onclick="cashEntry('rd')">+ Recurring deposit</button>` : `<button disabled title="This day is closed. Expenses can be added only to open days.">+ Expense</button><span class="muted" style="font-size:12.5px">Day closed — expenses can be added only to open days</span>`}</div>
+  <div class="row ac" style="gap:8px;margin-bottom:10px"><button class="sm" onclick="UI.cbd=dateAdd('${d}',-1);render()">‹ Prev day</button><input type="date" value="${d}" max="${todayISO()}" onchange="if(this.value>todayISO()){toast('The cashbook cannot be opened for a future date','bad');this.value='${d}';return}UI.cbd=this.value;render()" style="width:auto"><button class="sm" ${d >= todayISO() ? 'disabled title="Today is the latest day"' : ''} onclick="UI.cbd=dateAdd('${d}',1);render()">Next day ›</button>${closed ? `<span class="chip c-ok">Closed by ${h(closed.by)}</span>` : '<span class="chip c-warn">Open</span>'}</div>
+  <div class="kpis">${kpi('e. Carried forward', inr(D.opening))}${kpi('a. Cash in', inr(sum(D.inC, x => x.amount) + sum(D.wd, x => x.amount)), 'ok')}${kpi('b. Deposited (bank & RD)', inr(sum(D.dep, x => x.amount) + sum(D.rd, x => x.amount)))}${kpi('c. Cash out', inr(sum(D.outC, x => x.amount)), 'bad')}${kpi('d. Closing cash', inr(closed ? (closed.counted ?? closed.expected) : D.expected))}</div>
   <div class="card">
     <div class="note"><b>e. Carried forward from ${D.prevDate ? fmtD(D.prevDate) : 'opening balance'}:</b> ${inr(D.opening)}</div>
     ${sec('a. Cash in — payments received in cash', [...D.inC, ...D.wd], '', 'No cash received.')}
     ${D.nonCashIn.length ? sec('Received by UPI / card / bank (not in cash in hand)', D.nonCashIn, '', '') : ''}
-    <h3 style="margin:16px 0 6px">b. Deposited to bank</h3><table class="stack"><thead><tr><th>Date</th><th>Bank</th><th>Account no.</th><th class="n">Amount</th><th>By</th></tr></thead><tbody>${D.dep.map(x => { const b = banks.find(k => k.id === x.bankId) || {}; return `<tr><td>${fmtD(x.date)}</td><td>${h(b.bank || x.party)}</td><td>${h(b.acct || '')}</td><td class="n">${inr(x.amount)}</td><td>${h(x.by)}</td></tr>`; }).join('') || '<tr><td colspan="5" class="muted">No deposit.</td></tr>'}</tbody></table>
+    <h3 style="margin:16px 0 6px">b. Deposited to bank & recurring deposit</h3><table class="stack"><thead><tr><th>Date</th><th>Bank / RD</th><th>Account no. / reference</th><th class="n">Amount</th><th>By</th></tr></thead><tbody>${D.dep.map(x => { const b = banks.find(k => k.id === x.bankId) || {}; return `<tr><td>${fmtD(x.date)}</td><td>${h(b.bank || x.party)}</td><td>${h(b.acct || '')}</td><td class="n">${inr(x.amount)}</td><td>${h(x.by)}</td></tr>`; }).join('')}${D.rd.map(x => `<tr><td>${fmtD(x.date)}</td><td>Recurring deposit${x.party ? ' · ' + h(x.party) : ''}</td><td>${h([x.txn, x.ref].filter(Boolean).join(' · '))}</td><td class="n">${inr(x.amount)}</td><td>${h(x.by)}</td></tr>`).join('')}${D.dep.length + D.rd.length ? '' : '<tr><td colspan="5" class="muted">No deposit.</td></tr>'}</tbody></table>
     ${sec('c. Cash out — expenses, advances, salaries & vendor payments', D.outC, '− ', 'No cash paid out.')}
     ${outsBy.length ? `<div class="hint">Salaries & advances by person: ${[...new Set(outsBy.map(x => x.party))].map(p => `${h(p)} ${inr(sum(outsBy.filter(x => x.party === p), x => x.amount))}`).join(' · ')}</div>` : ''}
     ${D.nonCashOut.length ? sec('Paid by UPI / card / bank', D.nonCashOut, '− ', '') : ''}
     <h3 style="margin:16px 0 6px">d. Closing</h3>
-    <table class="ikv2" style="max-width:520px"><tr><td>Carried forward</td><td class="n">${inr(D.opening)}</td></tr><tr><td>+ Cash in</td><td class="n">${inr(sum(D.inC, x => x.amount) + sum(D.wd, x => x.amount))}</td></tr><tr><td>− Cash out</td><td class="n">${inr(sum(D.outC, x => x.amount))}</td></tr><tr><td>− Deposited to bank</td><td class="n">${inr(sum(D.dep, x => x.amount))}</td></tr><tr class="itot"><td>Cash in hand</td><td class="n">${inr(D.expected)}</td></tr>
+    <table class="ikv2" style="max-width:520px"><tr><td>Carried forward</td><td class="n">${inr(D.opening)}</td></tr><tr><td>+ Cash in</td><td class="n">${inr(sum(D.inC, x => x.amount) + sum(D.wd, x => x.amount))}</td></tr><tr><td>− Cash out</td><td class="n">${inr(sum(D.outC, x => x.amount))}</td></tr><tr><td>− Deposited to bank</td><td class="n">${inr(sum(D.dep, x => x.amount))}</td></tr><tr><td>− Recurring deposit</td><td class="n">${inr(sum(D.rd, x => x.amount))}</td></tr><tr class="itot"><td>Cash in hand</td><td class="n">${inr(D.expected)}</td></tr>
     ${closed ? `<tr><td>Counted</td><td class="n">${inr(closed.counted)}</td></tr><tr class="${Math.abs(closed.diff) > 0.5 ? 'idue' : ''}"><td>Difference</td><td class="n">${inr(closed.diff)}</td></tr>` : ''}</table>
     ${!closed && can('cashclose') ? `<div class="row ac" style="margin-top:10px"><label class="inline">Cash counted ₹ <input id="cbCount" type="number" step="any" style="width:140px;margin-left:6px" value="${D.expected}"></label><button class="pri" onclick="closeDay('${d}')">Close the day</button></div>` : closed && can('txedit') ? `<button class="sm ghost" style="margin-top:8px" onclick="reopenDay('${d}')">Reopen this day</button>` : ''}
   </div>`;
@@ -5012,12 +5015,13 @@ function cashEntry(kind){
   const banks = ST().banks || [], d = UI.cbd || todayISO();
   const F = kind === 'expense' ? [{k: 'cat', label: 'Expense head', type: 'select', options: ST().expenseCats || ['Other']}, {k: 'party', label: 'Paid to'}, {k: 'amount', label: 'Amount ₹', type: 'number'}, {k: 'mode', label: 'Mode', type: 'select', options: PAY_MODES}, {k: 'txn', label: 'Transaction no. (not for cash)'}, {k: 'note', label: 'Note', full: true}]
     : kind === 'receipt' ? [{k: 'cat', label: 'Type', type: 'select', options: ['Owner funds introduced', 'Other business receipt', 'Other authorised receipt']}, {k: 'party', label: 'From'}, {k: 'amount', label: 'Amount ₹', type: 'number'}, {k: 'mode', label: 'Mode', type: 'select', options: PAY_MODES}, {k: 'txn', label: 'Transaction no. (not for cash)'}, {k: 'note', label: 'Note', full: true}]
+    : kind === 'rd' ? [{k: 'party', label: 'RD account / agent', value: ST().rd?.name || ''}, {k: 'amount', label: 'Amount ₹', type: 'number', value: ST().rd?.amount || ''}, {k: 'txn', label: 'Receipt / passbook no.'}, {k: 'note', label: 'Note', full: true}]
     : [{k: 'bankId', label: 'Bank account', type: 'select', options: banks.map(b => [b.id, `${b.bank} · ${b.acct} (${b.label})`])}, {k: 'amount', label: 'Amount ₹', type: 'number'}, {k: 'txn', label: 'Deposit slip / reference'}, {k: 'note', label: 'Note', full: true}];
-  prompt2({expense: 'Add expense', receipt: 'Other receipt', deposit: 'Cash deposited to bank', withdraw: 'Cash withdrawn from bank'}[kind], [{k: 'date', label: 'Date', type: 'date', value: d}, ...F], x => {
+  prompt2({expense: 'Add expense', receipt: 'Other receipt', deposit: 'Cash deposited to bank', rd: 'Recurring deposit paid from cash', withdraw: 'Cash withdrawn from bank'}[kind], [{k: 'date', label: 'Date', type: 'date', value: d}, ...F], x => {
     if(num(x.amount) <= 0) return toast('Enter the amount', 'bad'); if(!canTouchDate(x.date) || (kind === 'expense' && dayClosed(x.date))) return toast('That day is closed — expenses can be added only to open days', 'bad');
     if(x.mode && needsTxn(x.mode) && !String(x.txn || '').trim()) return toast('Enter the transaction number', 'bad');
     const b = banks.find(k => k.id === x.bankId);
-    coll('cashbook').push({id: uid('cb'), date: x.date, dir: kind === 'expense' || kind === 'deposit' ? 'out' : 'in', kind, cat: kind === 'deposit' ? 'Deposited to bank' : kind === 'withdraw' ? 'Cash from bank' : x.cat, party: b ? `${b.bank} ${b.acct}` : x.party || '', bankId: x.bankId || '', note: x.note || '', amount: num(x.amount), mode: kind === 'deposit' || kind === 'withdraw' ? 'Cash' : x.mode, txn: x.txn || '', by: meName()});
+    coll('cashbook').push({id: uid('cb'), date: x.date, dir: kind === 'expense' || kind === 'deposit' || kind === 'rd' ? 'out' : 'in', kind, cat: kind === 'deposit' ? 'Deposited to bank' : kind === 'rd' ? 'Recurring deposit' : kind === 'withdraw' ? 'Cash from bank' : x.cat, party: b ? `${b.bank} ${b.acct}` : x.party || '', bankId: x.bankId || '', note: x.note || '', amount: num(x.amount), mode: kind === 'deposit' || kind === 'withdraw' || kind === 'rd' ? 'Cash' : x.mode, txn: x.txn || '', by: meName()});
     actLog('Cashbook entry', `${kind} · ${inr(x.amount)}`); save(); render();
   }, 'Save');
 }
@@ -5033,9 +5037,9 @@ async function cashPDF(d){
   rows.push({_section: 'Carried forward'}, ['', 'From ' + (D.prevDate ? fmtD(D.prevDate) : 'opening'), '', inr2(D.opening)]);
   rows.push({_section: 'Cash in'}); [...D.inC, ...D.wd].forEach(x => rows.push([x.cat, x.party, x.ref, inr2(x.amount)]));
   if(D.nonCashIn.length){ rows.push({_section: 'Received by UPI / card / bank'}); D.nonCashIn.forEach(x => rows.push([x.cat + ' · ' + x.mode, x.party, x.ref + (x.txn ? ' ' + x.txn : ''), inr2(x.amount)])); }
-  rows.push({_section: 'Deposited to bank'}); D.dep.forEach(x => rows.push(['Deposit', x.party, x.txn || '', inr2(x.amount)]));
+  rows.push({_section: 'Deposited to bank & recurring deposit'}); D.dep.forEach(x => rows.push(['Deposit', x.party, x.txn || '', inr2(x.amount)])); D.rd.forEach(x => rows.push(['Recurring deposit', x.party, x.txn || '', inr2(x.amount)]));
   rows.push({_section: 'Cash out'}); D.outC.forEach(x => rows.push([x.cat, x.party, x.ref, inr2(x.amount)]));
-  rows.push(Object.assign(['Expected closing cash', '', '', inr2(D.expected)], {_bold: true})); if(D.closing) rows.push(Object.assign(['Counted', '', 'Difference ' + inr2(D.closing.diff), inr2(D.closing.counted)], {_bold: true}));
+  rows.push(Object.assign(['Cash in hand', '', '', inr2(D.expected)], {_bold: true})); if(D.closing) rows.push(Object.assign(['Counted', '', 'Difference ' + inr2(D.closing.diff), inr2(D.closing.counted)], {_bold: true}));
   doc.table([{t: 'Particulars', w: 1.6}, {t: 'Party', w: 1.5}, {t: 'Reference', w: 1.6}, {t: 'Amount', w: 1, align: 'right'}], rows, {size: 9});
   await openPDF(doc, `cashbook-${d}.pdf`);
 }
@@ -5351,7 +5355,7 @@ async function liningPDF(m){
 async function invoicePDF(iid){
   const i = typeof iid === 'object' ? iid : inv(iid), o = ord(i.orderId), c = cust(o.customerId) || {}, s = ST(), T = orderTotals(o), H = invHeads(i), doc = new PDFDoc({landscape: true}), legacy = i.disc1 === undefined;
   const n2 = x => num(x).toLocaleString('en-IN', {maximumFractionDigits: 2});
-  await pdfHeader(doc, (s.gstin && i.gstPct ? 'TAX INVOICE · ' : '') + (o.book === 'MIX' ? 'BILL' : bookOf(o) === 'ST' ? 'SUIT BILL' : 'BLOUSE BILL'), [`Bill No: ${i.no}${i._preview ? ' (preview)' : ''}`, `Date: ${fmtD(i.date)}`, i.cancelled ? `CANCELLED — replaced by ${i.cancelled.replacedBy}` : i.replaces ? `Replaces bill ${i.replaces}` : i.version > 1 ? `Revision ${i.version - 1} · replaces earlier bill` : (o.kind && o.kind !== 'order' ? ORDER_KINDS[o.kind] : '')].filter(Boolean));
+  await pdfHeader(doc, (s.gstin && i.gstPct ? 'TAX INVOICE · ' : '') + (o.book === 'MIX' ? 'BILL' : bookOf(o) === 'ST' ? 'SUIT BILL' : 'BLOUSE BILL'), [`Bill No: ${i.no}${i._preview ? ' (preview)' : ''}`, `Date: ${fmtD(i.date)}`, i.cancelled ? `CANCELLED — replaced by ${i.cancelled.replacedBy}` : (o.kind && o.kind !== 'order' ? ORDER_KINDS[o.kind] : '')].filter(Boolean));
   // bill to (from the CRM)
   const y0 = doc.y; doc.text(doc.M, doc.y + 9, 'BILL TO', 7.5, true, '#7d7074'); doc.y += 12;
   doc.text(doc.M, doc.y + 11, c.name || '', 12, true); doc.y += 15;
@@ -5909,8 +5913,8 @@ VIEWS.order.fn = (id) => {
       ${prices ? `<td class="n">${g.status === 'cancelled' ? '—' : inr(garmentBill(g, o).total)}</td>` : ''}<td style="white-space:nowrap">${prices && rev && g.status !== 'cancelled' && gStatus(g) !== 'delivered' ? `<button class="sm" onclick="UI.ch=null;openChargesModal('${g.id}')">Work items</button>` : ''}${rev && g.status !== 'cancelled' && gStatus(g) !== 'delivered' ? `<button class="sm ghost danger" onclick="cancelItem('${g.id}')">Cancel</button>` : ''}</td></tr>`).join('')}</tbody></table></div>
   ${showGen ? genPanel(o, last) : ''}
   <div class="grid2">
-    <div class="card"><h3>Payments</h3>${(o.payments || []).length ? `<table class="stack"><thead><tr><th>Date</th><th>Type</th><th>Mode</th><th>Ref.</th><th class="n">Amount</th></tr></thead><tbody>${o.payments.slice().sort(by(p => p.date)).map(p => `<tr><td>${fmtD(p.date)}</td><td>${h(payLabel(p))}${p.groupNo ? `<div class="muted" style="font-size:11.5px">Part of ${h(p.groupNo)}</div>` : ''}</td><td>${h(p.mode || '')}</td><td>${h(p.txn || p.receiptNo || '')}</td><td class="n">${prices ? inr(p.amount) : '•••'}</td></tr>`).join('')}</tbody></table>` : '<div class="muted">No payment yet.</div>'}</div>
-    <div class="card"><div class="row ac"><h3 style="margin:0">Bills</h3><span class="sp"></span>${last && live && can('billing') && !UI.genOpen && !changed ? `<button class="sm" onclick="UI.genOpen=true;softRender()">Update bill…</button>` : ''}</div>${V.length ? `<table class="stack" style="margin-top:6px"><thead><tr><th>Bill</th><th>Date</th><th class="n">Total</th><th>Sent</th><th></th></tr></thead><tbody>${V.slice().reverse().map(i => `<tr class="${i.cancelled ? 'dim' : ''}"><td><b>${h(i.no)}</b> ${i.cancelled ? `<span class="chip c-bad">Cancelled — replaced by ${h(i.cancelled.replacedBy)}</span>` : '<span class="chip c-ok">Current</span>'}${i.replaces ? `<div class="muted" style="font-size:11.5px">Replaces ${h(i.replaces)}</div>` : ''}</td><td>${fmtD(i.date)}</td><td class="n">${prices ? inr(i.total) : '•••'}</td><td>${(i.sent || []).length ? 'WhatsApp ' + fmtDs(i.sent.slice(-1)[0].at) : '—'}</td><td><button class="sm" onclick="viewInvoice('${i.id}')">View</button></td></tr>`).join('')}</tbody></table>` : '<div class="muted" style="margin-top:6px">Not generated yet.</div>'}</div></div>
+    <div class="card"><h3>Payments</h3>${(o.payments || []).length ? `<table class="stack"><thead><tr><th>Date</th><th>Type</th><th>Mode</th><th>Ref.</th><th class="n">Amount</th>${can('billing') ? '<th></th>' : ''}</tr></thead><tbody>${o.payments.slice().sort(by(p => p.date)).map(p => `<tr><td>${fmtD(p.date)}</td><td>${h(payLabel(p))}${p.groupNo ? `<div class="muted" style="font-size:11.5px">Part of ${h(p.groupNo)}</div>` : ''}</td><td>${h(p.mode || '')}</td><td>${h(p.txn || p.receiptNo || '')}</td><td class="n">${prices ? inr(p.amount) : '•••'}</td>${can('billing') ? `<td class="nowrap">${num(p.amount) > 0 ? `<button class="sm" onclick="receiptPDF('${o.id}','${p.id}')" title="Receipt PDF">⬇ Receipt</button>${can('comms') ? ` <button class="sm" onclick="waReceipt('${o.id}','${p.id}')" title="Send the receipt on WhatsApp" aria-label="Send receipt on WhatsApp">💬</button>` : ''}` : ''}</td>` : ''}</tr>`).join('')}</tbody></table>` : '<div class="muted">No payment yet.</div>'}</div>
+    <div class="card"><div class="row ac"><h3 style="margin:0">Bills</h3><span class="sp"></span>${last && live && can('billing') && !UI.genOpen && !changed ? `<button class="sm" onclick="UI.genOpen=true;softRender()">Update bill…</button>` : ''}</div>${V.length ? `<table class="stack" style="margin-top:6px"><thead><tr><th>Bill</th><th>Date</th><th class="n">Total</th><th>Sent</th><th></th></tr></thead><tbody>${V.slice().reverse().map(i => `<tr class="${i.cancelled ? 'dim' : ''}"><td><b>${h(i.no)}</b> ${i.cancelled ? `<span class="chip c-bad">Cancelled — replaced by ${h(i.cancelled.replacedBy)}</span>` : '<span class="chip c-ok">Current</span>'}${i.replaces ? `<div class="muted" style="font-size:11.5px">Replaces ${h(i.replaces)}</div>` : ''}</td><td>${fmtD(i.date)}</td><td class="n">${prices ? inr(i.total) : '•••'}</td><td>${(i.sent || []).length ? 'WhatsApp ' + fmtDs(i.sent.slice(-1)[0].at) : '—'}</td><td class="nowrap"><button class="sm" onclick="viewInvoice('${i.id}')">View</button>${!i.cancelled && can('comms') ? ` <button class="sm" onclick="waBill('${i.id}')" title="Send the bill on WhatsApp" aria-label="Send bill on WhatsApp">💬</button>` : ''}</td></tr>`).join('')}</tbody></table>` : '<div class="muted" style="margin-top:6px">Not generated yet.</div>'}</div></div>
   <div class="card"><div class="row ac"><h3 style="margin:0">Customer belongings received with this bill</h3><span class="sp"></span>${can('belongings') ? `<button class="sm" onclick="addBelonging('${c.id}','${o.id}')">+ Add item</button>` : ''}</div>
     ${BEL().filter(b => b.orderId === o.id).length ? belTable(BEL().filter(b => b.orderId === o.id)) : '<div class="muted" style="margin-top:6px">Belongings typed on the job cards print in the bill notes. Use this register for items that must be checked back at delivery.</div>'}</div>
   <div class="grid2"><div class="card"><h3>Notes</h3><div><span class="muted">On the bill:</span> ${h(o.billNote || '—')}</div><div style="margin-top:6px"><span class="muted">Internal (job cards only):</span> ${h(o.instructions || '—')}</div></div>
@@ -5997,7 +6001,7 @@ VIEWS.dashboard.fn = () => {
         ${AT.map(r => `<button class="ali" onclick="go('garment-${r.g.id}')"><b>${h(r.g.no)} ${h(tplShort(r.g.tplId))}${r.g.urgent ? ' <span class="chip c-bad">Urgent</span>' : ''}${r.kind === 'rw' ? ' <span class="chip c-bad">Rework</span>' : ' <span class="chip c-warn">QC due</span>'}</b><span>${h(cust(r.g.customerId)?.name || '')} · ${h(r.kind === 'rw' ? r.what : 'internal ' + fmtDs(intDate(r.g)) + ' · client ' + fmtDs(r.g.deliveryDate))}</span></button>`).join('') || '<div class="muted" style="padding:8px 0">All clear.</div>'}</section>
       ${money ? `<section class="card"><div class="row ac"><h3 style="margin:0">Money today</h3><span class="sp"></span><span class="chip c-mut">${h(roleName(ME.role))}</span></div><div class="mny">
         <button onclick="go('cashbook')"><span>Received (${tday.rows.filter(r => r.dir === 'in').length})</span><b>${inr(sum(tday.rows.filter(r => r.dir === 'in'), r => r.amount))}</b></button>
-        <button onclick="go('cashbook')"><span>Paid out (${tday.rows.filter(r => r.dir === 'out' && r.kind !== 'deposit').length})</span><b>${inr(sum(tday.rows.filter(r => r.dir === 'out' && r.kind !== 'deposit'), r => r.amount))}</b></button>
+        <button onclick="go('cashbook')"><span>Paid out (${tday.rows.filter(r => r.dir === 'out' && !isDep(r)).length})</span><b>${inr(sum(tday.rows.filter(r => r.dir === 'out' && !isDep(r)), r => r.amount))}</b></button>
         <button onclick="areaList('pay')"><span>To collect (${pay.length})</span><b style="color:var(--bad)">${inr(sum(pay, r => orderTotals(r.o).bal))}</b></button>
         <button onclick="go('cashbook')"><span>Cash in hand</span><b>${inr(tday.expected)}</b></button></div></section>` : ''}
     </div></div>`;
@@ -6224,7 +6228,7 @@ async function savePayPerson2(id){
                with the modules switched off (PRD 11.3)
    ===================================================================== */
 function outflowData(){
-  const m0 = monthStart(todayISO()), M = [monthStart(dateAdd(m0, -40)), monthStart(dateAdd(m0, -10)), m0], rows = moneyRows(M[0], todayISO()).filter(r => r.dir === 'out' && r.kind !== 'deposit');
+  const m0 = monthStart(todayISO()), M = [monthStart(dateAdd(m0, -40)), monthStart(dateAdd(m0, -10)), m0], rows = moneyRows(M[0], todayISO()).filter(r => r.dir === 'out' && !isDep(r));
   const mi = d => M.indexOf(monthStart(d)), role = {};
   const roleOf = id => { const w = worker(id); if(!w) return 'Other'; return w.payCycle === 'monthly' ? 'Staff (monthly)' : ({cutting: 'Cutting masters', stitching: 'Stitching masters', karigar: 'Karigars', finishing: 'Finishing & pressing', employee: 'Staff (monthly)'})[wKind(w)] || 'Other'; };
   const ven = {};
@@ -6232,7 +6236,7 @@ function outflowData(){
     if(r.partyKind === 'worker'){ const x = roleOf(r.partyId); (role[x] = role[x] || [0, 0, 0])[k] += num(r.amount); }
     else if(r.partyKind === 'vendor'){ const x = vendor(r.partyId)?.name || 'Vendor'; (ven[x] = ven[x] || [0, 0, 0])[k] += num(r.amount); } });
   const lw = weekStart(dateAdd(todayISO(), -7)), lwe = dateAdd(lw, 6), cat = r => r.partyKind === 'worker' ? 0 : r.partyKind === 'vendor' ? 1 : r.src === 'manual' && r.kind !== 'refund' ? 2 : -1;
-  const per = (from, to) => { const t = [0, 0, 0]; moneyRows(from, to).filter(r => r.dir === 'out' && r.kind !== 'deposit').forEach(r => { const c = cat(r); if(c >= 0) t[c] += num(r.amount); }); return t; };
+  const per = (from, to) => { const t = [0, 0, 0]; moneyRows(from, to).filter(r => r.dir === 'out' && !isDep(r)).forEach(r => { const c = cat(r); if(c >= 0) t[c] += num(r.amount); }); return t; };
   return {M, role, ven, cols: [[`Week ${fmtDs(lw)}–${fmtDs(lwe)}`, per(lw, lwe)], [parseD(M[1]).toLocaleDateString('en-IN', {month: 'long'}), per(M[1], monthEnd(M[1]))], [parseD(M[2]).toLocaleDateString('en-IN', {month: 'long'}) + ' to date', per(M[2], todayISO())]]};
 }
 function outflowSection(){
@@ -6672,6 +6676,140 @@ clearTransactions = function(){
 };
 const _setupCr2 = VIEWS.setup.fn;
 VIEWS.setup.fn = (a) => { const x = _setupCr2(a); return CR1() ? x.replace('Clearing keeps setup: garment types, workflows, stages, workers, vendors, stock items, designs and message presets.', 'Clearing also removes vendors and all vendor entries. It keeps setup: garment types, the work-item list, staff, designs and message presets.') : x; };
+
+/* =====================================================================
+   cr3.js : change request 3 (client feedback round 3, 23-12-2026).
+            Changes stay inside the existing screens.
+            PRDs 04.2 D4–D7, 04.3 D4–D5, 09.3 D3–D5, 11.3 D3
+   ===================================================================== */
+
+/* ---------------- job card sections: no Fabric tab; owner sets the order and drops sections (Settings → Work items & bill no.) ---------------- */
+let GT_ALL = null;   // every section the job card page can show, in the default order
+function cr3GarmentTabs(){
+  if(!CR1()) return;
+  for(let i = GTABS.length - 1; i >= 0; i--) if(GTABS[i][0] === 'fabric') GTABS.splice(i, 1);   // CR-3 #1: Fabric removed from the job card
+  GT_ALL = GTABS.map(t => t.slice());
+}
+const _migrateCr3 = migrate;
+migrate = function(){ _migrateCr3(); cr3GarmentTabs(); cr3MoveExtras(); };
+function jcTabs(){   // [[key, label, shown]] in the owner's order
+  const all = GT_ALL || GTABS, set = ST().jcTabs || [], seen = new Set(), out = [];
+  set.forEach(x => { const t = all.find(a => a[0] === x.k); if(t && !seen.has(x.k)){ seen.add(x.k); out.push([t[0], t[1], x.on !== false]); } });
+  all.forEach(t => { if(!seen.has(t[0])) out.push([t[0], t[1], true]); });
+  return out;
+}
+const _garmentFnCr3 = VIEWS.garment.fn;
+VIEWS.garment.fn = function(id){
+  if(!CR1() || !GT_ALL) return _garmentFnCr3.apply(this, arguments);
+  const shown = jcTabs().filter(t => t[2]).map(t => [t[0], t[1]]);
+  GTABS.splice(0, GTABS.length, ...(shown.length ? shown : [GT_ALL[0]]));
+  const keys = GTABS.map(t => t[0]);
+  if(UI.gid !== id){ UI.gid = id; UI.gtab = keys[0]; UI.gd = null; }
+  if(UI.gtabNext && !keys.includes(UI.gtabNext)) UI.gtabNext = null;
+  if(!keys.includes(UI.gtab) && !(UI.gtabNext)) UI.gtab = keys.find(k => k !== 'bill' || can('prices')) || keys[0];
+  return _garmentFnCr3.apply(this, arguments);
+};
+function jcTabMove(k, d){ const L = jcTabs(), i = L.findIndex(t => t[0] === k), j = i + d; if(j < 0 || j >= L.length) return; [L[i], L[j]] = [L[j], L[i]]; ST().jcTabs = L.map(t => ({k: t[0], on: t[2]})); actLog('Job card sections reordered', L.map(t => t[1]).join(' · ')); save(); render(); }
+function jcTabShow(k, on){ const L = jcTabs(); if(!on && L.filter(t => t[2]).length <= 1) return toast('Keep at least one section on the job card', 'bad'), render(); L.find(t => t[0] === k)[2] = on; ST().jcTabs = L.map(t => ({k: t[0], on: t[2]})); actLog('Job card section ' + (on ? 'shown' : 'dropped'), L.find(t => t[0] === k)[1]); save(); render(); }
+function jcTabReset(){ delete ST().jcTabs; save(); render(); toast('Default order restored', 'ok'); }
+function jcTabsCard(){
+  const L = jcTabs(), owner = ME.role === 'owner';
+  return `<div class="card"><div class="row ac"><h3 style="margin:0">Job card sections</h3><span class="sp"></span>${owner ? '<button class="sm ghost" onclick="jcTabReset()">Default order</button>' : ''}</div>
+    <div class="hint" style="margin-top:2px">The buttons along the top of a job card page, in this order. Untick a section the studio does not need.</div>
+    <table class="ed" style="margin-top:8px;max-width:520px"><thead><tr><th style="width:40px">#</th><th>Section</th><th style="width:70px">Show</th><th style="width:90px">Order</th></tr></thead><tbody>
+    ${L.map(([k, l, on], i) => `<tr class="${on ? '' : 'dim'}"><td>${i + 1}</td><td>${h(l)}</td><td><input type="checkbox" ${on ? 'checked' : ''} ${owner ? '' : 'disabled'} onchange="jcTabShow('${k}',this.checked)" aria-label="Show ${h(l)}" style="width:auto;min-height:0"></td><td class="nowrap">${owner ? `<button class="sm" ${i ? '' : 'disabled'} onclick="jcTabMove('${k}',-1)" aria-label="Move ${h(l)} up">↑</button> <button class="sm" ${i < L.length - 1 ? '' : 'disabled'} onclick="jcTabMove('${k}',1)" aria-label="Move ${h(l)} down">↓</button>` : ''}</td></tr>`).join('')}</tbody></table>
+    ${owner ? '' : '<div class="hint">Only the owner can change the sections.</div>'}</div>`;
+}
+/* recurring deposit default (pre-fills + Recurring deposit in the cashbook) */
+function rdCard(){
+  return `<div class="card"><h3>Cashbook — recurring deposit</h3><div class="fgrid"><div><label>RD account / agent</label><input data-root="ST" data-p="rd.name" value="${v(ST().rd?.name)}" placeholder="e.g. Post office RD · agent Sunita"></div><div><label>Usual daily amount ₹</label><input type="number" step="any" data-root="ST" data-p="rd.amount" value="${v(ST().rd?.amount)}"></div></div>
+    <div class="hint">Money handed over for the recurring deposit is not an expense. It lowers cash in hand and shows in section b of the cashbook.</div></div>`;
+}
+const _cr1setupFnCr3 = VIEWS.cr1setup.fn;
+VIEWS.cr1setup.fn = function(){ const x = _cr1setupFnCr3.apply(this, arguments); if(!CR1()) return x; const i = x.indexOf('<div class="card"><h3>Bill number</h3>'); return i < 0 ? x + jcTabsCard() + rdCard() : x.slice(0, i) + jcTabsCard() + rdCard() + x.slice(i); };
+
+/* ---------------- job card Billing tab: the job card's own item list; additional charges are added to it ---------------- */
+function cr3MoveExtras(){ if(!CR1()) return; coll('garments').forEach(g => { if(Array.isArray(g.charges) && (g.extras || []).length){ g.extras.forEach(x => g.charges.push({id: x.id, work: '', head: x.head || 'other', desc: x.desc, qty: 1, rate: num(x.amount), extra: true, at: x.at, by: x.by})); g.extras = []; } }); }
+const _gBillCr3 = gBill;
+gBill = function(g, o){
+  if(!CR1() || !Array.isArray(g.charges)) return _gBillCr3.apply(this, arguments);
+  const L = g.charges.filter(c => num(c.qty) * num(c.rate) || c.extra), ed = can('billing') && g.status !== 'cancelled', tot = sum(L, c => num(c.qty) * num(c.rate));
+  return `<div class="card"><div class="row ac"><div><h3 style="margin:0">Billing</h3><div class="hint">The work items and charges on this job card. Each line prints on the bill.</div></div><span class="sp"></span>${ed && can('prices') ? `<button onclick="UI.ch=null;openChargesModal('${g.id}')">✎ Edit charges</button>` : ''}${ed ? `<button onclick="addExtra('${g.id}')">+ Additional charge</button>` : ''}</div>
+    <table class="stack" style="margin-top:10px"><thead><tr><th>Work item / charge</th><th>Bill column</th><th class="n">Units</th><th class="n">Rate</th><th class="n">Amount</th>${ed ? '<th></th>' : ''}</tr></thead><tbody>
+    ${L.map(c => `<tr ${c.extra ? 'style="background:var(--gold-soft)"' : ''}><td>${h(c.desc || headName(c.head))}${c.extra ? ' <span class="chip c-info">additional</span>' : ''}</td><td>${h(headName(c.head))}</td><td class="n">${num(c.qty)}</td><td class="n">${inr(c.rate)}</td><td class="n"><b>${inr(num(c.qty) * num(c.rate))}</b></td>${ed ? `<td>${c.extra ? `<button class="sm ghost danger" onclick="rmExtra('${g.id}','${c.id}')">Remove</button>` : ''}</td>` : ''}</tr>`).join('') || `<tr><td colspan="${ed ? 6 : 5}" class="muted">No work items yet.</td></tr>`}
+    <tr><td colspan="4"><b>Total for this article</b></td><td class="n"><b class="acc" style="font-size:16px">${inr(tot)}</b></td>${ed ? '<td></td>' : ''}</tr></tbody></table>
+    ${lastBill(o) ? `<div class="flag ok" style="margin-top:10px">On bill <a href="#order-${o.id}">${h(lastBill(o).no)}</a>. After a change here, update the bill from the bill page.</div>` : ''}</div>`;
+};
+const _addExtraCr3 = addExtra;
+addExtra = function(gid){
+  const g = gar(gid); if(!CR1() || !Array.isArray(g.charges)) return _addExtraCr3(gid);
+  prompt2('Additional charge · ' + g.no, [{k: 'head', label: 'Bill column', type: 'select', value: 'other', options: ST().heads.map(x => [x.id, x.name])}, {k: 'desc', label: 'Description (prints on the bill)', required: true, full: true, placeholder: 'e.g. Extra latkan on dupatta'}, {k: 'amount', label: 'Amount ₹', type: 'number', required: true}], x => {
+    if(!String(x.desc || '').trim()) return toast('Enter the description', 'bad'); if(num(x.amount) <= 0) return toast('Enter the amount', 'bad');
+    const before = clone(g); g.charges.push({id: uid('ch'), work: '', head: x.head, desc: x.desc.trim(), qty: 1, rate: num(x.amount), extra: true, at: nowISO(), by: meName()});
+    gLog(g, `Additional charge added: ${x.desc.trim()} ${inr(x.amount)}`, before); actLog('Additional charge', `${g.no} · ${x.desc.trim()} · ${inr(x.amount)}`); save(); render(); toast('Added to the item list', 'ok');
+  }, 'Add charge');
+};
+const _rmExtraCr3 = rmExtra;
+rmExtra = function(gid, xid){
+  const g = gar(gid); if(!CR1() || !Array.isArray(g.charges)) return _rmExtraCr3(gid, xid);
+  const c = g.charges.find(z => z.id === xid); if(!c) return;
+  ask(`Remove the charge "${c.desc}" (${inr(num(c.qty) * num(c.rate))})?`, () => { const before = clone(g); g.charges = g.charges.filter(z => z.id !== xid); gLog(g, `Additional charge removed: ${c.desc} ${inr(num(c.qty) * num(c.rate))}`, before); save(); render(); });
+};
+
+/* ---------------- history: what happened, who, when — plain values only, no technical data ---------------- */
+const HIST_LABEL = {meas: 'Measurements', deliveryDate: 'Delivery date', promised: 'Promised date', fabricSource: 'Fabric', qty: 'Pieces', urgent: 'Urgent', belongText: 'Belongings', status: 'Status', title: 'Title', rate: 'Rate', desc: 'Item', location: 'Location', phone: 'Mobile', whatsapp: 'WhatsApp', name: 'Name', email: 'Email', address: 'Address', commitDate: 'Committed delivery', instructions: 'Instructions', discount: 'Discount', gstPct: 'GST %', unit: 'Unit', note: 'Note', amount: 'Amount', mode: 'Mode', date: 'Date'};
+function histLabel(f){ const segs = String(f || '').split('.').filter(s => s && !/^\d+$/.test(s)); const k = segs.pop() || ''; return HIST_LABEL[k] || (k.charAt(0).toUpperCase() + k.slice(1).replace(/([a-z])([A-Z])/g, '$1 $2').replace(/_/g, ' ').toLowerCase()); }
+const histPlain = x => { const s = String(x ?? ''); return s.length <= 40 && !/^[\[{]/.test(s.trim()) && !/^(true|false)$/.test(s) && !/^idb:|^asset:|^data:/.test(s) && !/\d{4}-\d\d-\d\dT\d\d:/.test(s); };
+histHTML = function(list){
+  const L = (list || []).slice().reverse();
+  if(!L.length) return '<div class="muted">No changes recorded yet.</div>';
+  return `<div class="hist">${L.map(x => { const C = (x.changes || []).filter(c => histPlain(c.from) && histPlain(c.to) && histLabel(c.f) && !/(^|\.)(id|at|by|v|approvedV|files|fields|history|versions|charges|steps|trials|qc|rework|work|kind)$/.test(c.f) && !/\.(at|by|id)$/.test(c.f)).slice(0, 6);
+    return `<div class="hrow"><div class="muted hwhen">${fmtDT(x.at)}<br>${h(x.by)}</div><div><b>${h(x.action)}</b>${C.length ? `<ul>${C.map(c => `<li><span class="muted">${h(histLabel(c.f))}:</span> ${String(c.from ?? '') !== '' ? `${h(c.from)} → ` : ''}${h(c.to)}</li>`).join('')}</ul>` : ''}</div></div>`; }).join('')}</div>`;
+};
+/* clearer wording for image changes */
+const _rmVersionFileCr3 = rmVersionFile;
+rmVersionFile = function(gid, vno, k){ const g = gar(gid), f = g.design.versions.find(y => y.v === vno)?.files[k]; UI._rmName = f ? (f.caption || kindName(f.kind)) : ''; return _rmVersionFileCr3(gid, vno, k); };
+const _gLogCr3 = gLog;
+gLog = function(g, action, before){ if(/^File removed from design version/.test(action) && UI._rmName){ action = `File removed from design version ${action.split(' ').pop()}: ${UI._rmName}`; UI._rmName = ''; } return _gLogCr3(g, action, before); };
+
+/* ---------------- WhatsApp: bill and receipt PDFs (share menu on phones / installed app; WhatsApp + download on a computer) ---------------- */
+async function pdfFileOf(make){
+  const keep = openPDF; let blob = null, name = 'document.pdf';
+  openPDF = async (doc, filename) => { doc.footer(`${ST().shop} - generated ${new Date().toLocaleString('en-IN')} by ${meName()}`); blob = doc.build(); name = filename; };
+  try{ await make(); } finally { openPDF = keep; }
+  return blob ? new File([blob], name, {type: 'application/pdf'}) : null;
+}
+function waSendPDF(c, label, text, make, logIt){
+  const to = c.whatsapp || c.phone;
+  if(!mob10(to)) return toast(`${c.name}'s mobile number is not a valid 10-digit number — correct it on the customer page`, 'bad');
+  if(canShareFiles() && touchFirst()){
+    openModal(`<div class="mbar"><b>Send ${h(label)} on WhatsApp</b><span class="sp"></span><button onclick="closeModal()">Close</button></div><div id="waBox" class="muted">Preparing the PDF…</div>`);
+    pdfFileOf(make).then(f => { UI.waSend = {f, label, text, to, logIt}; const box = document.getElementById('waBox'); if(!box) return;
+      box.innerHTML = `<p style="color:var(--ink)">The PDF is ready. Tap <b>Share</b>, choose <b>WhatsApp</b>, then pick <b>${h(c.name)}</b> (${h(to)}).</p><button class="pri" style="width:100%;font-size:16px" onclick="waShareSend()">📤 Share ${h(label)} PDF</button>`; });
+    return;
+  }
+  const w = window.open(waLink(to, text), '_blank', 'noopener');   // straight from the tap, so the browser does not block it
+  pdfFileOf(make).then(f => { if(f) saveFile(f.name, f, 'application/pdf'); logIt(); render(); toast(w ? `WhatsApp opened — attach the downloaded ${label} PDF in the chat` : `Allow pop-ups for this site to open WhatsApp; the ${label} PDF was downloaded`, w ? 'ok' : 'bad'); });
+}
+async function waShareSend(){
+  const S = UI.waSend; if(!S) return;
+  try{ await navigator.share({files: [S.f], title: S.label, text: S.text}); S.logIt(); closeModal(); render(); toast('Shared', 'ok'); }
+  catch(e){ if(e && e.name === 'AbortError') return; toast('Sharing did not work on this device — the PDF will download instead', 'bad'); saveFile(S.f.name, S.f, 'application/pdf'); window.open(waLink(S.to, S.text), '_blank', 'noopener'); }
+}
+const _waBillCr3 = waBill;
+waBill = function(iid){
+  if(!CR1()) return _waBillCr3(iid);
+  const i = inv(iid), o = ord(i.orderId), c = cust(o.customerId);
+  waSendPDF(c, 'bill ' + i.no, waText(i), () => invoicePDF(iid), () => waLog(i));
+};
+function waRcptText(o, p){ const c = cust(o.customerId), T = orderTotals(o);
+  return `Namaste ${c.name.split(' ')[0]}! Receipt ${p.receiptNo || ''} from ${ST().shop}.\nReceived ${inr(p.amount)} on ${fmtD(p.date)} (${p.mode}) against bill ${o.no}.\nBalance ${inr(Math.max(0, T.bal))}\nThank you!`; }
+function waReceipt(oid, pid){
+  const o = ord(oid), p = (o.payments || []).find(x => x.id === pid), c = cust(o.customerId); if(!p) return;
+  waSendPDF(c, 'receipt ' + (p.receiptNo || ''), waRcptText(o, p), () => receiptPDF(oid, pid), () => {
+    coll('msgLog').push({id: uid('ml'), at: nowISO(), orderId: o.id, customerId: c.id, to: c.whatsapp || c.phone, channel: 'WhatsApp', tplName: 'Receipt ' + (p.receiptNo || ''), text: waRcptText(o, p), by: meName()});
+    (p.sent = p.sent || []).push({at: nowISO(), by: meName()}); actLog('Receipt sent on WhatsApp', `${p.receiptNo || ''} · ${o.no}`); save(); });
+}
 
 boot().catch(e => { console.error(e); document.body.innerHTML = '<pre style="padding:20px;white-space:pre-wrap">Could not start: ' + (e && e.stack || e) + '</pre>'; });
 </script>
