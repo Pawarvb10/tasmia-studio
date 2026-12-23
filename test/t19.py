@@ -116,8 +116,7 @@ async def main():
     b64=base64.b64encode(open('/tmp/sketch.jpg','rb').read()).decode()
     await pg.evaluate(f"(async()=>{{const bin=atob('{b64}'),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const inp=document.querySelector('main label.btn input[type=file][accept^=\"image\"]');camDeliver(inp,new File([u],'cam.jpg',{{type:'image/jpeg'}}))}})()"); await pg.wait_for_timeout(800)
     ok(await pg.evaluate(f"gar('{gid}').design.versions.slice(-1)[0].files.length")==nf, '15 photo from the camera added to the design')
-    await pg.click('.tabs button:has-text("Fabric")'); await pg.wait_for_timeout(300); t=await txt(pg)
-    ok('Fabric photos & swatches' in t and 'Take photo' in t and 'Current location' not in t, '15 Fabric tab: photos & swatches with gallery / camera; no location moves'); await pg.screenshot(path=S+'cr2-fabric.png',full_page=True)
+    ok(await pg.locator('.tabs button:has-text("Fabric")').count()==0, '15 (CR-3) Fabric tab removed; fabric photos are added in the Design tab')
     # 11 terms
     await pg.evaluate("ST().terms='1. Alterations within 7 days are free.\\n2. Advance is non-refundable once cutting starts.\\n3. Uncollected after 30 days: not our responsibility.';save()")
     await pg.evaluate(f"invoicePDF('{iid}')"); await pg.wait_for_timeout(500); pdf=await pg.evaluate("window.__pdfs.slice(-1)[0]"); open('/tmp/t.pdf','wb').write(base64.b64decode(pdf[1]))

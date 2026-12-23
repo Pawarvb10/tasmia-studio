@@ -55,6 +55,7 @@ python3 test/t16.py       # CR-1: job card → TD bill → update → QC → del
 python3 test/t17.py       # CR-1: add a person with KYC documents (owner only)
 python3 test/t18.py       # CR-1 review: design on the job card, job card page & PDF, alerts, family payment
 python3 test/t19.py       # CR-2: all 15 points (materials/outside work off, no units, dates, mobile, measurements, WhatsApp, red dues, cashbook, vendor payments, terms, clear data, QC, belongings, images)
+python3 test/t20.py       # CR-3: job card sections, history, billing tab, bill / receipt WhatsApp, cashbook layout, dates, recurring deposit
 python3 test/capture_mockups.py   # re-capture docs/modules/*/mockups after a build
 ```
 

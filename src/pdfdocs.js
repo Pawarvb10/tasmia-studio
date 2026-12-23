@@ -5,7 +5,7 @@
 async function invoicePDF(iid){
   const i = typeof iid === 'object' ? iid : inv(iid), o = ord(i.orderId), c = cust(o.customerId) || {}, s = ST(), T = orderTotals(o), H = invHeads(i), doc = new PDFDoc({landscape: true}), legacy = i.disc1 === undefined;
   const n2 = x => num(x).toLocaleString('en-IN', {maximumFractionDigits: 2});
-  await pdfHeader(doc, (s.gstin && i.gstPct ? 'TAX INVOICE · ' : '') + (o.book === 'MIX' ? 'BILL' : bookOf(o) === 'ST' ? 'SUIT BILL' : 'BLOUSE BILL'), [`Bill No: ${i.no}${i._preview ? ' (preview)' : ''}`, `Date: ${fmtD(i.date)}`, i.cancelled ? `CANCELLED — replaced by ${i.cancelled.replacedBy}` : i.replaces ? `Replaces bill ${i.replaces}` : i.version > 1 ? `Revision ${i.version - 1} · replaces earlier bill` : (o.kind && o.kind !== 'order' ? ORDER_KINDS[o.kind] : '')].filter(Boolean));
+  await pdfHeader(doc, (s.gstin && i.gstPct ? 'TAX INVOICE · ' : '') + (o.book === 'MIX' ? 'BILL' : bookOf(o) === 'ST' ? 'SUIT BILL' : 'BLOUSE BILL'), [`Bill No: ${i.no}${i._preview ? ' (preview)' : ''}`, `Date: ${fmtD(i.date)}`, i.cancelled ? `CANCELLED — replaced by ${i.cancelled.replacedBy}` : (o.kind && o.kind !== 'order' ? ORDER_KINDS[o.kind] : '')].filter(Boolean));
   // bill to (from the CRM)
   const y0 = doc.y; doc.text(doc.M, doc.y + 9, 'BILL TO', 7.5, true, '#7d7074'); doc.y += 12;
   doc.text(doc.M, doc.y + 11, c.name || '', 12, true); doc.y += 15;
